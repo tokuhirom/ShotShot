@@ -5,3 +5,6 @@
 	releaseBranch = main
 	versionFile = -
 	calendarVersioning = true
+	# Immutable Releases: release.yml creates the release as a draft, attaches
+	# the notarized app and publishes it last, so tagpr only pushes the tag.
+	release = false

@@ -1,5 +1,8 @@
 # Changelog
 
+## [v2026.1219.0](https://github.com/tokuhirom/ShotShot/compare/v2026.610.1...v2026.1219.0) - 2026-12-19
+- Run tagpr with GITHUB_TOKEN instead of a GitHub App by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/52
+
 ## [v2026.610.1](https://github.com/tokuhirom/ShotShot/compare/v2026.610.0...v2026.610.1) - 2026-06-10
 - Fix: exclude ShotShot's own windows from screenshot capture by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/49
 - Update GitHub Actions to Node.js 24 compatible versions by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/51

@@ -89,8 +89,18 @@ jobs:
           cd build/Build/Products/Release
           zip -r "${GITHUB_WORKSPACE}/ShotShot.zip" ShotShot.app
 
-      - name: Upload to GitHub Release
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag || github.ref_name }}
-        run: gh release upload "$TAG" ShotShot.zip --clobber --repo "$GITHUB_REPOSITORY"
+        run: |
+          set -euo pipefail
+          # Immutable Releases: a published release cannot take new assets, so the
+          # release is created as a draft with every asset attached and published last.
+          # A draft left behind by a failed run is removed first so a rerun starts clean.
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || true)" = "true" ]; then
+            gh release delete "$TAG" --yes
+          fi
+          gh release create "$TAG" --verify-tag --draft --generate-notes ShotShot.zip
+          gh release edit "$TAG" --draft=false

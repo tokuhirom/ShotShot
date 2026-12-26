@@ -50,7 +50,9 @@ jobs:
   ui-test:
     # XCUITest smoke tests. Hosted macOS runners have UI automation enabled; the app opens
     # its windows from DEBUG-only launch arguments, so no Screen Recording permission is needed.
-    runs-on: macos-15-intel
+    # Apple Silicon: the Intel runners have no Metal device, and SwiftUI aborts as soon as it
+    # renders a Canvas path there ("Target device architecture is nil").
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3

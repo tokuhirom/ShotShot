@@ -22,6 +22,19 @@ xcodebuild test -project shotshot.xcodeproj -scheme shotshot -configuration Debu
 
 Unit tests live in `shotshotTests/`. When hosting tests, `AppDelegate` skips menu bar and hotkey setup.
 
+## Debug vs. distributed builds
+
+The Debug configuration is a separate app from the distributed (Release) one, so local builds never touch the installed app's state:
+
+| | Debug (local) | Release (distributed) |
+|---|---|---|
+| Bundle ID | `com.shotshot.app.debug` | `com.shotshot.app` |
+| URL scheme | `shotshot-debug://` | `shotshot://` |
+
+- Settings (UserDefaults) are separate. Unit tests additionally use their own suite, cleared on each run.
+- Screen Recording permission must be granted to the Debug app separately.
+- Both apps register the same default global hotkeys. While running the Debug app, quit the installed ShotShot or change the Debug app's shortcuts in its own Settings.
+
 ## CI
 
 - `.github/workflows/ci.yml` runs SwiftLint (`--strict`, on `ubuntu-24.04`, whose libxml2 the SwiftLint Linux binary needs) and `xcodebuild test` (on `macos-15-intel`) for every pull request and push to `main`.

@@ -69,9 +69,18 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM=""
 
+      - name: Collect crash reports
+        if: failure()
+        run: |
+          mkdir -p crash-reports
+          cp ~/Library/Logs/DiagnosticReports/*shotshot* crash-reports/ 2>/dev/null || true
+          ls -la crash-reports
+
       - name: Upload results
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ui-test-results
-          path: ui-test-results.xcresult
+          path: |
+            ui-test-results.xcresult
+            crash-reports

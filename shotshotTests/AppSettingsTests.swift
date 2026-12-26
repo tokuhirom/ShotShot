@@ -44,4 +44,21 @@ struct AppSettingsTests {
 
         #expect(UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)?.bool(forKey: "showMouseClicks") == true)
     }
+
+    @Test func choosingASaveFolderStoresThePath() throws {
+        let settings = AppSettings.shared
+        let originalPath = settings.savePath
+        defer { settings.savePath = originalPath }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("shotshot-save-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        settings.setSaveFolder(folder)
+
+        let defaults = UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)
+        #expect(settings.savePath == folder.path)
+        #expect(defaults?.string(forKey: "savePath") == folder.path)
+        // The security-scoped bookmark itself can only be created by the signed, sandboxed app,
+        // and the grant comes from an open panel, so it is not covered by automated tests.
+    }
 }

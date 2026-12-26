@@ -107,7 +107,8 @@ final class SettingsViewModel {
         panel.canCreateDirectories = true
 
         if panel.runModal() == .OK, let url = panel.url {
-            savePath = url.path
+            settings.setSaveFolder(url)
+            savePath = settings.savePath
         }
     }
 

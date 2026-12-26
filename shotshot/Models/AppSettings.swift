@@ -203,8 +203,9 @@ final class AppSettings {
         didSet { defaults.set(timerSeconds, forKey: Keys.timerSeconds) }
     }
 
-    /// Whether clicking a window to capture it keeps the window's drop shadow.
-    var windowCaptureIncludesShadow: Bool = true {
+    /// Whether clicking a window to capture it keeps the window's drop shadow. Off by default:
+    /// the shadow is a transparent margin that most apps show as white padding.
+    var windowCaptureIncludesShadow: Bool = false {
         didSet { defaults.set(windowCaptureIncludesShadow, forKey: Keys.windowCaptureIncludesShadow) }
     }
 
@@ -310,7 +311,7 @@ final class AppSettings {
         }
         self.copyToClipboard = storedClipboard
         self.timerSeconds = storedTimerSeconds > 0 ? storedTimerSeconds : 3
-        self.windowCaptureIncludesShadow = defaults.object(forKey: Keys.windowCaptureIncludesShadow) as? Bool ?? true
+        self.windowCaptureIncludesShadow = defaults.object(forKey: Keys.windowCaptureIncludesShadow) as? Bool ?? false
 
         // Load editor settings
         self.selectedToolName = defaults.string(forKey: Keys.selectedTool) ?? "select"

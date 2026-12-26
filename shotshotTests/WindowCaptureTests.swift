@@ -110,15 +110,15 @@ struct OverlaySelectionTests {
 
 @MainActor
 struct WindowCaptureSettingsTests {
-    @Test func includeShadowDefaultsToOnAndPersists() {
+    @Test func includeShadowDefaultsToOffAndPersists() {
         let settings = AppSettings.shared
         let suite = UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)
         let original = settings.windowCaptureIncludesShadow
         defer { settings.windowCaptureIncludesShadow = original }
 
-        #expect(original == true)
-        settings.windowCaptureIncludesShadow = false
-        #expect(suite?.object(forKey: "windowCaptureIncludesShadow") as? Bool == false)
+        #expect(original == false)
+        settings.windowCaptureIncludesShadow = true
+        #expect(suite?.object(forKey: "windowCaptureIncludesShadow") as? Bool == true)
     }
 
     @Test func shadowCanvasAddsRoomOnEverySide() {

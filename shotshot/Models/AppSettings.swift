@@ -107,6 +107,7 @@ final class AppSettings {
 
     private enum Keys {
         static let savePath = "savePath"
+        static let savePathBookmark = "savePathBookmark"
         static let copyToClipboard = "copyToClipboard"
         static let defaultAnnotationColor = "defaultAnnotationColor"
         static let timerSeconds = "timerSeconds"
@@ -134,6 +135,52 @@ final class AppSettings {
 
     var savePath: String = "" {
         didSet { defaults.set(savePath, forKey: Keys.savePath) }
+    }
+
+    /// The save folder the sandbox currently lets us write to through a security-scoped bookmark.
+    private var accessedSaveFolder: URL?
+
+    /// Sets the save folder chosen in an open panel. The sandbox grants access to a picked folder
+    /// only until the app quits, so a security-scoped bookmark is stored and resolved on launch.
+    func setSaveFolder(_ url: URL) {
+        do {
+            let bookmark = try url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+            defaults.set(bookmark, forKey: Keys.savePathBookmark)
+        } catch {
+            NSLog("[AppSettings] Could not create a bookmark for %@: %@", url.path, error.localizedDescription)
+            defaults.removeObject(forKey: Keys.savePathBookmark)
+        }
+        savePath = url.path
+        startAccessingSaveFolder(url)
+    }
+
+    /// Resolves the stored bookmark for the save folder, if any, and starts accessing it.
+    private func restoreSaveFolderAccess() {
+        guard let bookmark = defaults.data(forKey: Keys.savePathBookmark) else { return }
+        var isStale = false
+        guard let url = try? URL(
+            resolvingBookmarkData: bookmark,
+            options: .withSecurityScope,
+            relativeTo: nil,
+            bookmarkDataIsStale: &isStale
+        ) else {
+            NSLog("[AppSettings] Could not resolve the save folder bookmark")
+            return
+        }
+        guard url.standardizedFileURL.path == URL(fileURLWithPath: savePath).standardizedFileURL.path else {
+            // The path was changed without a bookmark (e.g. reset to the default): drop the old one.
+            defaults.removeObject(forKey: Keys.savePathBookmark)
+            return
+        }
+        startAccessingSaveFolder(url)
+        if isStale, let fresh = try? url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil) {
+            defaults.set(fresh, forKey: Keys.savePathBookmark)
+        }
+    }
+
+    private func startAccessingSaveFolder(_ url: URL) {
+        accessedSaveFolder?.stopAccessingSecurityScopedResource()
+        accessedSaveFolder = url.startAccessingSecurityScopedResource() ? url : nil
     }
 
     private(set) var hotkeys: [HotkeyAction: Hotkey] = [:]
@@ -316,5 +363,6 @@ final class AppSettings {
             self.gifMaxWidth = 640
         }
         self.showMouseClicks = defaults.bool(forKey: Keys.showMouseClicks)
+        restoreSaveFolderAccess()
     }
 }

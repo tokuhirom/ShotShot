@@ -556,3 +556,40 @@ final class EditorViewModel {
         return NSImage(cgImage: rendered, size: size)
     }
 }
+
+#if DEBUG
+extension EditorViewModel {
+    /// Compact, machine-readable editor state that UI tests read through a hidden accessibility
+    /// element (shown only with `--ui-testing`). Points are in image coordinates, rounded.
+    /// Example: `annotations=2;types=rectangle,arrow;selected=1;selectedPoints=50,50,150,120;...`
+    var uiTestSummary: String {
+        func point(_ point: CGPoint) -> String {
+            "\(Int(point.x.rounded())),\(Int(point.y.rounded()))"
+        }
+        func size(_ size: CGSize) -> String {
+            "\(Int(size.width.rounded()))x\(Int(size.height.rounded()))"
+        }
+        let selectedIndex = annotations.firstIndex { $0.id == selectedAnnotationId }
+        let selectedPoints = selectedIndex.map { index in
+            "\(point(annotations[index].startPoint)),\(point(annotations[index].endPoint))"
+        } ?? "none"
+        let lastPoints = annotations.last.map { "\(point($0.startPoint)),\(point($0.endPoint))" } ?? "none"
+        let fields = [
+            "annotations=\(annotations.count)",
+            "types=\(annotations.map { "\($0.type)" }.joined(separator: ","))",
+            "texts=\(annotations.compactMap(\.text).joined(separator: ","))",
+            "steps=\(annotations.compactMap(\.stepNumber).map(String.init).joined(separator: ","))",
+            "selected=\(selectedIndex.map(String.init) ?? "none")",
+            "selectedPoints=\(selectedPoints)",
+            "lastPoints=\(lastPoints)",
+            "tool=\(selectedTool.name)",
+            "image=\(size(screenshot.image.size))",
+            "canvas=\(size(expandedImageSize))",
+            "crop=\(cropRect == nil ? 0 : 1)",
+            "canUndo=\(canUndo ? 1 : 0)",
+            "canRedo=\(canRedo ? 1 : 0)"
+        ]
+        return fields.joined(separator: ";")
+    }
+}
+#endif

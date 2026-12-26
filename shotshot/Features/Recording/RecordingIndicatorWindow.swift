@@ -4,8 +4,7 @@ import Foundation
 /// The red border around the area being recorded, plus a REC badge with a stop button.
 ///
 /// They are two windows: the border lets every click through (`ignoresMouseEvents`), so the
-/// recorded apps stay usable and ScreenCaptureKit sees clicks on them (for "Show mouse
-/// clicks"); only the small badge window takes clicks.
+/// recorded apps stay usable; only the small badge window takes clicks.
 @MainActor
 final class RecordingIndicatorWindow {
     let borderWindow: NSWindow

@@ -43,12 +43,10 @@ final class RecordingManager: NSObject {
     /// Records `selection` until `stopRecording()` (or the indicator's stop button) and
     /// returns the temporary MP4.
     /// - Parameters:
-    ///   - showsMouseClicks: Overrides the "show mouse clicks" setting when non-nil.
     ///   - autoStopAfter: Stops by itself after this many seconds of capture
     ///     (the Debug e2e automation uses this).
     func startRecording(
         selection: CaptureSelection,
-        showsMouseClicks: Bool? = nil,
         autoStopAfter: TimeInterval? = nil
     ) async throws -> URL {
         guard !isRecording else { throw RecordingError.alreadyRecording }
@@ -60,7 +58,6 @@ final class RecordingManager: NSObject {
         do {
             let url = try await beginRecording(
                 selection: selection,
-                showsMouseClicks: showsMouseClicks ?? AppSettings.shared.showMouseClicks,
                 autoStopAfter: autoStopAfter
             )
             return url
@@ -133,13 +130,11 @@ final class RecordingManager: NSObject {
         return RecordingWriter(writer: writer, input: input, adaptor: adaptor)
     }
 
-    /// Stream settings for a recording: 30 fps BGRA frames with the cursor, and optionally
-    /// a circle drawn around the cursor on each click.
+    /// Stream settings for a recording: 30 fps BGRA frames with the cursor.
     nonisolated static func makeStreamConfiguration(
         sourceRect: CGRect,
         width: Int,
-        height: Int,
-        showsMouseClicks: Bool
+        height: Int
     ) -> SCStreamConfiguration {
         let config = SCStreamConfiguration()
         config.sourceRect = sourceRect
@@ -148,9 +143,8 @@ final class RecordingManager: NSObject {
         config.scalesToFit = false
         config.showsCursor = true
         config.minimumFrameInterval = CMTime(value: 1, timescale: 30) // 30fps
-        config.pixelFormat = kCVPixelFormatType_32BGRA  // also required for showMouseClicks
+        config.pixelFormat = kCVPixelFormatType_32BGRA
         config.colorSpaceName = CGColorSpace.sRGB  // matches the BT.709 tags of the video track
-        config.showMouseClicks = showsMouseClicks
         return config
     }
 
@@ -165,7 +159,6 @@ final class RecordingManager: NSObject {
 
     private func beginRecording(
         selection: CaptureSelection,
-        showsMouseClicks: Bool,
         autoStopAfter: TimeInterval?
     ) async throws -> URL {
         // Prepare temp file
@@ -212,8 +205,7 @@ final class RecordingManager: NSObject {
         let config = Self.makeStreamConfiguration(
             sourceRect: adjustedSelection.rect,
             width: videoWidth,
-            height: videoHeight,
-            showsMouseClicks: showsMouseClicks
+            height: videoHeight
         )
 
         let scStream = SCStream(filter: filter, configuration: config, delegate: nil)

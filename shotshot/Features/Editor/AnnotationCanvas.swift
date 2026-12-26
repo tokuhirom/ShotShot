@@ -379,6 +379,11 @@ struct AnnotationCanvas: View {
 
         let handleSize: CGFloat = 16  // Larger size for hit testing
 
+        // Step markers have no resize handles
+        if annotation.type == .stepMarker {
+            return nil
+        }
+
         // For arrows, only startPoint and endPoint
         if annotation.type == .arrow {
             let handles: [(ResizeHandle, CGPoint)] = [
@@ -435,6 +440,9 @@ struct AnnotationCanvas: View {
                 width: abs(displayEnd.x - displayStart.x) + 8,
                 height: abs(displayEnd.y - displayStart.y) + 8
             )
+        case .stepMarker:
+            let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize)
+            return CGRect(x: displayEnd.x - radius - 4, y: displayEnd.y - radius - 4, width: radius * 2 + 8, height: radius * 2 + 8)
         case .text:
             let fontSize = annotation.fontSize ?? 16.0
             let textWidth = CGFloat((annotation.text ?? "").count) * fontSize * 0.6
@@ -535,6 +543,11 @@ struct AnnotationCanvas: View {
             }
         case .mosaic:
             drawMosaicPreview(from: displayStart, to: displayEnd, context: &context)
+        case .stepMarker:
+            if let number = annotation.stepNumber {
+                let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize) / scale.height
+                StepMarkerTool.drawPreview(number: number, at: displayEnd, radius: radius, color: annotation.color, context: &context)
+            }
         }
     }
 
@@ -678,6 +691,9 @@ struct AnnotationCanvas: View {
 
         let selectionRect: CGRect
         switch annotation.type {
+        case .stepMarker:
+            let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize) / scale.height
+            selectionRect = CGRect(x: displayEnd.x - radius - 4, y: displayEnd.y - radius - 4, width: radius * 2 + 8, height: radius * 2 + 8)
         case .arrow:
             // For arrows, use a rectangle that includes start and end points
             selectionRect = CGRect(
@@ -714,7 +730,10 @@ struct AnnotationCanvas: View {
         let handleSize: CGFloat = 8
         let handles: [CGPoint]
 
-        if annotation.type == .arrow {
+        if annotation.type == .stepMarker {
+            // Step markers can only be moved, not resized
+            handles = []
+        } else if annotation.type == .arrow {
             // For arrows, only startPoint and endPoint
             handles = [displayStart, displayEnd]
         } else {

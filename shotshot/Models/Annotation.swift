@@ -6,6 +6,7 @@ enum AnnotationType: Sendable {
     case rectangle
     case text
     case mosaic
+    case stepMarker
 }
 
 enum MosaicType: String, CaseIterable, Sendable {
@@ -41,6 +42,8 @@ struct Annotation: Identifiable, Sendable {
     var fontSize: CGFloat?
     var cornerRadius: CGFloat?
     var mosaicType: MosaicType?
+    /// Number shown by a step marker.
+    var stepNumber: Int?
 
     init(
         id: UUID = UUID(),
@@ -52,7 +55,8 @@ struct Annotation: Identifiable, Sendable {
         text: String? = nil,
         fontSize: CGFloat? = nil,
         cornerRadius: CGFloat? = nil,
-        mosaicType: MosaicType? = nil
+        mosaicType: MosaicType? = nil,
+        stepNumber: Int? = nil
     ) {
         self.id = id
         self.type = type
@@ -64,6 +68,17 @@ struct Annotation: Identifiable, Sendable {
         self.fontSize = fontSize
         self.cornerRadius = cornerRadius
         self.mosaicType = mosaicType
+        self.stepNumber = stepNumber
+    }
+
+    /// Radius of a step marker for a given font size setting (image coordinate space).
+    static func stepMarkerRadius(fontSize: CGFloat?) -> CGFloat {
+        (fontSize ?? 32) * 0.6
+    }
+
+    /// Font size of the number inside a step marker of the given radius.
+    static func stepMarkerFontSize(radius: CGFloat) -> CGFloat {
+        radius * 1.1
     }
 
     /// Returns the annotation bounding box (image coordinate space).
@@ -87,6 +102,9 @@ struct Annotation: Identifiable, Sendable {
             )
         case .text:
             return textBounds() ?? CGRect(origin: endPoint, size: CGSize(width: 50, height: 20))
+        case .stepMarker:
+            let radius = Self.stepMarkerRadius(fontSize: fontSize)
+            return CGRect(x: endPoint.x - radius, y: endPoint.y - radius, width: radius * 2, height: radius * 2)
         case .mosaic:
             return CGRect(
                 x: min(startPoint.x, endPoint.x),

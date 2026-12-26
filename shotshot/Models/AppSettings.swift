@@ -14,9 +14,21 @@ final class AppSettings {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
+    /// True when a UI test launched the Debug app (`--ui-testing`). Always false in Release.
+    nonisolated static var isUITesting: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--ui-testing")
+        #else
+        return false
+        #endif
+    }
+
     /// Suite used instead of the app's real defaults while hosting unit tests, so tests never
-    /// change the developer's own settings (the Debug build shares the app's bundle ID).
+    /// change the developer's own settings.
     nonisolated static let testDefaultsSuiteName = "com.shotshot.app.unit-tests"
+
+    /// Suite used by the app when launched by UI tests; cleared on every launch.
+    nonisolated static let uiTestDefaultsSuiteName = "com.shotshot.app.ui-tests"
 
     private enum Keys {
         static let savePath = "savePath"
@@ -116,8 +128,10 @@ final class AppSettings {
     }
 
     private init() {
-        if Self.isRunningTests, let testDefaults = UserDefaults(suiteName: Self.testDefaultsSuiteName) {
-            testDefaults.removePersistentDomain(forName: Self.testDefaultsSuiteName)
+        let suiteName = Self.isRunningTests ? Self.testDefaultsSuiteName
+            : Self.isUITesting ? Self.uiTestDefaultsSuiteName : nil
+        if let suiteName, let testDefaults = UserDefaults(suiteName: suiteName) {
+            testDefaults.removePersistentDomain(forName: suiteName)
             self.defaults = testDefaults
         } else {
             self.defaults = .standard

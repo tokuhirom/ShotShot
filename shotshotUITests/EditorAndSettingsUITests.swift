@@ -7,7 +7,8 @@ final class EditorAndSettingsUITests: XCTestCase {
     private func launch(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = arguments
+        // Separate, freshly cleared settings and a fixed language for stable labels.
+        app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
         app.launch()
         return app
     }
@@ -42,5 +43,31 @@ final class EditorAndSettingsUITests: XCTestCase {
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10), "settings window should open")
         XCTAssertTrue(window.checkBoxes.count >= 2, "general tab should show its toggles")
+    }
+
+    func testImageFormatControls() {
+        let app = launch(["--ui-test-open-settings"])
+        defer { app.terminate() }
+
+        let window = app.windows.firstMatch
+        let format = window.popUpButtons["settings.imageFormat"]
+        XCTAssertTrue(format.waitForExistence(timeout: 10))
+        XCTAssertFalse(window.sliders["settings.imageQuality"].exists, "PNG has no quality setting")
+
+        format.click()
+        app.menuItems["JPEG"].click()
+        XCTAssertTrue(window.sliders["settings.imageQuality"].waitForExistence(timeout: 5), "JPEG shows the quality slider")
+
+        let template = window.textFields["settings.filenameTemplate"]
+        template.click()
+        template.typeKey("a", modifierFlags: .command)
+        template.typeText("bug-{date}")
+
+        let preview = window.staticTexts["settings.filenamePreview"]
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label BEGINSWITH 'bug-20' AND label ENDSWITH '.jpg'"),
+            object: preview
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, "preview was \(preview.label)")
     }
 }

@@ -54,11 +54,13 @@ struct GeneralSettingsView: View {
                         Text(format.displayName).tag(format)
                     }
                 }
+                .accessibilityIdentifier("settings.imageFormat")
 
                 if viewModel.imageFormat.usesQuality {
                     HStack {
                         Text("settings.image_quality")
                         Slider(value: $viewModel.imageQuality, in: 0.3...1.0, step: 0.05)
+                            .accessibilityIdentifier("settings.imageQuality")
                         Text(verbatim: "\(Int((viewModel.imageQuality * 100).rounded()))%")
                             .monospacedDigit()
                             .frame(width: 44, alignment: .trailing)
@@ -68,12 +70,14 @@ struct GeneralSettingsView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     TextField("settings.filename_template", text: $viewModel.filenameTemplate)
                         .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("settings.filenameTemplate")
                     Text("settings.filename_template_help")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text(verbatim: viewModel.filenamePreview)
                         .font(.system(.caption, design: .monospaced))
                         .foregroundColor(.secondary)
+                        .accessibilityIdentifier("settings.filenamePreview")
                 }
             }
         }

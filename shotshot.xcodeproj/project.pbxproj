@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000009 /* ShapeToolTests.swift */; };
 		A1000001212E4B0000000051 /* ShapeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000051 /* ShapeTool.swift */; };
+		B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A000000000A /* ScrollDetectorTests.swift */; };
 		C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */; };
 		B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000008 /* ImageExporterTests.swift */; };
 		B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000006 /* AppSettingsTests.swift */; };
@@ -74,6 +75,7 @@
 /* Begin PBXFileReference section */
 		B2000001212E4A0000000009 /* ShapeToolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeToolTests.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000051 /* ShapeTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeTool.swift; sourceTree = "<group>"; };
+		B2000001212E4A000000000A /* ScrollDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollDetectorTests.swift; sourceTree = "<group>"; };
 		C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorAndSettingsUITests.swift; sourceTree = "<group>"; };
 		C3000001212E490000000001 /* shotshotUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2000001212E4A0000000008 /* ImageExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageExporterTests.swift; sourceTree = "<group>"; };
@@ -166,6 +168,7 @@
 				B2000001212E4A0000000002 /* AnnotationTests.swift */,
 				B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */,
 				B2000001212E4A0000000009 /* ShapeToolTests.swift */,
+				B2000001212E4A000000000A /* ScrollDetectorTests.swift */,
 				B2000001212E4A0000000008 /* ImageExporterTests.swift */,
 				B2000001212E4A0000000006 /* AppSettingsTests.swift */,
 				B2000001212E4A0000000007 /* VideoPipelineTests.swift */,
@@ -500,6 +503,7 @@
 				B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */,
 				B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */,
 				B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */,
+				B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */,
 				B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */,
 				B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */,
 				B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */,

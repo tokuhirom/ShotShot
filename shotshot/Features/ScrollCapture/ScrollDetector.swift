@@ -93,7 +93,9 @@ final class ScrollDetector {
             throw CaptureError.noDisplayFound
         }
 
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        // Exclude ShotShot's own windows (e.g. the scroll capture overlay) so they
+        // neither show up in the comparison nor trigger false scroll detection.
+        let filter = SCContentFilter(display: display, excludingWindows: content.ownWindows)
 
         let scaleFactor = Int(selection.scaleFactor)
         let config = SCStreamConfiguration()

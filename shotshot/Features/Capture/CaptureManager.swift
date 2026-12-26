@@ -258,9 +258,7 @@ final class CaptureManager {
         }
         print("[CaptureManager] Found display: \(display.displayID)")
 
-        let ownBundleID = Bundle.main.bundleIdentifier ?? ""
-        let ownWindows = content.windows.filter { $0.owningApplication?.bundleIdentifier == ownBundleID }
-        let filter = SCContentFilter(display: display, excludingWindows: ownWindows)
+        let filter = SCContentFilter(display: display, excludingWindows: content.ownWindows)
 
         let scaleFactor = Int(selection.scaleFactor)
         let config = SCStreamConfiguration()
@@ -280,6 +278,19 @@ final class CaptureManager {
 
         let nsImage = NSImage(cgImage: image, size: NSSize(width: selection.rect.width, height: selection.rect.height))
         return Screenshot(image: nsImage, displayID: selection.displayID, scaleFactor: selection.scaleFactor)
+    }
+}
+
+extension SCShareableContent {
+    /// All windows owned by this process (editor, overlays, indicators, settings, menus).
+    /// Every capture path excludes these so ShotShot never appears in its own output.
+    nonisolated var ownWindows: [SCWindow] {
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let bundleID = Bundle.main.bundleIdentifier
+        return windows.filter { window in
+            guard let app = window.owningApplication else { return false }
+            return app.processID == pid || (bundleID != nil && app.bundleIdentifier == bundleID)
+        }
     }
 }
 

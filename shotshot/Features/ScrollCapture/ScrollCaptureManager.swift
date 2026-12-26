@@ -237,15 +237,7 @@ final class ScrollCaptureManager {
             throw CaptureError.noDisplayFound
         }
 
-        // Exclude our overlay window from capture
-        var excludedWindows: [SCWindow] = []
-        if let overlayWindowNumber = overlayWindow?.window.windowNumber {
-            if let scWindow = content.windows.first(where: { $0.windowID == CGWindowID(overlayWindowNumber) }) {
-                excludedWindows.append(scWindow)
-            }
-        }
-
-        let filter = SCContentFilter(display: display, excludingWindows: excludedWindows)
+        let filter = SCContentFilter(display: display, excludingWindows: content.ownWindows)
 
         let scaleFactor = Int(selection.scaleFactor)
         let config = SCStreamConfiguration()

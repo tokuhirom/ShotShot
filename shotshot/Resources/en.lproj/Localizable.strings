@@ -124,6 +124,7 @@
 "tool.rectangle" = "Rectangle";
 "tool.text" = "Text";
 "tool.mosaic" = "Mosaic";
+"tool.step_marker" = "Step Number";
 "mosaic.pixelate_fine" = "Pixelate (Fine)";
 "mosaic.pixelate_coarse" = "Pixelate (Coarse)";
 "mosaic.blur" = "Blur";

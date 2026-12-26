@@ -19,7 +19,7 @@ final class EditorAndSettingsUITests: XCTestCase {
 
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10), "editor window should open")
-        for tool in ["select", "crop", "arrow", "rectangle", "text", "mosaic"] {
+        for tool in ["select", "crop", "arrow", "rectangle", "text", "mosaic", "stepMarker"] {
             XCTAssertTrue(window.buttons["tool.\(tool)"].exists, "tool button \(tool) should exist")
         }
     }

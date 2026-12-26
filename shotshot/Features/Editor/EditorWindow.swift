@@ -89,8 +89,8 @@ struct EditorWindow: View {
                 .frame(height: 24)
 
             // Tool-specific options
-            if viewModel.selectedTool == .text {
-                // Text: font size
+            if viewModel.selectedTool == .text || viewModel.selectedTool == .stepMarker {
+                // Text and step marker: size
                 Menu {
                     ForEach(Self.fontSizes, id: \.self) { size in
                         Button("\(Int(size)) pt") {
@@ -520,6 +520,7 @@ enum ToolType: CaseIterable {
     case arrow
     case rectangle
     case text
+    case stepMarker
     case mosaic
 
     var name: String {
@@ -530,6 +531,7 @@ enum ToolType: CaseIterable {
         case .rectangle: return "rectangle"
         case .text: return "text"
         case .mosaic: return "mosaic"
+        case .stepMarker: return "stepMarker"
         }
     }
 
@@ -541,6 +543,7 @@ enum ToolType: CaseIterable {
         case "rectangle": return .rectangle
         case "text": return .text
         case "mosaic": return .mosaic
+        case "stepMarker": return .stepMarker
         default: return .select
         }
     }
@@ -553,6 +556,7 @@ enum ToolType: CaseIterable {
         case .rectangle: return "rectangle"
         case .text: return "textformat"
         case .mosaic: return "checkerboard.rectangle"
+        case .stepMarker: return "1.circle.fill"
         }
     }
 
@@ -564,6 +568,7 @@ enum ToolType: CaseIterable {
         case .rectangle: return NSLocalizedString("tool.rectangle", comment: "")
         case .text: return NSLocalizedString("tool.text", comment: "")
         case .mosaic: return NSLocalizedString("tool.mosaic", comment: "")
+        case .stepMarker: return NSLocalizedString("tool.step_marker", comment: "")
         }
     }
 }

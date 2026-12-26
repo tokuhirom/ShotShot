@@ -12,6 +12,7 @@
 		B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000006 /* AppSettingsTests.swift */; };
 		B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000007 /* VideoPipelineTests.swift */; };
 		B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */; };
+		B2000001212E4B0000000005 /* StepMarkerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000005 /* StepMarkerTests.swift */; };
 		B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000001 /* ImageStitcherTests.swift */; };
 		B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000002 /* AnnotationTests.swift */; };
 		B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */; };
@@ -29,6 +30,7 @@
 		A1000001212E4B0000000025 /* RectangleTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000025 /* RectangleTool.swift */; };
 		A1000001212E4B0000000012 /* TextTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000012 /* TextTool.swift */; };
 		A1000001212E4B0000000013 /* MosaicTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000013 /* MosaicTool.swift */; };
+		A1000001212E4B0000000050 /* StepMarkerTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000050 /* StepMarkerTool.swift */; };
 		A1000001212E4B0000000014 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000014 /* SettingsView.swift */; };
 		A1000001212E4B0000000015 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000015 /* SettingsViewModel.swift */; };
 		A1000001212E4B0000000016 /* Screenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000016 /* Screenshot.swift */; };
@@ -74,6 +76,7 @@
 		B2000001212E4A0000000006 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000007 /* VideoPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPipelineTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRenderingTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000005 /* StepMarkerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepMarkerTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000001 /* ImageStitcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStitcherTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000002 /* AnnotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorViewModelUndoTests.swift; sourceTree = "<group>"; };
@@ -92,6 +95,7 @@
 		A1000001212E4A0000000025 /* RectangleTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RectangleTool.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000012 /* TextTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextTool.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000013 /* MosaicTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MosaicTool.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000050 /* StepMarkerTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepMarkerTool.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000014 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000015 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000016 /* Screenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screenshot.swift; sourceTree = "<group>"; };
@@ -161,6 +165,7 @@
 				B2000001212E4A0000000006 /* AppSettingsTests.swift */,
 				B2000001212E4A0000000007 /* VideoPipelineTests.swift */,
 				B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */,
+				B2000001212E4A0000000005 /* StepMarkerTests.swift */,
 			);
 			path = shotshotTests;
 			sourceTree = "<group>";
@@ -269,6 +274,7 @@
 				A1000001212E4A0000000025 /* RectangleTool.swift */,
 				A1000001212E4A0000000012 /* TextTool.swift */,
 				A1000001212E4A0000000013 /* MosaicTool.swift */,
+				A1000001212E4A0000000050 /* StepMarkerTool.swift */,
 			);
 			path = Annotations;
 			sourceTree = "<group>";
@@ -491,6 +497,7 @@
 				B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */,
 				B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */,
 				B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */,
+				B2000001212E4B0000000005 /* StepMarkerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -512,6 +519,7 @@
 				A1000001212E4B0000000025 /* RectangleTool.swift in Sources */,
 				A1000001212E4B0000000012 /* TextTool.swift in Sources */,
 				A1000001212E4B0000000013 /* MosaicTool.swift in Sources */,
+				A1000001212E4B0000000050 /* StepMarkerTool.swift in Sources */,
 				A1000001212E4B0000000014 /* SettingsView.swift in Sources */,
 				A1000001212E4B0000000015 /* SettingsViewModel.swift in Sources */,
 				A1000001212E4B0000000016 /* Screenshot.swift in Sources */,

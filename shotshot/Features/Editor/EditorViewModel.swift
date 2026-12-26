@@ -185,6 +185,8 @@ final class EditorViewModel {
             annotationType = .text
         case .mosaic:
             annotationType = .mosaic
+        case .stepMarker:
+            annotationType = .stepMarker
         }
 
         currentAnnotation = Annotation(
@@ -195,17 +197,30 @@ final class EditorViewModel {
             lineWidth: lineWidth,
             fontSize: fontSize,
             cornerRadius: (annotationType == .rectangle && useRoundedCorners) ? 8.0 : nil,
-            mosaicType: annotationType == .mosaic ? mosaicType : nil
+            mosaicType: annotationType == .mosaic ? mosaicType : nil,
+            stepNumber: annotationType == .stepMarker ? nextStepNumber : nil
         )
+    }
+
+    /// The number the next step marker gets: one more than the highest existing one.
+    var nextStepNumber: Int {
+        (annotations.compactMap(\.stepNumber).max() ?? 0) + 1
     }
 
     func updateAnnotation(to point: CGPoint) {
         currentAnnotation?.endPoint = point
+        // A step marker is a single point that follows the cursor while dragging.
+        if currentAnnotation?.type == .stepMarker {
+            currentAnnotation?.startPoint = point
+        }
     }
 
     func finishAnnotation(at point: CGPoint, text: String? = nil) {
         guard var annotation = currentAnnotation else { return }
         annotation.endPoint = point
+        if annotation.type == .stepMarker {
+            annotation.startPoint = point
+        }
         if let text = text {
             annotation.text = text
         }
@@ -456,6 +471,9 @@ final class EditorViewModel {
             return textContainsPoint(annotation, point)
         case .mosaic:
             return rectangleContainsPoint(annotation, point)
+        case .stepMarker:
+            let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize)
+            return hypot(point.x - annotation.endPoint.x, point.y - annotation.endPoint.y) <= radius + 5
         }
     }
 
@@ -682,6 +700,8 @@ final class EditorViewModel {
             TextTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
         case .mosaic:
             MosaicTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
+        case .stepMarker:
+            StepMarkerTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
         }
     }
 }

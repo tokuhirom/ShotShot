@@ -124,6 +124,7 @@
 "tool.rectangle" = "四角";
 "tool.text" = "テキスト";
 "tool.mosaic" = "モザイク";
+"tool.step_marker" = "番号";
 "mosaic.pixelate_fine" = "モザイク（細）";
 "mosaic.pixelate_coarse" = "モザイク（粗）";
 "mosaic.blur" = "ぼかし";

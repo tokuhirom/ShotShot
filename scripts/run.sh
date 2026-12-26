@@ -44,26 +44,44 @@ echo "---"
 # Record the latest crash log before launch
 BEFORE_CRASH=$(ls -t "$CRASH_LOGS_DIR" 2>/dev/null | grep -i shotshot | head -1)
 
-# Output to both console and file with tee (no buffering)
-# Pass through environment variables including SHOTSHOT_SCROLL_DEBUG
-SHOTSHOT_SCROLL_DEBUG="$SHOTSHOT_SCROLL_DEBUG" "$APP_PATH/Contents/MacOS/ShotShot" 2>&1 | stdbuf -oL tee "$LOG_FILE"
-EXIT_CODE=${PIPESTATUS[0]}
+# Refuse to start a second copy: `open` would just activate the running one,
+# without the log redirection below.
+if pgrep -f "$APP_PATH/Contents/MacOS/ShotShot" >/dev/null; then
+    echo "Error: this ShotShot build is already running. Quit it first."
+    exit 1
+fi
 
-# Check whether the app crashed
-if [ $EXIT_CODE -ne 0 ]; then
+# Launch through LaunchServices (`open`) rather than running the binary as a child of
+# this shell. macOS then treats ShotShot as its own app: Screen Recording and other
+# permissions are checked against ShotShot Debug, not the terminal, as in real use.
+# stdout/stderr (NSLog) go to the log file, which is followed on the console.
+: > "$LOG_FILE"
+tail -f "$LOG_FILE" &
+TAIL_PID=$!
+trap 'kill $TAIL_PID 2>/dev/null' EXIT
+
+# -W waits until the app quits. Interrupting this script (Ctrl-C) leaves the app running.
+open -W \
+    --stdout "$LOG_FILE" \
+    --stderr "$LOG_FILE" \
+    --env "SHOTSHOT_SCROLL_DEBUG=$SHOTSHOT_SCROLL_DEBUG" \
+    "$APP_PATH"
+
+sleep 0.5  # Let tail print the last lines
+
+# Check whether the app crashed (`open` does not report the app's exit code,
+# so look for a new crash log instead)
+sleep 1  # Wait briefly for a crash log to be written
+AFTER_CRASH=$(ls -t "$CRASH_LOGS_DIR" 2>/dev/null | grep -i shotshot | head -1)
+
+if [ "$AFTER_CRASH" != "$BEFORE_CRASH" ] && [ -n "$AFTER_CRASH" ]; then
+    CRASH_FILE="$CRASH_LOGS_DIR/$AFTER_CRASH"
     echo ""
-    echo "=== App exited with code $EXIT_CODE ==="
-    sleep 1  # Wait briefly for the crash log to be written
-
-    AFTER_CRASH=$(ls -t "$CRASH_LOGS_DIR" 2>/dev/null | grep -i shotshot | head -1)
-
-    if [ "$AFTER_CRASH" != "$BEFORE_CRASH" ] && [ -n "$AFTER_CRASH" ]; then
-        CRASH_FILE="$CRASH_LOGS_DIR/$AFTER_CRASH"
-        echo "=== Crash log found: $CRASH_FILE ==="
-        echo ""
-        # Show only the summary part of the crash log
-        head -100 "$CRASH_FILE"
-        echo ""
-        echo "=== Full crash log: $CRASH_FILE ==="
-    fi
+    echo "=== App crashed. Crash log: $CRASH_FILE ==="
+    echo ""
+    # Show only the summary part of the crash log
+    head -100 "$CRASH_FILE"
+    echo ""
+    echo "=== Full crash log: $CRASH_FILE ==="
+    exit 1
 fi

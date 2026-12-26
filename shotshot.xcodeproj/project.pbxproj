@@ -19,6 +19,7 @@
 		A1000001212E4B0000000051 /* ShapeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000051 /* ShapeTool.swift */; };
 		A1000001212E4B0000000060 /* WindowCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000060 /* WindowCapture.swift */; };
 		B2000001212E4B0000000020 /* WindowCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000020 /* WindowCaptureTests.swift */; };
+		B2000001212E4B0000000050 /* AutomationRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000050 /* AutomationRequestTests.swift */; };
 		B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A000000000A /* ScrollDetectorTests.swift */; };
 		C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */; };
 		C3000001212E4B0000000050 /* EditorInteractionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000050 /* EditorInteractionUITests.swift */; };
@@ -32,6 +33,8 @@
 		B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */; };
 		A1000001212E4B0000000001 /* ShotshotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000001 /* ShotshotApp.swift */; };
 		A1000001212E4B0000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000002 /* AppDelegate.swift */; };
+		A1000001212E4B00000000A0 /* AutomationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000A0 /* AutomationRequest.swift */; };
+		A1000001212E4B00000000A1 /* AutomationRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000A1 /* AutomationRunner.swift */; };
 		A1000001212E4B0000000003 /* MenuBarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000003 /* MenuBarManager.swift */; };
 		A1000001212E4B0000000004 /* CaptureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000004 /* CaptureManager.swift */; };
 		A1000001212E4B0000000005 /* ScreenDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000005 /* ScreenDetector.swift */; };
@@ -96,6 +99,7 @@
 		A1000001212E4A0000000051 /* ShapeTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeTool.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000060 /* WindowCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCapture.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000020 /* WindowCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCaptureTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000050 /* AutomationRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationRequestTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A000000000A /* ScrollDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollDetectorTests.swift; sourceTree = "<group>"; };
 		C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorAndSettingsUITests.swift; sourceTree = "<group>"; };
 		C3000001212E4A0000000050 /* EditorInteractionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorInteractionUITests.swift; sourceTree = "<group>"; };
@@ -111,6 +115,8 @@
 		B2000001212E490000000001 /* shotshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000001212E4A0000000001 /* ShotshotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotshotApp.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		A1000001212E4A00000000A0 /* AutomationRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationRequest.swift; sourceTree = "<group>"; };
+		A1000001212E4A00000000A1 /* AutomationRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationRunner.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000003 /* MenuBarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarManager.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000004 /* CaptureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureManager.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000005 /* ScreenDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenDetector.swift; sourceTree = "<group>"; };
@@ -196,6 +202,7 @@
 				B2000001212E4A0000000009 /* ShapeToolTests.swift */,
 				B2000001212E4A000000000A /* ScrollDetectorTests.swift */,
 				B2000001212E4A0000000020 /* WindowCaptureTests.swift */,
+				B2000001212E4A0000000050 /* AutomationRequestTests.swift */,
 				B2000001212E4A0000000008 /* ImageExporterTests.swift */,
 				B2000001212E4A0000000006 /* AppSettingsTests.swift */,
 				B2000001212E4A0000000007 /* VideoPipelineTests.swift */,
@@ -242,6 +249,8 @@
 			children = (
 				A1000001212E4A0000000001 /* ShotshotApp.swift */,
 				A1000001212E4A0000000002 /* AppDelegate.swift */,
+				A1000001212E4A00000000A0 /* AutomationRequest.swift */,
+				A1000001212E4A00000000A1 /* AutomationRunner.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -542,6 +551,7 @@
 				B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */,
 				B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */,
 				B2000001212E4B0000000020 /* WindowCaptureTests.swift in Sources */,
+				B2000001212E4B0000000050 /* AutomationRequestTests.swift in Sources */,
 				B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */,
 				B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */,
 				B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */,
@@ -556,6 +566,8 @@
 			files = (
 				A1000001212E4B0000000001 /* ShotshotApp.swift in Sources */,
 				A1000001212E4B0000000002 /* AppDelegate.swift in Sources */,
+				A1000001212E4B00000000A0 /* AutomationRequest.swift in Sources */,
+				A1000001212E4B00000000A1 /* AutomationRunner.swift in Sources */,
 				A1000001212E4B0000000003 /* MenuBarManager.swift in Sources */,
 				A1000001212E4B0000000004 /* CaptureManager.swift in Sources */,
 				A1000001212E4B0000000060 /* WindowCapture.swift in Sources */,

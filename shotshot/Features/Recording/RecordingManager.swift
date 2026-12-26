@@ -35,17 +35,34 @@ final class RecordingManager: NSObject {
     private var indicatorWindow: RecordingIndicatorWindow?
     private var stopContinuation: CheckedContinuation<URL, Error>?
     private var tempFileURL: URL?
+    /// Incremented per recording, so a pending auto-stop never stops a later recording.
+    private var recordingGeneration = 0
 
     var recording: Bool { isRecording }
 
-    func startRecording(selection: CaptureSelection) async throws -> URL {
+    /// Records `selection` until `stopRecording()` (or the indicator's stop button) and
+    /// returns the temporary MP4.
+    /// - Parameters:
+    ///   - showsMouseClicks: Overrides the "show mouse clicks" setting when non-nil.
+    ///   - autoStopAfter: Stops by itself after this many seconds of capture
+    ///     (the Debug e2e automation uses this).
+    func startRecording(
+        selection: CaptureSelection,
+        showsMouseClicks: Bool? = nil,
+        autoStopAfter: TimeInterval? = nil
+    ) async throws -> URL {
         guard !isRecording else { throw RecordingError.alreadyRecording }
 
         isRecording = true
+        recordingGeneration += 1
         NSLog("[RecordingManager] Starting recording for rect: %@", String(describing: selection.rect))
 
         do {
-            let url = try await beginRecording(selection: selection)
+            let url = try await beginRecording(
+                selection: selection,
+                showsMouseClicks: showsMouseClicks ?? AppSettings.shared.showMouseClicks,
+                autoStopAfter: autoStopAfter
+            )
             return url
         } catch {
             await cleanupOnError()
@@ -139,7 +156,11 @@ final class RecordingManager: NSObject {
 
     // MARK: - Private
 
-    private func beginRecording(selection: CaptureSelection) async throws -> URL {
+    private func beginRecording(
+        selection: CaptureSelection,
+        showsMouseClicks: Bool,
+        autoStopAfter: TimeInterval?
+    ) async throws -> URL {
         // Prepare temp file
         let tempDir = FileManager.default.temporaryDirectory
         let tempURL = tempDir.appendingPathComponent(UUID().uuidString).appendingPathExtension("mp4")
@@ -185,7 +206,7 @@ final class RecordingManager: NSObject {
             sourceRect: adjustedSelection.rect,
             width: videoWidth,
             height: videoHeight,
-            showsMouseClicks: AppSettings.shared.showMouseClicks
+            showsMouseClicks: showsMouseClicks
         )
 
         let scStream = SCStream(filter: filter, configuration: config, delegate: nil)
@@ -205,6 +226,15 @@ final class RecordingManager: NSObject {
         // Start capture
         try await scStream.startCapture()
         NSLog("[RecordingManager] SCStream capture started")
+
+        if let autoStopAfter {
+            let generation = recordingGeneration
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(autoStopAfter * 1_000_000_000))
+                guard let self, self.recordingGeneration == generation else { return }
+                self.stopRecording()
+            }
+        }
 
         // Wait for stop
         let resultURL: URL = try await withCheckedThrowingContinuation { continuation in

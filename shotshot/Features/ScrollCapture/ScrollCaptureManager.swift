@@ -13,6 +13,8 @@ final class ScrollCaptureManager {
     private var selection: CaptureSelection?
     private var debugDir: URL?
     private var sessionId: String = ""
+    /// Number of frames captured by the last finished scroll capture, before stitching.
+    private(set) var lastFrameCount = 0
 
     /// Check if debug mode is enabled via environment variable
     private var isDebugMode: Bool {
@@ -66,14 +68,22 @@ final class ScrollCaptureManager {
     }
 
     /// Starts the scroll capture process
+    /// - Parameters:
+    ///   - preselected: The area to capture; nil lets the user select it interactively.
+    ///   - autoFinishAfter: Finishes as if Done were clicked after this many seconds
+    ///     (the Debug e2e automation uses this); nil waits for the user.
     /// - Returns: A Screenshot of the stitched result
-    func startScrollCapture() async throws -> Screenshot {
+    func startScrollCapture(
+        preselected: CaptureSelection? = nil,
+        autoFinishAfter: TimeInterval? = nil
+    ) async throws -> Screenshot {
         guard !isCapturing else {
             throw CaptureError.cancelled
         }
 
         isCapturing = true
         capturedImages = []
+        lastFrameCount = 0
         debugDir = setupDebugDirectory()
 
         // Select capture region
@@ -82,13 +92,17 @@ final class ScrollCaptureManager {
             throw CaptureError.captureFailedError("CaptureManager not initialized")
         }
 
-        NSLog("[ScrollCaptureManager] Selecting capture area...")
         let selection: CaptureSelection
-        do {
-            selection = try await captureManager.selectArea()
-        } catch {
-            cleanup()
-            throw error
+        if let preselected {
+            selection = preselected
+        } else {
+            NSLog("[ScrollCaptureManager] Selecting capture area...")
+            do {
+                selection = try await captureManager.selectArea()
+            } catch {
+                cleanup()
+                throw error
+            }
         }
         self.selection = selection
         NSLog("[ScrollCaptureManager] Area selected: %@", NSStringFromRect(selection.rect))
@@ -166,6 +180,13 @@ final class ScrollCaptureManager {
             Task { @MainActor in
                 await self.scrollDetector?.startMonitoring()
             }
+
+            if let autoFinishAfter {
+                Task { @MainActor [weak overlay = self.overlayWindow] in
+                    try? await Task.sleep(nanoseconds: UInt64(autoFinishAfter * 1_000_000_000))
+                    overlay?.finish()
+                }
+            }
         }
     }
 
@@ -187,6 +208,7 @@ final class ScrollCaptureManager {
 
     private func finishCapture(selection: CaptureSelection) async throws -> Screenshot {
         NSLog("[ScrollCaptureManager] Finishing capture with %d images", capturedImages.count)
+        lastFrameCount = capturedImages.count
 
         scrollDetector?.stopMonitoring()
         scrollDetector = nil

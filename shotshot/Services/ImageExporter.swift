@@ -97,6 +97,12 @@ struct ImageExporter {
             .appendingPathComponent("\(baseName)\(scaleSuffix)")
             .appendingPathExtension(format.fileExtension)
 
+        try write(screenshot, to: fileURL, format: format, quality: quality)
+        return fileURL
+    }
+
+    /// Encodes a screenshot and writes it to exactly `fileURL`, whose directory must exist.
+    static func write(_ screenshot: Screenshot, to fileURL: URL, format: ImageFormat, quality: Double = 0.9) throws {
         guard let cgImage = screenshot.image.cgImage(forProposedRect: nil, context: nil, hints: nil),
               let data = encode(cgImage, format: format, quality: quality, scaleFactor: screenshot.scaleFactor) else {
             throw ExportError.failedToCreateImageData
@@ -107,8 +113,6 @@ struct ImageExporter {
         } catch {
             throw ExportError.failedToWriteFile
         }
-
-        return fileURL
     }
 
     static func save(_ image: NSImage, to directory: String, filename: String? = nil) throws -> URL {

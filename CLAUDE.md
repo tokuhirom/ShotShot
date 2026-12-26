@@ -56,6 +56,7 @@ shotshot/
 │   ├── Annotations/ # Arrow, rectangle, text, mosaic tools
 │   ├── MenuBar/     # Menu bar integration
 │   ├── Recording/   # Screen recording (SCStream + AVAssetWriter)
+│   ├── ScrollCapture/ # Scrolling screenshot capture and image stitching
 │   └── Settings/    # Settings view
 ├── Models/          # Data models
 ├── Services/        # Clipboard, image export, video export, hotkey
@@ -72,9 +73,11 @@ shotshot/
 
 ## Tasks
 
+Completed early tasks are listed below. New work is tracked in GitHub Issues.
+
  - [x] Crop feature
  - [x] Color display in dropdown menu color picker
- - [ ] Cmd-S to save image with name
+ - [x] Cmd-S to save image with name
  - [x] Cmd-V to open image from clipboard for editing
  - [x] Cmd-C to copy to clipboard
  - [x] Make select and arrow icons more distinguishable

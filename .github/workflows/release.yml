@@ -13,8 +13,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to build (manual recovery)"
-        required: true
+        description: "Release tag to build and publish (manual recovery). Leave empty to only test signing and notarization."
+        required: false
         type: string
 
 permissions:
@@ -23,7 +23,27 @@ permissions:
 jobs:
   build-and-release:
     runs-on: macos-15
+    env:
+      # Empty on a manual run without a tag, which signs and notarizes but publishes nothing.
+      TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
     steps:
+      - name: Check that the signing secrets are set
+        env:
+          CERTIFICATES_P12: ${{ secrets.CERTIFICATES_P12 }}
+          CERTIFICATES_P12_PASSWORD: ${{ secrets.CERTIFICATES_P12_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=0
+          for name in CERTIFICATES_P12 CERTIFICATES_P12_PASSWORD APPLE_ID APPLE_ID_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name is not set"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           ref: ${{ inputs.tag || github.ref }}
@@ -57,43 +77,60 @@ jobs:
           ditto -c -k --keepParent ShotShot.app ShotShot.zip
 
       - name: Notarize app
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          # Submit and capture submission ID
-          SUBMISSION_ID=$(xcrun notarytool submit build/Build/Products/Release/ShotShot.zip \
-            --apple-id "${{ secrets.APPLE_ID }}" \
-            --password "${{ secrets.APPLE_ID_PASSWORD }}" \
-            --team-id "${{ secrets.APPLE_TEAM_ID }}" \
-            --wait \
-            --output-format json | jq -r '.id')
+          set -euo pipefail
+          credentials=(--apple-id "$APPLE_ID" --password "$APPLE_ID_PASSWORD" --team-id "$APPLE_TEAM_ID")
 
-          echo "Submission ID: $SUBMISSION_ID"
+          # Keep the submit output visible: when Apple rejects the credentials or an
+          # agreement has expired, the reason is only printed here.
+          if ! xcrun notarytool submit build/Build/Products/Release/ShotShot.zip \
+            "${credentials[@]}" --wait --output-format json > notarization.json; then
+            cat notarization.json
+            echo "::error::notarytool submit failed"
+            exit 1
+          fi
+          cat notarization.json
 
-          # Get detailed log
-          xcrun notarytool log "$SUBMISSION_ID" \
-            --apple-id "${{ secrets.APPLE_ID }}" \
-            --password "${{ secrets.APPLE_ID_PASSWORD }}" \
-            --team-id "${{ secrets.APPLE_TEAM_ID }}"
-
-          # Check status
-          xcrun notarytool info "$SUBMISSION_ID" \
-            --apple-id "${{ secrets.APPLE_ID }}" \
-            --password "${{ secrets.APPLE_ID_PASSWORD }}" \
-            --team-id "${{ secrets.APPLE_TEAM_ID }}"
+          # notarytool exits with 0 even when the submission is rejected.
+          xcrun notarytool log "$(jq -r .id notarization.json)" "${credentials[@]}"
+          if [ "$(jq -r .status notarization.json)" != "Accepted" ]; then
+            echo "::error::Notarization was not accepted"
+            exit 1
+          fi
 
       - name: Staple notarization ticket
         run: |
           xcrun stapler staple build/Build/Products/Release/ShotShot.app
+
+      - name: Verify that Gatekeeper accepts the app
+        run: |
+          app=build/Build/Products/Release/ShotShot.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
 
       - name: Create final zip
         run: |
           cd build/Build/Products/Release
           zip -r "${GITHUB_WORKSPACE}/ShotShot.zip" ShotShot.app
 
+      - name: Upload the test build
+        if: env.TAG == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ShotShot
+          path: ShotShot.zip
+          if-no-files-found: error
+
       - name: Publish GitHub Release
+        if: env.TAG != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           # Immutable Releases: a published release cannot take new assets, so the

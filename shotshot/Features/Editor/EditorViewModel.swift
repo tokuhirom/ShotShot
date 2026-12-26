@@ -187,6 +187,12 @@ final class EditorViewModel {
             annotationType = .mosaic
         case .stepMarker:
             annotationType = .stepMarker
+        case .line:
+            annotationType = .line
+        case .ellipse:
+            annotationType = .ellipse
+        case .highlight:
+            annotationType = .highlight
         }
 
         currentAnnotation = Annotation(
@@ -463,13 +469,13 @@ final class EditorViewModel {
 
     private func annotationContainsPoint(_ annotation: Annotation, _ point: CGPoint) -> Bool {
         switch annotation.type {
-        case .arrow:
+        case .arrow, .line:
             return arrowContainsPoint(annotation, point)
         case .rectangle:
             return rectangleContainsPoint(annotation, point)
         case .text:
             return textContainsPoint(annotation, point)
-        case .mosaic:
+        case .mosaic, .ellipse, .highlight:
             return rectangleContainsPoint(annotation, point)
         case .stepMarker:
             let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize)
@@ -702,6 +708,8 @@ final class EditorViewModel {
             MosaicTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
         case .stepMarker:
             StepMarkerTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
+        case .line, .ellipse, .highlight:
+            ShapeTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
         }
     }
 }

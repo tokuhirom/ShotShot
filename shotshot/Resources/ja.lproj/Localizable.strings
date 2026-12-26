@@ -120,6 +120,9 @@
 "tool.text" = "テキスト";
 "tool.mosaic" = "モザイク";
 "tool.step_marker" = "番号";
+"tool.line" = "線";
+"tool.ellipse" = "楕円";
+"tool.highlight" = "ハイライト";
 "mosaic.pixelate_fine" = "モザイク（細）";
 "mosaic.pixelate_coarse" = "モザイク（粗）";
 "mosaic.blur" = "ぼかし";

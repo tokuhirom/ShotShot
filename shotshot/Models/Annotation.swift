@@ -7,6 +7,9 @@ enum AnnotationType: Sendable {
     case text
     case mosaic
     case stepMarker
+    case line
+    case ellipse
+    case highlight
 }
 
 enum MosaicType: String, CaseIterable, Sendable {
@@ -92,7 +95,7 @@ struct Annotation: Identifiable, Sendable {
                 width: abs(endPoint.x - startPoint.x) + margin * 2,
                 height: abs(endPoint.y - startPoint.y) + margin * 2
             )
-        case .rectangle:
+        case .rectangle, .line, .ellipse:
             let margin = lineWidth + 4
             return CGRect(
                 x: min(startPoint.x, endPoint.x) - margin,
@@ -105,7 +108,7 @@ struct Annotation: Identifiable, Sendable {
         case .stepMarker:
             let radius = Self.stepMarkerRadius(fontSize: fontSize)
             return CGRect(x: endPoint.x - radius, y: endPoint.y - radius, width: radius * 2, height: radius * 2)
-        case .mosaic:
+        case .mosaic, .highlight:
             return CGRect(
                 x: min(startPoint.x, endPoint.x),
                 y: min(startPoint.y, endPoint.y),

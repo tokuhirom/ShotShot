@@ -7,7 +7,16 @@ import SwiftUI
 final class AppSettings {
     static let shared = AppSettings()
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
+
+    /// Whether the process is hosting unit tests.
+    nonisolated static var isRunningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    /// Suite used instead of the app's real defaults while hosting unit tests, so tests never
+    /// change the developer's own settings (the Debug build shares the app's bundle ID).
+    nonisolated static let testDefaultsSuiteName = "com.shotshot.app.unit-tests"
 
     private enum Keys {
         static let savePath = "savePath"
@@ -84,6 +93,13 @@ final class AppSettings {
     }
 
     private init() {
+        if Self.isRunningTests, let testDefaults = UserDefaults(suiteName: Self.testDefaultsSuiteName) {
+            testDefaults.removePersistentDomain(forName: Self.testDefaultsSuiteName)
+            self.defaults = testDefaults
+        } else {
+            self.defaults = .standard
+        }
+
         let appSupportPath = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true).first ?? "~/Library/Application Support"
         let defaultSavePath = (appSupportPath as NSString).appendingPathComponent("ShotShot/Screenshots")
 

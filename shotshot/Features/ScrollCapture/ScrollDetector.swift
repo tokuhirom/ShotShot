@@ -15,6 +15,9 @@ final class ScrollDetector {
 
     var onScrollDetected: (() -> Void)?
 
+    /// Set SHOTSHOT_SCROLL_DEBUG=1 to log the difference on every comparison.
+    private let isDebugMode = ProcessInfo.processInfo.environment["SHOTSHOT_SCROLL_DEBUG"] == "1"
+
     init(selection: CaptureSelection) {
         self.selection = selection
     }
@@ -73,7 +76,10 @@ final class ScrollDetector {
 
         do {
             let currentImage = try await captureCurrentState()
-            let difference = calculateDifference(between: previousImage, and: currentImage)
+            let difference = Self.difference(between: previousImage, and: currentImage)
+            if isDebugMode {
+                NSLog("[ScrollDetector] Difference: %.2f%% (threshold %.2f%%)", difference * 100, changeThreshold * 100)
+            }
 
             if difference > changeThreshold {
                 NSLog("[ScrollDetector] Change detected: %.2f%%", difference * 100)
@@ -112,17 +118,21 @@ final class ScrollDetector {
         )
     }
 
-    private func calculateDifference(between image1: CGImage, and image2: CGImage) -> Float {
+    /// Fraction (0...1) of sampled pixels whose color differs noticeably between two images.
+    /// Images of different sizes count as completely different.
+    nonisolated static func difference(between image1: CGImage, and image2: CGImage) -> Float {
         guard image1.width == image2.width && image1.height == image2.height else {
-            return 1.0  // Completely different if sizes don't match
+            return 1.0
         }
 
-        guard let data1 = getPixelData(from: image1),
-              let data2 = getPixelData(from: image2) else {
+        guard let data1 = pixelData(from: image1),
+              let data2 = pixelData(from: image2) else {
             return 1.0
         }
 
         let totalPixels = image1.width * image1.height
+        guard totalPixels > 0 else { return 0 }
+        var sampledPixels = 0
         var differentPixels = 0
 
         data1.withUnsafeBytes { buffer1 in
@@ -132,27 +142,28 @@ final class ScrollDetector {
                     return
                 }
 
-                // Sample every 4th pixel for performance
+                // Sample every 4th pixel for performance. Pixels are BGRA in memory
+                // (premultipliedFirst + 32-bit little endian): bytes 0, 1, 2 are blue, green, red.
                 for i in stride(from: 0, to: totalPixels, by: 4) {
                     let offset = i * 4
+                    sampledPixels += 1
 
-                    let rDiff = abs(Int(ptr1[offset + 1]) - Int(ptr2[offset + 1]))
-                    let gDiff = abs(Int(ptr1[offset + 2]) - Int(ptr2[offset + 2]))
-                    let bDiff = abs(Int(ptr1[offset + 3]) - Int(ptr2[offset + 3]))
+                    let blueDiff = abs(Int(ptr1[offset]) - Int(ptr2[offset]))
+                    let greenDiff = abs(Int(ptr1[offset + 1]) - Int(ptr2[offset + 1]))
+                    let redDiff = abs(Int(ptr1[offset + 2]) - Int(ptr2[offset + 2]))
 
                     // Consider pixels different if any channel differs by more than 10
-                    if rDiff > 10 || gDiff > 10 || bDiff > 10 {
+                    if redDiff > 10 || greenDiff > 10 || blueDiff > 10 {
                         differentPixels += 1
                     }
                 }
             }
         }
 
-        // Adjust for sampling (we only checked every 4th pixel)
-        return Float(differentPixels * 4) / Float(totalPixels)
+        return sampledPixels > 0 ? Float(differentPixels) / Float(sampledPixels) : 0
     }
 
-    private func getPixelData(from image: CGImage) -> Data? {
+    private nonisolated static func pixelData(from image: CGImage) -> Data? {
         let width = image.width
         let height = image.height
         let bytesPerRow = width * 4

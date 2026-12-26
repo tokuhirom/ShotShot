@@ -28,6 +28,21 @@ xcodebuild test -project shotshot.xcodeproj -scheme shotshotUITests -configurati
 
 Unit tests live in `shotshotTests/`. When hosting tests, `AppDelegate` skips menu bar and hotkey setup.
 
+### Local end-to-end capture tests
+
+`scripts/e2e/run.sh` exercises the real capture paths (region capture as PNG/JPEG/HEIC, window capture with and without shadow, recording to MP4 and GIF, scroll capture, and exclusion of ShotShot's own windows). It needs Screen Recording permission, so it runs only on a developer Mac, not in CI.
+
+```bash
+scripts/e2e/setup-signing.sh   # once: stable signing identity, so the permission survives rebuilds
+scripts/e2e/run.sh             # build into build/DerivedData-e2e, run, print a PASS/FAIL table
+scripts/e2e/run.sh --no-build  # rerun without rebuilding (e.g. right after granting permission)
+scripts/e2e/run.sh --selftest  # test only the checker on generated images (no permission needed)
+```
+
+- It opens a fixture window with a known pattern (`scripts/e2e/Fixture.swift`), drives the app with Debug-only automation URLs (`shotshot-debug://capture?rect=x,y,w,h&out=/abs/path.png`, see `shotshot/App/AutomationRequest.swift`) that skip the selection overlay and the editor, and checks the files with `scripts/e2e/Check.swift`.
+- The app is sandboxed, so outputs and logs go to `~/Pictures/ShotShot-e2e/<timestamp>/`.
+- It refuses to run while another Debug ShotShot is running, and quits only the copy it started.
+
 ## Debug vs. distributed builds
 
 The Debug configuration is a separate app from the distributed (Release) one, so local builds never touch the installed app's state:

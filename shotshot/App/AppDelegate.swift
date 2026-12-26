@@ -60,8 +60,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     #endif
 
+    #if DEBUG
+    /// Runs URL-driven captures for the local e2e harness (scripts/e2e).
+    private var automationRunner: AutomationRunner?
+
+    private func makeAutomationRunnerIfNeeded() -> AutomationRunner? {
+        if automationRunner == nil, let captureManager, let recordingManager, let scrollCaptureManager {
+            automationRunner = AutomationRunner(
+                captureManager: captureManager,
+                recordingManager: recordingManager,
+                scrollCaptureManager: scrollCaptureManager
+            )
+        }
+        return automationRunner
+    }
+    #endif
+
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first else { return }
+        #if DEBUG
+        if makeAutomationRunnerIfNeeded()?.handle(url) == true { return }
+        #endif
         switch url.host {
         case "capture":
             Task { await startCapture() }

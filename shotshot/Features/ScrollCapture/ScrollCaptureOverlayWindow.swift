@@ -74,6 +74,11 @@ final class ScrollCaptureOverlayWindow {
         onDone?()
     }
 
+    /// Finishes the capture as if Done were clicked.
+    func finish() {
+        handleDone()
+    }
+
     func makeKeyAndOrderFront() {
         window.makeKeyAndOrderFront(nil)
     }

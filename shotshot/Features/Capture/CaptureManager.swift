@@ -31,6 +31,18 @@ struct CaptureSelection: Sendable {
     let scaleFactor: CGFloat
     /// The window picked by clicking it instead of dragging a region, if any.
     var windowID: CGWindowID?
+
+    /// A selection of `rect` (points, top-left origin of the display) on display `displayID`
+    /// (the main display when nil), with that display's backing scale.
+    /// Nil when no such display is connected.
+    @MainActor
+    static func make(rect: CGRect, displayID: CGDirectDisplayID?, windowID: CGWindowID? = nil) -> CaptureSelection? {
+        let wantedID = displayID ?? CGMainDisplayID()
+        guard let screen = NSScreen.screens.first(where: { $0.displayID == wantedID }) else {
+            return nil
+        }
+        return CaptureSelection(rect: rect, displayID: wantedID, scaleFactor: screen.backingScaleFactor, windowID: windowID)
+    }
 }
 
 @MainActor
@@ -137,6 +149,22 @@ final class CaptureManager {
         print("[CaptureManager] Timer capture done, image size: \(screenshot.image.size)")
 
         return screenshot
+    }
+
+    /// Captures a selection made without the interactive overlay (the Debug e2e automation
+    /// uses this). `includeShadow` overrides the window-capture shadow setting.
+    func capture(selection: CaptureSelection, includeShadow: Bool? = nil) async throws -> Screenshot {
+        guard !isCapturing else {
+            NSLog("[CaptureManager] Already capturing, ignoring request")
+            throw CaptureError.cancelled
+        }
+        isCapturing = true
+        defer { isCapturing = false }
+
+        guard await checkPermission() else {
+            throw CaptureError.permissionDenied
+        }
+        return try await capture(selection, includeShadow: includeShadow)
     }
 
     private func transitionToCountdownMode() {
@@ -258,9 +286,12 @@ final class CaptureManager {
     }
 
     /// Captures a clicked window by itself, or the selected region.
-    nonisolated private func capture(_ selection: CaptureSelection) async throws -> Screenshot {
+    nonisolated private func capture(_ selection: CaptureSelection, includeShadow shadowOverride: Bool? = nil) async throws -> Screenshot {
         if let windowID = selection.windowID {
-            let includeShadow = await AppSettings.shared.windowCaptureIncludesShadow
+            var includeShadow = await AppSettings.shared.windowCaptureIncludesShadow
+            if let shadowOverride {
+                includeShadow = shadowOverride
+            }
             if let screenshot = try await WindowCapture.capture(
                 windowID: windowID,
                 displayID: selection.displayID,

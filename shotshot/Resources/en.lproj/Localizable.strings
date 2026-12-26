@@ -74,6 +74,14 @@
 "settings.hotkey_invalid" = "Invalid key.";
 "settings.hotkey_updated" = "Hotkey updated.";
 "settings.launch_at_login" = "Launch at login";
+"settings.output_section" = "Saved Images";
+"settings.image_format" = "Format";
+"settings.image_format.png" = "PNG (lossless)";
+"settings.image_format.jpeg" = "JPEG";
+"settings.image_format.heic" = "HEIC";
+"settings.image_quality" = "Quality";
+"settings.filename_template" = "File name";
+"settings.filename_template_help" = "{date} and {time} are replaced with the capture date and time.";
 
 /* Editor */
 "editor.line_width" = "Line width";

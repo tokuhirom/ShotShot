@@ -514,7 +514,13 @@ final class EditorViewModel {
                 displayID: screenshot.displayID,
                 scaleFactor: screenshot.scaleFactor
             )
-            let url = try ImageExporter.save(finalScreenshot, to: settings.savePath, filename: initialFilename)
+            let url = try ImageExporter.save(
+                finalScreenshot,
+                to: settings.savePath,
+                filename: initialFilename ?? settings.makeFilename(),
+                format: settings.imageFormat,
+                quality: settings.imageQuality
+            )
             print("[EditorViewModel] Saved to: \(url.path)")
         } catch {
             print("[EditorViewModel] Save failed: \(error.localizedDescription)")
@@ -533,27 +539,35 @@ final class EditorViewModel {
 
     func saveAs() {
         let finalImage = renderFinalImage()
+        let settings = AppSettings.shared
 
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = ImageExporter.generateFilename()
+        // The configured format comes first so it is the default; the extension typed picks the format.
+        panel.allowedContentTypes = [settings.imageFormat.contentType]
+            + ImageFormat.allCases.filter { $0 != settings.imageFormat }.map(\.contentType)
+        panel.nameFieldStringValue = settings.makeFilename()
         panel.canCreateDirectories = true
 
-        if panel.runModal() == .OK, let url = panel.url {
-            do {
-                guard let tiffData = finalImage.tiffRepresentation,
-                      let bitmap = NSBitmapImageRep(data: tiffData),
-                      let pngData = bitmap.representation(using: .png, properties: [:]) else {
-                    statusMessage = NSLocalizedString("editor.status.convert_failed", comment: "")
-                    return
-                }
-                try pngData.write(to: url)
-                let format = NSLocalizedString("editor.status.saved_format", comment: "")
-                statusMessage = String.localizedStringWithFormat(format, url.lastPathComponent)
-            } catch {
-                let format = NSLocalizedString("editor.status.save_failed_format", comment: "")
-                statusMessage = String.localizedStringWithFormat(format, error.localizedDescription)
-            }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        let format = ImageFormat(fileExtension: url.pathExtension) ?? settings.imageFormat
+        guard let cgImage = finalImage.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let data = ImageExporter.encode(
+                cgImage,
+                format: format,
+                quality: settings.imageQuality,
+                scaleFactor: screenshot.scaleFactor
+              ) else {
+            statusMessage = NSLocalizedString("editor.status.convert_failed", comment: "")
+            return
+        }
+        do {
+            try data.write(to: url)
+            let statusFormat = NSLocalizedString("editor.status.saved_format", comment: "")
+            statusMessage = String.localizedStringWithFormat(statusFormat, url.lastPathComponent)
+        } catch {
+            let statusFormat = NSLocalizedString("editor.status.save_failed_format", comment: "")
+            statusMessage = String.localizedStringWithFormat(statusFormat, error.localizedDescription)
         }
     }
 

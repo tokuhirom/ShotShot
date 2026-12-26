@@ -14,9 +14,21 @@ final class AppSettings {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
+    /// True when a UI test launched the Debug app (`--ui-testing`). Always false in Release.
+    nonisolated static var isUITesting: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--ui-testing")
+        #else
+        return false
+        #endif
+    }
+
     /// Suite used instead of the app's real defaults while hosting unit tests, so tests never
-    /// change the developer's own settings (the Debug build shares the app's bundle ID).
+    /// change the developer's own settings.
     nonisolated static let testDefaultsSuiteName = "com.shotshot.app.unit-tests"
+
+    /// Suite used by the app when launched by UI tests; cleared on every launch.
+    nonisolated static let uiTestDefaultsSuiteName = "com.shotshot.app.ui-tests"
 
     private enum Keys {
         static let savePath = "savePath"
@@ -35,6 +47,9 @@ final class AppSettings {
         static let fontSize = "fontSize"
         static let useRoundedCorners = "useRoundedCorners"
         static let mosaicType = "mosaicType"
+        static let imageFormat = "imageFormat"
+        static let imageQuality = "imageQuality"
+        static let filenameTemplate = "filenameTemplate"
     }
 
     // Default values
@@ -88,13 +103,35 @@ final class AppSettings {
         didSet { defaults.set(useRoundedCorners, forKey: Keys.useRoundedCorners) }
     }
 
+    // MARK: - Output Settings
+
+    var imageFormat: ImageFormat = .png {
+        didSet { defaults.set(imageFormat.rawValue, forKey: Keys.imageFormat) }
+    }
+
+    /// Quality for JPEG and HEIC (0...1).
+    var imageQuality: Double = 0.9 {
+        didSet { defaults.set(imageQuality, forKey: Keys.imageQuality) }
+    }
+
+    var filenameTemplate: String = ImageExporter.defaultFilenameTemplate {
+        didSet { defaults.set(filenameTemplate, forKey: Keys.filenameTemplate) }
+    }
+
+    /// A new filename (without extension) from the configured template.
+    func makeFilename(date: Date = Date()) -> String {
+        ImageExporter.filename(template: filenameTemplate, date: date)
+    }
+
     var mosaicType: MosaicType = .pixelateFine {
         didSet { defaults.set(mosaicType.rawValue, forKey: Keys.mosaicType) }
     }
 
     private init() {
-        if Self.isRunningTests, let testDefaults = UserDefaults(suiteName: Self.testDefaultsSuiteName) {
-            testDefaults.removePersistentDomain(forName: Self.testDefaultsSuiteName)
+        let suiteName = Self.isRunningTests ? Self.testDefaultsSuiteName
+            : Self.isUITesting ? Self.uiTestDefaultsSuiteName : nil
+        if let suiteName, let testDefaults = UserDefaults(suiteName: suiteName) {
+            testDefaults.removePersistentDomain(forName: suiteName)
             self.defaults = testDefaults
         } else {
             self.defaults = .standard
@@ -152,5 +189,11 @@ final class AppSettings {
         } else {
             self.mosaicType = .pixelateFine
         }
+
+        // Load output settings
+        self.imageFormat = defaults.string(forKey: Keys.imageFormat).flatMap(ImageFormat.init(rawValue:)) ?? .png
+        let storedQuality = defaults.double(forKey: Keys.imageQuality)
+        self.imageQuality = storedQuality > 0 ? min(storedQuality, 1) : 0.9
+        self.filenameTemplate = defaults.string(forKey: Keys.filenameTemplate) ?? ImageExporter.defaultFilenameTemplate
     }
 }

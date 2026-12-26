@@ -36,6 +36,24 @@ final class SettingsViewModel {
         }
     }
 
+    var imageFormat: ImageFormat {
+        didSet { settings.imageFormat = imageFormat }
+    }
+
+    /// Quality for JPEG and HEIC (0...1).
+    var imageQuality: Double {
+        didSet { settings.imageQuality = imageQuality }
+    }
+
+    var filenameTemplate: String {
+        didSet { settings.filenameTemplate = filenameTemplate }
+    }
+
+    /// Example filename for the current template and format.
+    var filenamePreview: String {
+        "\(ImageExporter.filename(template: filenameTemplate)).\(imageFormat.fileExtension)"
+    }
+
     var timerSeconds: Int {
         didSet {
             settings.timerSeconds = timerSeconds
@@ -66,6 +84,9 @@ final class SettingsViewModel {
         self.savePath = settings.savePath
         self.copyToClipboard = settings.copyToClipboard
         self.timerSeconds = settings.timerSeconds
+        self.imageFormat = settings.imageFormat
+        self.imageQuality = settings.imageQuality
+        self.filenameTemplate = settings.filenameTemplate
         self.launchAtLogin = SMAppService.mainApp.status == .enabled
 
         let modifiers = settings.hotkeyModifiers

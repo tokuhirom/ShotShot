@@ -302,9 +302,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @discardableResult
     private func saveInitialScreenshot(_ screenshot: Screenshot) -> String? {
         let settings = AppSettings.shared
-        let filename = ImageExporter.generateFilename()
+        let filename = settings.makeFilename()
         do {
-            let url = try ImageExporter.save(screenshot, to: settings.savePath, filename: filename)
+            let url = try ImageExporter.save(
+                screenshot,
+                to: settings.savePath,
+                filename: filename,
+                format: settings.imageFormat,
+                quality: settings.imageQuality
+            )
             print("[shotshot] Initial save to: \(url.path)")
         } catch {
             print("[shotshot] Initial save failed: \(error)")

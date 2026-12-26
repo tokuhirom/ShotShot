@@ -15,7 +15,7 @@ struct SettingsView: View {
                     Label("settings.tab.shortcuts", systemImage: "keyboard")
                 }
         }
-        .frame(minWidth: 400, minHeight: 200)
+        .frame(minWidth: 480, minHeight: 360)
     }
 }
 
@@ -45,6 +45,35 @@ struct GeneralSettingsView: View {
                         Text(String.localizedStringWithFormat(format, viewModel.timerSeconds))
                             .monospacedDigit()
                     }
+                }
+            }
+
+            Section("settings.output_section") {
+                Picker("settings.image_format", selection: $viewModel.imageFormat) {
+                    ForEach(ImageFormat.allCases) { format in
+                        Text(format.displayName).tag(format)
+                    }
+                }
+
+                if viewModel.imageFormat.usesQuality {
+                    HStack {
+                        Text("settings.image_quality")
+                        Slider(value: $viewModel.imageQuality, in: 0.3...1.0, step: 0.05)
+                        Text(verbatim: "\(Int((viewModel.imageQuality * 100).rounded()))%")
+                            .monospacedDigit()
+                            .frame(width: 44, alignment: .trailing)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField("settings.filename_template", text: $viewModel.filenameTemplate)
+                        .textFieldStyle(.roundedBorder)
+                    Text("settings.filename_template_help")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text(verbatim: viewModel.filenamePreview)
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundColor(.secondary)
                 }
             }
         }

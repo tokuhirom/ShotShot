@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */; };
+		B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000008 /* ImageExporterTests.swift */; };
 		B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000006 /* AppSettingsTests.swift */; };
 		B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000007 /* VideoPipelineTests.swift */; };
 		B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */; };
@@ -69,6 +70,7 @@
 /* Begin PBXFileReference section */
 		C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorAndSettingsUITests.swift; sourceTree = "<group>"; };
 		C3000001212E490000000001 /* shotshotUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2000001212E4A0000000008 /* ImageExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageExporterTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000006 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000007 /* VideoPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPipelineTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRenderingTests.swift; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 				B2000001212E4A0000000001 /* ImageStitcherTests.swift */,
 				B2000001212E4A0000000002 /* AnnotationTests.swift */,
 				B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */,
+				B2000001212E4A0000000008 /* ImageExporterTests.swift */,
 				B2000001212E4A0000000006 /* AppSettingsTests.swift */,
 				B2000001212E4A0000000007 /* VideoPipelineTests.swift */,
 				B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */,
@@ -484,6 +487,7 @@
 				B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */,
 				B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */,
 				B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */,
+				B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */,
 				B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */,
 				B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */,
 				B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */,

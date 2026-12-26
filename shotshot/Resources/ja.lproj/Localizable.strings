@@ -74,6 +74,14 @@
 "settings.hotkey_invalid" = "無効なキーです";
 "settings.hotkey_updated" = "ホットキーを更新しました";
 "settings.launch_at_login" = "ログイン時に起動";
+"settings.output_section" = "保存する画像";
+"settings.image_format" = "形式";
+"settings.image_format.png" = "PNG（劣化なし）";
+"settings.image_format.jpeg" = "JPEG";
+"settings.image_format.heic" = "HEIC";
+"settings.image_quality" = "品質";
+"settings.filename_template" = "ファイル名";
+"settings.filename_template_help" = "{date} と {time} は撮影日時に置き換えられます。";
 
 /* Editor */
 "editor.line_width" = "太さ";

@@ -35,6 +35,9 @@ final class AppSettings {
         static let fontSize = "fontSize"
         static let useRoundedCorners = "useRoundedCorners"
         static let mosaicType = "mosaicType"
+        static let imageFormat = "imageFormat"
+        static let imageQuality = "imageQuality"
+        static let filenameTemplate = "filenameTemplate"
     }
 
     // Default values
@@ -86,6 +89,26 @@ final class AppSettings {
 
     var useRoundedCorners: Bool = true {
         didSet { defaults.set(useRoundedCorners, forKey: Keys.useRoundedCorners) }
+    }
+
+    // MARK: - Output Settings
+
+    var imageFormat: ImageFormat = .png {
+        didSet { defaults.set(imageFormat.rawValue, forKey: Keys.imageFormat) }
+    }
+
+    /// Quality for JPEG and HEIC (0...1).
+    var imageQuality: Double = 0.9 {
+        didSet { defaults.set(imageQuality, forKey: Keys.imageQuality) }
+    }
+
+    var filenameTemplate: String = ImageExporter.defaultFilenameTemplate {
+        didSet { defaults.set(filenameTemplate, forKey: Keys.filenameTemplate) }
+    }
+
+    /// A new filename (without extension) from the configured template.
+    func makeFilename(date: Date = Date()) -> String {
+        ImageExporter.filename(template: filenameTemplate, date: date)
     }
 
     var mosaicType: MosaicType = .pixelateFine {
@@ -152,5 +175,11 @@ final class AppSettings {
         } else {
             self.mosaicType = .pixelateFine
         }
+
+        // Load output settings
+        self.imageFormat = defaults.string(forKey: Keys.imageFormat).flatMap(ImageFormat.init(rawValue:)) ?? .png
+        let storedQuality = defaults.double(forKey: Keys.imageQuality)
+        self.imageQuality = storedQuality > 0 ? min(storedQuality, 1) : 0.9
+        self.filenameTemplate = defaults.string(forKey: Keys.filenameTemplate) ?? ImageExporter.defaultFilenameTemplate
     }
 }

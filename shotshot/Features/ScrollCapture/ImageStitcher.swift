@@ -92,8 +92,9 @@ final class ImageStitcher {
 
     /// Finds the overlap between two consecutive images
     private func findOverlap(topImage: CGImage, bottomImage: CGImage) -> Int {
-        // Search up to 90% of image height to handle small scrolls (large overlaps)
-        let maxSearchRange = min(topImage.height * 9 / 10, bottomImage.height * 9 / 10)
+        // Search up to one row less than the full height so that tiny scrolls (overlaps
+        // above 90%) are found and treated as duplicates below.
+        let maxSearchRange = min(topImage.height, bottomImage.height) - 1
         let minOverlap = 10
         let matchThreshold: Float = 0.65  // Lower threshold to catch more overlaps
 
@@ -170,13 +171,6 @@ final class ImageStitcher {
         let heightThreshold = min(topImage.height, bottomImage.height) * 9 / 10
         if bestOverlap >= heightThreshold && bestSimilarity > 0.70 {
             NSLog("[ImageStitcher] High overlap detected (%.2f%% at %d px), treating as duplicate", bestSimilarity * 100, bestOverlap)
-            return bottomImage.height
-        }
-
-        // If we found very small overlap (<200px) with very high similarity (>90%),
-        // it's likely a false match - the images are probably nearly identical with small scroll
-        if bestOverlap < 200 && bestSimilarity > 0.90 {
-            NSLog("[ImageStitcher] Suspicious small overlap (%d px) with high similarity (%.2f%%), treating as duplicate", bestOverlap, bestSimilarity * 100)
             return bottomImage.height
         }
 

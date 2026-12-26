@@ -71,7 +71,8 @@ EOF
         -config "$TMP/openssl.cnf" -keyout "$TMP/key.pem" -out "$TMP/cert.pem" 2> /dev/null
 
     # The PKCS#12 password only protects the file in transit to `security import`.
-    P12_PASSWORD=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 24)
+    # (Not `tr < /dev/urandom | head`: tr dies of SIGPIPE, which pipefail turns into an exit.)
+    P12_PASSWORD=$("$OPENSSL" rand -hex 16)
     "$OPENSSL" pkcs12 -export -name "$NAME" -inkey "$TMP/key.pem" -in "$TMP/cert.pem" \
         -out "$TMP/identity.p12" -passout "pass:$P12_PASSWORD"
 

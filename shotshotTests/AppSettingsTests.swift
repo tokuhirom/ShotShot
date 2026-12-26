@@ -34,4 +34,30 @@ struct AppSettingsTests {
         #expect(suite?.integer(forKey: "gifFrameRate") == 15)
         #expect(suite?.object(forKey: "gifMaxWidth") as? Int == 0)
     }
+
+    @Test func recordingSettingsPersistAndDefaultToOff() {
+        let settings = AppSettings.shared
+        let suite = UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)
+        let original = settings.recordingOptions
+        defer {
+            settings.recordSystemAudio = original.recordsSystemAudio
+            settings.recordMicrophone = original.recordsMicrophone
+            settings.showMouseClicks = original.showsMouseClicks
+        }
+
+        // Tests start from a cleared suite, so these are the defaults.
+        if suite?.object(forKey: "recordSystemAudio") == nil {
+            #expect(original == RecordingOptions())
+        }
+
+        settings.recordSystemAudio = true
+        settings.recordMicrophone = true
+        settings.showMouseClicks = true
+        #expect(suite?.bool(forKey: "recordSystemAudio") == true)
+        #expect(suite?.bool(forKey: "recordMicrophone") == true)
+        #expect(suite?.bool(forKey: "showMouseClicks") == true)
+        #expect(settings.recordingOptions == RecordingOptions(
+            recordsSystemAudio: true, recordsMicrophone: true, showsMouseClicks: true
+        ))
+    }
 }

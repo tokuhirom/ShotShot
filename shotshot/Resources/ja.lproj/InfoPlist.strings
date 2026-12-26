@@ -1,1 +1,2 @@
 "NSScreenCaptureUsageDescription" = "ShotShotはスクリーンショットを撮影するために画面収録へのアクセスが必要です。";
+"NSMicrophoneUsageDescription" = "ShotShotは画面録画にあなたの声を録音するためにマイクを使用します。";

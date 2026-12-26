@@ -1,1 +1,2 @@
 "NSScreenCaptureUsageDescription" = "ShotShot needs access to screen recording to take screenshots.";
+"NSMicrophoneUsageDescription" = "ShotShot uses the microphone to record your voice with screen recordings.";

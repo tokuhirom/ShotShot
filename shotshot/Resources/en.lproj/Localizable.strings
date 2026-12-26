@@ -87,6 +87,11 @@
 "settings.image_quality" = "Quality";
 "settings.filename_template" = "File name";
 "settings.filename_template_help" = "{date} and {time} are replaced with the capture date and time.";
+"settings.recording_section" = "Recording";
+"settings.record_system_audio" = "Record system audio";
+"settings.record_microphone" = "Record microphone";
+"settings.record_audio_separate_tracks_help" = "System audio and the microphone are saved as separate audio tracks. Some players only play the first one.";
+"settings.show_mouse_clicks" = "Show mouse clicks";
 "settings.gif_section" = "GIF Export";
 "settings.gif_frame_rate" = "Frame rate";
 "settings.gif_frame_rate_value_format" = "%d fps";

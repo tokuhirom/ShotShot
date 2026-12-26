@@ -55,6 +55,9 @@ final class EditorAndSettingsUITests: XCTestCase {
         XCTAssertFalse(window.sliders["settings.imageQuality"].exists, "PNG has no quality setting")
         XCTAssertTrue(window.popUpButtons["settings.gifFrameRate"].exists)
         XCTAssertTrue(window.popUpButtons["settings.gifMaxWidth"].exists)
+        for toggle in ["settings.recordSystemAudio", "settings.recordMicrophone", "settings.showMouseClicks"] {
+            XCTAssertTrue(window.checkBoxes[toggle].exists, "\(toggle) should exist")
+        }
 
         format.click()
         app.menuItems["JPEG"].click()

@@ -81,6 +81,20 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            Section("settings.recording_section") {
+                Toggle("settings.record_system_audio", isOn: $viewModel.recordSystemAudio)
+                    .accessibilityIdentifier("settings.recordSystemAudio")
+                Toggle("settings.record_microphone", isOn: $viewModel.recordMicrophone)
+                    .accessibilityIdentifier("settings.recordMicrophone")
+                if viewModel.recordSystemAudio && viewModel.recordMicrophone {
+                    Text("settings.record_audio_separate_tracks_help")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Toggle("settings.show_mouse_clicks", isOn: $viewModel.showMouseClicks)
+                    .accessibilityIdentifier("settings.showMouseClicks")
+            }
+
             Section("settings.gif_section") {
                 Picker("settings.gif_frame_rate", selection: $viewModel.gifFrameRate) {
                     ForEach(AppSettings.gifFrameRates, id: \.self) { rate in

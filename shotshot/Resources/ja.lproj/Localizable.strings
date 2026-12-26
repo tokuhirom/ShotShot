@@ -87,6 +87,11 @@
 "settings.image_quality" = "品質";
 "settings.filename_template" = "ファイル名";
 "settings.filename_template_help" = "{date} と {time} は撮影日時に置き換えられます。";
+"settings.recording_section" = "録画";
+"settings.record_system_audio" = "システムの音声を録音";
+"settings.record_microphone" = "マイクを録音";
+"settings.record_audio_separate_tracks_help" = "システムの音声とマイクは別々の音声トラックとして保存されます。プレーヤーによっては最初のトラックのみ再生されます。";
+"settings.show_mouse_clicks" = "マウスクリックを表示";
 "settings.gif_section" = "GIF の書き出し";
 "settings.gif_frame_rate" = "フレームレート";
 "settings.gif_frame_rate_value_format" = "%d fps";

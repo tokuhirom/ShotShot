@@ -6,24 +6,56 @@ final class RecordingStreamOutput: NSObject, SCStreamOutput, @unchecked Sendable
     private let writer: AVAssetWriter
     private let videoInput: AVAssetWriterInput
     private let pixelBufferAdaptor: AVAssetWriterInputPixelBufferAdaptor
+    private let audioInputs: [RecordingAudioSource: AVAssetWriterInput]
     private let onError: @Sendable (Error) -> Void
+    // Only touched on the stream's sample handler queue, which is shared by all output types.
     private var sessionStarted = false
 
     init(
-        writer: AVAssetWriter,
-        videoInput: AVAssetWriterInput,
-        pixelBufferAdaptor: AVAssetWriterInputPixelBufferAdaptor,
+        recordingWriter: RecordingWriter,
         onError: @escaping @Sendable (Error) -> Void
     ) {
-        self.writer = writer
-        self.videoInput = videoInput
-        self.pixelBufferAdaptor = pixelBufferAdaptor
+        self.writer = recordingWriter.writer
+        self.videoInput = recordingWriter.input
+        self.pixelBufferAdaptor = recordingWriter.adaptor
+        self.audioInputs = recordingWriter.audioInputs
         self.onError = onError
         super.init()
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen else { return }
+        switch type {
+        case .screen:
+            appendVideo(sampleBuffer)
+        case .audio:
+            appendAudio(sampleBuffer, source: .system)
+        case .microphone:
+            appendAudio(sampleBuffer, source: .microphone)
+        @unknown default:
+            return
+        }
+    }
+
+    /// Audio shares the clock of the video frames, so samples are appended with their own
+    /// timestamps once the first video frame has started the session; earlier ones are dropped.
+    private func appendAudio(_ sampleBuffer: CMSampleBuffer, source: RecordingAudioSource) {
+        guard sessionStarted, writer.status == .writing, sampleBuffer.isValid,
+              let input = audioInputs[source] else { return }
+        guard input.isReadyForMoreMediaData else {
+            NSLog("[RecordingStreamOutput] Audio input not ready, dropping %@ samples", String(describing: source))
+            return
+        }
+        if !input.append(sampleBuffer) {
+            if let error = writer.error {
+                logWriterError(prefix: "[RecordingStreamOutput] Failed to append audio", error: error)
+                onError(error)
+            } else {
+                NSLog("[RecordingStreamOutput] Failed to append %@ audio", String(describing: source))
+            }
+        }
+    }
+
+    private func appendVideo(_ sampleBuffer: CMSampleBuffer) {
         guard sampleBuffer.isValid else {
             NSLog("[RecordingStreamOutput] Invalid sample buffer")
             return

@@ -125,6 +125,9 @@ final class AppSettings {
         static let filenameTemplate = "filenameTemplate"
         static let gifFrameRate = "gifFrameRate"
         static let gifMaxWidth = "gifMaxWidth"
+        static let recordSystemAudio = "recordSystemAudio"
+        static let recordMicrophone = "recordMicrophone"
+        static let showMouseClicks = "showMouseClicks"
     }
 
     // Default values
@@ -209,6 +212,28 @@ final class AppSettings {
     /// Maximum GIF width in pixels; 0 keeps the recorded size.
     var gifMaxWidth: Int = 640 {
         didSet { defaults.set(gifMaxWidth, forKey: Keys.gifMaxWidth) }
+    }
+
+    // MARK: - Recording Settings
+
+    var recordSystemAudio: Bool = false {
+        didSet { defaults.set(recordSystemAudio, forKey: Keys.recordSystemAudio) }
+    }
+
+    var recordMicrophone: Bool = false {
+        didSet { defaults.set(recordMicrophone, forKey: Keys.recordMicrophone) }
+    }
+
+    var showMouseClicks: Bool = false {
+        didSet { defaults.set(showMouseClicks, forKey: Keys.showMouseClicks) }
+    }
+
+    var recordingOptions: RecordingOptions {
+        RecordingOptions(
+            recordsSystemAudio: recordSystemAudio,
+            recordsMicrophone: recordMicrophone,
+            showsMouseClicks: showMouseClicks
+        )
     }
 
     /// A new filename (without extension) from the configured template.
@@ -302,5 +327,10 @@ final class AppSettings {
         } else {
             self.gifMaxWidth = 640
         }
+
+        // Recording options (all off by default; bool(forKey:) is false when unset)
+        self.recordSystemAudio = defaults.bool(forKey: Keys.recordSystemAudio)
+        self.recordMicrophone = defaults.bool(forKey: Keys.recordMicrophone)
+        self.showMouseClicks = defaults.bool(forKey: Keys.showMouseClicks)
     }
 }

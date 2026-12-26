@@ -8,7 +8,7 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 
 ### Screenshot Capture
 - **Menu bar app**: Lives in the menu bar (no Dock icon)
-- **Global hotkey**: Default `⌃⇧4` to capture (configurable in settings)
+- **Global hotkeys**: Capture, timer capture, recording, and scroll capture each have a global shortcut, configurable in Settings
 - **Timer capture**: 3-second countdown mode via `⌃⇧5`
 - **Region selection**: Powered by ScreenCaptureKit
 - **Retina support**: Full high-DPI display support
@@ -44,11 +44,13 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 
 ## Keyboard Shortcuts
 
+Global shortcuts (⌃⇧4–⌃⇧7) are defaults and can be changed in Settings → Shortcuts.
+
 | Shortcut | Action |
 |----------|--------|
 | ⌃⇧4 | Take screenshot |
 | ⌃⇧5 | Take screenshot with 3s timer |
-| ⌃⇧6 | Record screen |
+| ⌃⇧6 | Record screen / stop recording |
 | ⌃⇧7 | Scroll capture |
 | ⌘Z | Undo |
 | ⇧⌘Z | Redo |

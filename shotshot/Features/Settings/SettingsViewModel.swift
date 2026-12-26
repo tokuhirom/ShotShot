@@ -69,24 +69,11 @@ final class SettingsViewModel {
         }
     }
 
-    var useControl: Bool = true
-    var useShift: Bool = true
-    var useOption: Bool = false
-    var useCommand: Bool = false
-    var hotkeyKey: String = "4"
+    /// Editable hotkey rows, one per action, in display order.
+    var hotkeyDrafts: [HotkeyDraft]
 
     var hotkeyStatus: String = ""
     var hotkeyStatusIsError: Bool = false
-
-    var currentHotkeyDisplay: String {
-        var parts: [String] = []
-        if useControl { parts.append("⌃") }
-        if useShift { parts.append("⇧") }
-        if useOption { parts.append("⌥") }
-        if useCommand { parts.append("⌘") }
-        parts.append(hotkeyKey.uppercased())
-        return parts.joined()
-    }
 
     init() {
         self.savePath = settings.savePath
@@ -99,15 +86,7 @@ final class SettingsViewModel {
         self.gifMaxWidth = settings.gifMaxWidth
         self.launchAtLogin = SMAppService.mainApp.status == .enabled
 
-        let modifiers = settings.hotkeyModifiers
-        self.useControl = modifiers & UInt32(NSEvent.ModifierFlags.control.rawValue) != 0
-        self.useShift = modifiers & UInt32(NSEvent.ModifierFlags.shift.rawValue) != 0
-        self.useOption = modifiers & UInt32(NSEvent.ModifierFlags.option.rawValue) != 0
-        self.useCommand = modifiers & UInt32(NSEvent.ModifierFlags.command.rawValue) != 0
-
-        if let keyCode = HotkeyManager.character(forKeyCode: settings.hotkeyKeyCode) {
-            self.hotkeyKey = keyCode
-        }
+        self.hotkeyDrafts = HotkeyAction.allCases.map { HotkeyDraft(action: $0, hotkey: AppSettings.shared.hotkey(for: $0)) }
     }
 
     func selectSaveDirectory() {
@@ -122,26 +101,119 @@ final class SettingsViewModel {
         }
     }
 
-    func updateHotkey() {
-        var modifiers: UInt32 = 0
-        if useControl { modifiers |= UInt32(NSEvent.ModifierFlags.control.rawValue) }
-        if useShift { modifiers |= UInt32(NSEvent.ModifierFlags.shift.rawValue) }
-        if useOption { modifiers |= UInt32(NSEvent.ModifierFlags.option.rawValue) }
-        if useCommand { modifiers |= UInt32(NSEvent.ModifierFlags.command.rawValue) }
-
-        guard let keyCode = HotkeyManager.keyCode(forCharacter: hotkeyKey) else {
-            hotkeyStatus = NSLocalizedString("settings.hotkey_invalid", comment: "")
+    func updateHotkeys() {
+        let hotkeys: [HotkeyAction: Hotkey]
+        switch Self.validate(hotkeyDrafts) {
+        case .success(let validated):
+            hotkeys = validated
+        case .failure(let error):
+            hotkeyStatus = error.localizedMessage
             hotkeyStatusIsError = true
             return
         }
 
-        settings.hotkeyModifiers = modifiers
-        settings.hotkeyKeyCode = keyCode
+        for (action, hotkey) in hotkeys {
+            settings.setHotkey(hotkey, for: action)
+        }
 
-        // Re-register hotkey immediately
+        let failed = HotkeyManager.current?.reregister() ?? []
         NotificationCenter.default.post(name: .hotkeySettingsChanged, object: nil)
 
-        hotkeyStatus = NSLocalizedString("settings.hotkey_updated", comment: "")
-        hotkeyStatusIsError = false
+        if failed.isEmpty {
+            hotkeyStatus = NSLocalizedString("settings.hotkey_updated", comment: "")
+            hotkeyStatusIsError = false
+        } else {
+            let names = failed.map(\.localizedName).joined(separator: ", ")
+            hotkeyStatus = String.localizedStringWithFormat(
+                NSLocalizedString("settings.hotkey_register_failed_format", comment: ""),
+                names
+            )
+            hotkeyStatusIsError = true
+        }
+    }
+
+    /// Validates the edited rows: every key must be supported, every hotkey needs a modifier,
+    /// and no two actions may share a combination.
+    nonisolated static func validate(_ drafts: [HotkeyDraft]) -> Result<[HotkeyAction: Hotkey], HotkeyValidationError> {
+        var result: [HotkeyAction: Hotkey] = [:]
+        var seen: [Hotkey: HotkeyAction] = [:]
+        for draft in drafts {
+            guard let keyCode = HotkeyManager.keyCode(forCharacter: draft.key.trimmingCharacters(in: .whitespaces)) else {
+                return .failure(.invalidKey(draft.action))
+            }
+            guard draft.modifiers != 0 else {
+                return .failure(.missingModifier(draft.action))
+            }
+            let hotkey = Hotkey(keyCode: keyCode, modifiers: draft.modifiers)
+            if let other = seen[hotkey] {
+                return .failure(.duplicate(other, draft.action))
+            }
+            seen[hotkey] = draft.action
+            result[draft.action] = hotkey
+        }
+        return .success(result)
+    }
+}
+
+/// One editable row in the shortcut settings.
+struct HotkeyDraft: Identifiable, Equatable, Sendable {
+    let action: HotkeyAction
+    var useControl: Bool
+    var useShift: Bool
+    var useOption: Bool
+    var useCommand: Bool
+    var key: String
+
+    var id: HotkeyAction { action }
+
+    init(action: HotkeyAction, useControl: Bool, useShift: Bool, useOption: Bool, useCommand: Bool, key: String) {
+        self.action = action
+        self.useControl = useControl
+        self.useShift = useShift
+        self.useOption = useOption
+        self.useCommand = useCommand
+        self.key = key
+    }
+
+    init(action: HotkeyAction, hotkey: Hotkey) {
+        let flags = hotkey.modifierFlags
+        self.init(
+            action: action,
+            useControl: flags.contains(.control),
+            useShift: flags.contains(.shift),
+            useOption: flags.contains(.option),
+            useCommand: flags.contains(.command),
+            key: HotkeyManager.character(forKeyCode: hotkey.keyCode) ?? ""
+        )
+    }
+
+    /// `NSEvent.ModifierFlags` raw values.
+    var modifiers: UInt32 {
+        var flags: NSEvent.ModifierFlags = []
+        if useControl { flags.insert(.control) }
+        if useShift { flags.insert(.shift) }
+        if useOption { flags.insert(.option) }
+        if useCommand { flags.insert(.command) }
+        return UInt32(flags.rawValue)
+    }
+}
+
+enum HotkeyValidationError: Error, Equatable {
+    case invalidKey(HotkeyAction)
+    case missingModifier(HotkeyAction)
+    case duplicate(HotkeyAction, HotkeyAction)
+
+    var localizedMessage: String {
+        switch self {
+        case .invalidKey(let action):
+            return String.localizedStringWithFormat(
+                NSLocalizedString("settings.hotkey_invalid_format", comment: ""), action.localizedName)
+        case .missingModifier(let action):
+            return String.localizedStringWithFormat(
+                NSLocalizedString("settings.hotkey_no_modifier_format", comment: ""), action.localizedName)
+        case .duplicate(let first, let second):
+            return String.localizedStringWithFormat(
+                NSLocalizedString("settings.hotkey_duplicate_format", comment: ""), first.localizedName, second.localizedName)
+        }
     }
 }

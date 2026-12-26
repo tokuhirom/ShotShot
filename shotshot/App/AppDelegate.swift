@@ -79,8 +79,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.hotkeyManager?.reregister()
-                self?.menuBarManager?.updateCaptureHotkey()
+                // SettingsViewModel re-registers the hotkeys itself so it can report failures.
+                self?.menuBarManager?.updateHotkeys()
             }
         }
     }
@@ -141,9 +141,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func setupHotkey() {
         hotkeyManager = HotkeyManager()
-        hotkeyManager?.onHotkeyPressed = { [weak self] in
+        hotkeyManager?.onHotkeyPressed = { [weak self] action in
             Task { @MainActor in
-                await self?.startCapture()
+                guard let self else { return }
+                switch action {
+                case .capture:
+                    await self.startCapture()
+                case .timerCapture:
+                    await self.startTimerCapture()
+                case .recording:
+                    // Toggles: stops the recording if one is in progress.
+                    await self.startRecording()
+                case .scrollCapture:
+                    await self.startScrollCapture()
+                }
             }
         }
         hotkeyManager?.register()

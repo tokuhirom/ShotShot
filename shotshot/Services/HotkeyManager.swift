@@ -5,26 +5,91 @@ import Foundation
 @MainActor
 final class HotkeyManager {
     private var eventHandler: EventHandlerRef?
-    private var hotkeyRef: EventHotKeyRef?
+    private var hotkeyRefs: [HotkeyAction: EventHotKeyRef] = [:]
     private static var sharedInstance: HotkeyManager?
 
-    var onHotkeyPressed: (() -> Void)?
+    /// The manager created by AppDelegate, if any.
+    static var current: HotkeyManager? { sharedInstance }
+
+    var onHotkeyPressed: ((HotkeyAction) -> Void)?
 
     init() {
         HotkeyManager.sharedInstance = self
     }
 
-    func register() {
+    /// Registers a global hotkey for every action.
+    /// - Returns: Actions whose hotkey could not be registered (e.g. already taken by another app).
+    @discardableResult
+    func register() -> [HotkeyAction] {
+        installEventHandlerIfNeeded()
+
         let settings = AppSettings.shared
+        var failed: [HotkeyAction] = []
+        for action in HotkeyAction.allCases {
+            let hotkey = settings.hotkey(for: action)
+            let hotkeyID = EventHotKeyID(signature: OSType(0x5353_4854), id: action.hotkeyID) // "SSHT"
+            var ref: EventHotKeyRef?
+            let status = RegisterEventHotKey(
+                hotkey.keyCode,
+                carbonModifiers(from: hotkey.modifiers),
+                hotkeyID,
+                GetApplicationEventTarget(),
+                0,
+                &ref
+            )
+            if status == noErr, let ref {
+                hotkeyRefs[action] = ref
+            } else {
+                NSLog("[HotkeyManager] Failed to register %@ (%@): %d", action.rawValue, hotkey.displayString, status)
+                failed.append(action)
+            }
+        }
+        return failed
+    }
+
+    func unregister() {
+        for ref in hotkeyRefs.values {
+            UnregisterEventHotKey(ref)
+        }
+        hotkeyRefs.removeAll()
+        if let eventHandler = eventHandler {
+            RemoveEventHandler(eventHandler)
+            self.eventHandler = nil
+        }
+    }
+
+    /// Re-registers all hotkeys from the current settings.
+    /// - Returns: Actions whose hotkey could not be registered.
+    @discardableResult
+    func reregister() -> [HotkeyAction] {
+        unregister()
+        return register()
+    }
+
+    private func installEventHandlerIfNeeded() {
+        guard eventHandler == nil else { return }
 
         var eventType = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),
             eventKind: UInt32(kEventHotKeyPressed)
         )
 
-        let handlerCallback: EventHandlerUPP = { _, _, _ in
+        let handlerCallback: EventHandlerUPP = { _, event, _ in
+            var hotkeyID = EventHotKeyID()
+            let status = GetEventParameter(
+                event,
+                EventParamName(kEventParamDirectObject),
+                EventParamType(typeEventHotKeyID),
+                nil,
+                MemoryLayout<EventHotKeyID>.size,
+                nil,
+                &hotkeyID
+            )
+            guard status == noErr else { return status }
+            let id = hotkeyID.id
             Task { @MainActor in
-                HotkeyManager.sharedInstance?.onHotkeyPressed?()
+                guard let action = HotkeyAction(hotkeyID: id) else { return }
+                HotkeyManager.sharedInstance?.onHotkeyPressed?(action)
             }
             return noErr
         }
@@ -37,35 +102,6 @@ final class HotkeyManager {
             nil,
             &eventHandler
         )
-
-        let hotkeyID = EventHotKeyID(signature: OSType(0x5353_4854), id: 1) // "SSHT"
-
-        let modifiers = carbonModifiers(from: settings.hotkeyModifiers)
-
-        RegisterEventHotKey(
-            settings.hotkeyKeyCode,
-            modifiers,
-            hotkeyID,
-            GetApplicationEventTarget(),
-            0,
-            &hotkeyRef
-        )
-    }
-
-    func unregister() {
-        if let hotkeyRef = hotkeyRef {
-            UnregisterEventHotKey(hotkeyRef)
-            self.hotkeyRef = nil
-        }
-        if let eventHandler = eventHandler {
-            RemoveEventHandler(eventHandler)
-            self.eventHandler = nil
-        }
-    }
-
-    func reregister() {
-        unregister()
-        register()
     }
 
     // MARK: - Key code mapping

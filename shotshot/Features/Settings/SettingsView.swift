@@ -113,76 +113,63 @@ struct HotkeySettingsView: View {
     var body: some View {
         Form {
             Section("settings.shortcuts_section") {
-                VStack(alignment: .leading, spacing: 12) {
-                    // Modifier keys (split into two rows)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("settings.modifier_keys")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                ForEach($viewModel.hotkeyDrafts) { $draft in
+                    HotkeyRow(draft: $draft)
+                }
 
-                        HStack(spacing: 16) {
-                            Toggle("settings.modifier.control", isOn: $viewModel.useControl)
-                                .toggleStyle(.checkbox)
-                            Toggle("settings.modifier.shift", isOn: $viewModel.useShift)
-                                .toggleStyle(.checkbox)
-                        }
-                        HStack(spacing: 16) {
-                            Toggle("settings.modifier.option", isOn: $viewModel.useOption)
-                                .toggleStyle(.checkbox)
-                            Toggle("settings.modifier.command", isOn: $viewModel.useCommand)
-                                .toggleStyle(.checkbox)
-                        }
+                Text("settings.key_example")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+
+                HStack {
+                    Button("settings.update_hotkey") {
+                        viewModel.updateHotkeys()
                     }
+                    .buttonStyle(.borderedProminent)
 
-                    Divider()
-
-                    // Key input
-                    HStack {
-                        Text("settings.key")
+                    if !viewModel.hotkeyStatus.isEmpty {
+                        Text(viewModel.hotkeyStatus)
+                            .foregroundColor(viewModel.hotkeyStatusIsError ? .red : .green)
                             .font(.caption)
-                            .foregroundColor(.secondary)
-
-                        TextField("", text: $viewModel.hotkeyKey)
-                            .frame(width: 50)
-                            .textFieldStyle(.roundedBorder)
-
-                        Text("settings.key_example")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-
-                    // Current shortcut display
-                    HStack {
-                        Text("settings.current")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Text(viewModel.currentHotkeyDisplay)
-                            .font(.system(.body, design: .monospaced))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color.secondary.opacity(0.1))
-                            .cornerRadius(4)
-                    }
-
-                    Divider()
-
-                    HStack {
-                        Button("settings.update_hotkey") {
-                            viewModel.updateHotkey()
-                        }
-                        .buttonStyle(.borderedProminent)
-
-                        if !viewModel.hotkeyStatus.isEmpty {
-                            Text(viewModel.hotkeyStatus)
-                                .foregroundColor(viewModel.hotkeyStatusIsError ? .red : .green)
-                                .font(.caption)
-                        }
                     }
                 }
             }
         }
         .formStyle(.grouped)
         .padding()
+    }
+}
+
+/// One shortcut row: action name, modifier checkboxes, and key field.
+struct HotkeyRow: View {
+    @Binding var draft: HotkeyDraft
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(draft.action.localizedName)
+                .frame(minWidth: 140, alignment: .leading)
+
+            Spacer()
+
+            Toggle(isOn: $draft.useControl) { Text(verbatim: "⌃") }
+                .toggleStyle(.checkbox)
+                .help(Text("settings.modifier.control"))
+            Toggle(isOn: $draft.useOption) { Text(verbatim: "⌥") }
+                .toggleStyle(.checkbox)
+                .help(Text("settings.modifier.option"))
+            Toggle(isOn: $draft.useShift) { Text(verbatim: "⇧") }
+                .toggleStyle(.checkbox)
+                .help(Text("settings.modifier.shift"))
+            Toggle(isOn: $draft.useCommand) { Text(verbatim: "⌘") }
+                .toggleStyle(.checkbox)
+                .help(Text("settings.modifier.command"))
+
+            TextField("settings.key", text: $draft.key)
+                .labelsHidden()
+                .frame(width: 40)
+                .textFieldStyle(.roundedBorder)
+                .multilineTextAlignment(.center)
+        }
     }
 }
 

@@ -20,11 +20,15 @@ Tasks and planned work are tracked in GitHub Issues, not in this file.
 xcodebuild test -project shotshot.xcodeproj -scheme shotshot -configuration Debug CODE_SIGNING_ALLOWED=NO
 ```
 
-UI smoke tests (XCUITest) live in `shotshotUITests/` with their own `shotshotUITests` scheme and run in CI's `ui-test` job. The Debug app opens windows for them from launch arguments (`--ui-test-open-editor`, `--ui-test-open-settings`) with a generated image, so they need no Screen Recording permission. With `--ui-testing`, the editor also exposes an invisible `editor.canvas` accessibility element over the canvas whose label summarizes the editor state (annotations, selection, image size, undo/redo); `EditorInteractionUITests` aims drags at its frame and asserts on that summary. The `ui-test` job runs on an Apple Silicon runner (`macos-15`): the Intel runners have no Metal device, and SwiftUI aborts the app when the canvas draws. Locally, macOS asks to enable Automation Mode (authentication required) on the first run:
+UI tests (XCUITest) live in `shotshotUITests/` with their own `shotshotUITests` scheme. They are **not run in CI**: the Intel runners have no Metal device (SwiftUI aborts the app when the canvas draws), and the Apple Silicon runners are too congested to be useful. Run them locally before a release:
 
 ```bash
-xcodebuild test -project shotshot.xcodeproj -scheme shotshotUITests -configuration Debug CODE_SIGN_IDENTITY="-"
+scripts/ui-test.sh
 ```
+
+It drives the mouse and keyboard for about a minute, and refuses to start while a Debug ShotShot is running (XCUITest would quit it, since both share the bundle ID). macOS asks to enable Automation Mode (authentication required) on the first run.
+
+The Debug app opens windows for them from launch arguments (`--ui-test-open-editor`, `--ui-test-open-settings`) with a generated image, so they need no Screen Recording permission. With `--ui-testing`, the editor also exposes an invisible `editor.canvas` accessibility element over the canvas whose label summarizes the editor state (annotations, selection, image size, undo/redo); `EditorInteractionUITests` aims drags at its frame and asserts on that summary.
 
 Unit tests live in `shotshotTests/`. When hosting tests, `AppDelegate` skips menu bar and hotkey setup.
 

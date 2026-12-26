@@ -38,6 +38,10 @@ final class EditorViewModel {
     private var undoStack: [EditorState] = []
     private var redoStack: [EditorState] = []
 
+    /// Maximum number of undo states kept. Each state holds a full screenshot,
+    /// so an unbounded stack grows memory with every crop.
+    static let maxUndoStates = 50
+
     // Selection state
     var selectedAnnotationId: UUID?
 
@@ -117,8 +121,15 @@ final class EditorViewModel {
     // MARK: - Undo/Redo
 
     func saveStateForUndo() {
-        undoStack.append(EditorState(screenshot: screenshot, annotations: annotations))
+        pushUndoState(EditorState(screenshot: screenshot, annotations: annotations))
         redoStack.removeAll()
+    }
+
+    private func pushUndoState(_ state: EditorState) {
+        undoStack.append(state)
+        if undoStack.count > Self.maxUndoStates {
+            undoStack.removeFirst(undoStack.count - Self.maxUndoStates)
+        }
     }
 
     var compositeImage: NSImage {
@@ -357,7 +368,7 @@ final class EditorViewModel {
 
     func redo() {
         guard !redoStack.isEmpty else { return }
-        undoStack.append(EditorState(screenshot: screenshot, annotations: annotations))
+        pushUndoState(EditorState(screenshot: screenshot, annotations: annotations))
         let state = redoStack.removeLast()
         screenshot = state.screenshot
         annotations = state.annotations

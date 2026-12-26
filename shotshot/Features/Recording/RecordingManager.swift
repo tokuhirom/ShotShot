@@ -91,7 +91,13 @@ final class RecordingManager: NSObject {
         let videoSettings: [String: Any] = [
             AVVideoCodecKey: codec(width: width, height: height),
             AVVideoWidthKey: width,
-            AVVideoHeightKey: height
+            AVVideoHeightKey: height,
+            // sRGB frames: BT.709 primaries and matrix, sRGB-like transfer.
+            AVVideoColorPropertiesKey: [
+                AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
+                AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2,
+                AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2
+            ]
         ]
 
         // Create format hint for BGRA input
@@ -143,6 +149,7 @@ final class RecordingManager: NSObject {
         config.showsCursor = true
         config.minimumFrameInterval = CMTime(value: 1, timescale: 30) // 30fps
         config.pixelFormat = kCVPixelFormatType_32BGRA  // also required for showMouseClicks
+        config.colorSpaceName = CGColorSpace.sRGB  // matches the BT.709 tags of the video track
         config.showMouseClicks = showsMouseClicks
         return config
     }

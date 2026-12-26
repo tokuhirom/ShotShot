@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ScreenCaptureKit
 import Testing
 @testable import ShotShot
 
@@ -118,5 +119,50 @@ struct WindowCaptureSettingsTests {
         #expect(original == true)
         settings.windowCaptureIncludesShadow = false
         #expect(suite?.object(forKey: "windowCaptureIncludesShadow") as? Bool == false)
+    }
+
+    @Test func shadowCanvasAddsRoomOnEverySide() {
+        let frame = CGSize(width: 800, height: 528)
+        #expect(WindowCapture.canvasPointSize(frameSize: frame, includeShadow: false) == frame)
+        let canvas = WindowCapture.canvasPointSize(frameSize: frame, includeShadow: true)
+        #expect(canvas.width == 800 + WindowCapture.shadowMargin * 2)
+        #expect(canvas.height == 528 + WindowCapture.shadowMargin * 2)
+    }
+
+    @Test func croppingKeepsExactlyTheDrawnPixels() throws {
+        // 100x80 canvas; content (including a faint shadow pixel) spans x 10...59, y 5...44 from the top.
+        let context = try #require(CGContext(
+            data: nil, width: 100, height: 80, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        // CGContext's origin is bottom-left: top-left y 5...44 is bottom-left y 35...74.
+        context.fill(CGRect(x: 10, y: 36, width: 49, height: 39))
+        context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.05))
+        context.fill(CGRect(x: 59, y: 35, width: 1, height: 1))
+        let image = try #require(context.makeImage())
+
+        #expect(WindowCapture.visibleBounds(of: image) == CGRect(x: 10, y: 5, width: 50, height: 40))
+        let cropped = try #require(WindowCapture.croppedToVisibleContent(image))
+        #expect(cropped.width == 50)
+        #expect(cropped.height == 40)
+    }
+
+    @Test func fullyTransparentImagesAreNotCropped() throws {
+        let context = try #require(CGContext(
+            data: nil, width: 20, height: 20, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        let image = try #require(context.makeImage())
+        #expect(WindowCapture.visibleBounds(of: image) == nil)
+    }
+
+    @Test func recordingStreamsAreSRGB() {
+        let config = RecordingManager.makeStreamConfiguration(
+            sourceRect: CGRect(x: 0, y: 0, width: 100, height: 100), width: 200, height: 200, showsMouseClicks: false
+        )
+        #expect(config.colorSpaceName == CGColorSpace.sRGB)
     }
 }

@@ -325,6 +325,7 @@ final class CaptureManager {
         config.scalesToFit = false
         config.showsCursor = false
         config.captureResolution = .best
+        config.colorSpaceName = CGColorSpace.sRGB  // default is the display's space (often P3), tagged as DeviceRGB
 
         print("[CaptureManager] Calling SCScreenshotManager.captureImage...")
         let image = try await SCScreenshotManager.captureImage(

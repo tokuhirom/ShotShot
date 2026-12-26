@@ -43,12 +43,16 @@ enum WindowCapture {
         // contentRect is the captured area in points (including the shadow when it is kept),
         // pointPixelScale the backing scale of the display the window is on.
         let scale = CGFloat(filter.pointPixelScale)
-        let pointSize = filter.contentRect.size
+        // contentRect is the window frame without its shadow. When the shadow is kept and the
+        // output is only frame-sized, ScreenCaptureKit shrinks window and shadow to fit, so
+        // capture onto a canvas with room for the shadow and crop to what was drawn.
+        let pointSize = canvasPointSize(frameSize: filter.contentRect.size, includeShadow: includeShadow)
         let pixelSize = pixelSize(pointSize: pointSize, scale: scale)
 
         let config = SCStreamConfiguration()
         config.width = Int(pixelSize.width)
         config.height = Int(pixelSize.height)
+        config.colorSpaceName = CGColorSpace.sRGB
         config.scalesToFit = false
         config.showsCursor = false
         config.captureResolution = .best
@@ -57,7 +61,10 @@ enum WindowCapture {
         // Capture the whole window even where it extends past the display edge.
         config.ignoreGlobalClipSingleWindow = true
 
-        let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        var image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+        if includeShadow, let cropped = croppedToVisibleContent(image) {
+            image = cropped
+        }
         NSLog("[WindowCapture] Captured window %u: %dx%d (scale %.1f)", windowID, image.width, image.height, scale)
 
         let imageScale = max(scale, 1)
@@ -66,5 +73,56 @@ enum WindowCapture {
             size: NSSize(width: CGFloat(image.width) / imageScale, height: CGFloat(image.height) / imageScale)
         )
         return Screenshot(image: nsImage, displayID: displayID, scaleFactor: imageScale)
+    }
+
+    /// Extra room on each side for the window shadow, in points. macOS window shadows reach
+    /// about 55 pt sideways and 70 pt below; the canvas is cropped afterwards.
+    nonisolated static let shadowMargin: CGFloat = 120
+
+    nonisolated static func canvasPointSize(frameSize: CGSize, includeShadow: Bool) -> CGSize {
+        guard includeShadow else { return frameSize }
+        return CGSize(width: frameSize.width + shadowMargin * 2, height: frameSize.height + shadowMargin * 2)
+    }
+
+    /// Crops an image to the bounding box of its non-transparent pixels, or nil if it is fully
+    /// transparent or reading it fails.
+    nonisolated static func croppedToVisibleContent(_ image: CGImage) -> CGImage? {
+        guard let bounds = visibleBounds(of: image) else { return nil }
+        return image.cropping(to: bounds)
+    }
+
+    /// The bounding box (top-left origin, pixels) of pixels with any alpha.
+    nonisolated static func visibleBounds(of image: CGImage) -> CGRect? {
+        let width = image.width
+        let height = image.height
+        var alpha = [UInt8](repeating: 0, count: width * height)
+        let drawn = alpha.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+
+        var minX = width, minY = height, maxX = -1, maxY = -1
+        for row in 0..<height {
+            let offset = row * width
+            for column in 0..<width where alpha[offset + column] != 0 {
+                minX = min(minX, column)
+                maxX = max(maxX, column)
+                minY = min(minY, row)
+                maxY = max(maxY, row)
+            }
+        }
+        guard maxX >= 0 else { return nil }
+        // The bitmap's first row is the top of the image.
+        return CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
     }
 }

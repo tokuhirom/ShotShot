@@ -66,6 +66,8 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 
 ## Installation
 
+Download `ShotShot.zip` from the [latest release](https://github.com/tokuhirom/ShotShot/releases/latest), unzip it, and move `ShotShot.app` to `/Applications`. Released builds are signed with a Developer ID and notarized by Apple.
+
 ### Build
 
 ```bash

@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000001 /* ImageStitcherTests.swift */; };
+		B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000002 /* AnnotationTests.swift */; };
+		B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */; };
 		A1000001212E4B0000000001 /* ShotshotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000001 /* ShotshotApp.swift */; };
 		A1000001212E4B0000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000002 /* AppDelegate.swift */; };
 		A1000001212E4B0000000003 /* MenuBarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000003 /* MenuBarManager.swift */; };
@@ -42,7 +45,21 @@
 		A1000001212E4B0000000043 /* ImageStitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000043 /* ImageStitcher.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		B2000001212E4F0000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000001212E450000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1000001212E460000000001;
+			remoteInfo = shotshot;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		B2000001212E4A0000000001 /* ImageStitcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStitcherTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000002 /* AnnotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorViewModelUndoTests.swift; sourceTree = "<group>"; };
+		B2000001212E490000000001 /* shotshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000001212E4A0000000001 /* ShotshotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotshotApp.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000003 /* MenuBarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarManager.swift; sourceTree = "<group>"; };
@@ -84,6 +101,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B2000001212E480000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A1000001212E48000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -94,10 +118,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B2000001212E470000000001 /* shotshotTests */ = {
+			isa = PBXGroup;
+			children = (
+				B2000001212E4A0000000001 /* ImageStitcherTests.swift */,
+				B2000001212E4A0000000002 /* AnnotationTests.swift */,
+				B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */,
+			);
+			path = shotshotTests;
+			sourceTree = "<group>";
+		};
 		A1000001212E47000000000 = {
 			isa = PBXGroup;
 			children = (
 				A1000001212E47000000001 /* shotshot */,
+				B2000001212E470000000001 /* shotshotTests */,
 				A1000001212E47000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -118,6 +153,7 @@
 			isa = PBXGroup;
 			children = (
 				A1000001212E490000000001 /* shotshot.app */,
+				B2000001212E490000000001 /* shotshotTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -289,6 +325,24 @@
 			productReference = A1000001212E490000000001 /* shotshot.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B2000001212E460000000001 /* shotshotTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2000001212E4C0000000001 /* Build configuration list for PBXNativeTarget "shotshotTests" */;
+			buildPhases = (
+				B2000001212E480000000001 /* Sources */,
+				B2000001212E480000000002 /* Frameworks */,
+				B2000001212E480000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B2000001212E4E0000000001 /* PBXTargetDependency */,
+			);
+			name = shotshotTests;
+			productName = shotshotTests;
+			productReference = B2000001212E490000000001 /* shotshotTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -301,6 +355,10 @@
 				TargetAttributes = {
 					A1000001212E460000000001 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					B2000001212E460000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A1000001212E460000000001;
 					};
 				};
 			};
@@ -319,11 +377,19 @@
 			projectRoot = "";
 			targets = (
 				A1000001212E460000000001 /* shotshot */,
+				B2000001212E460000000001 /* shotshotTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		B2000001212E480000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A1000001212E480000000002 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -337,6 +403,16 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		B2000001212E480000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */,
+				B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */,
+				B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A1000001212E480000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -375,6 +451,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B2000001212E4E0000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1000001212E460000000001 /* shotshot */;
+			targetProxy = B2000001212E4F0000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A1000001212E4D0000000001 /* Debug */ = {
@@ -555,6 +639,42 @@
 			};
 			name = Release;
 		};
+		B2000001212E4D0000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shotshot.appTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShotShot.app/Contents/MacOS/ShotShot";
+			};
+			name = Debug;
+		};
+		B2000001212E4D0000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shotshot.appTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShotShot.app/Contents/MacOS/ShotShot";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -572,6 +692,15 @@
 			buildConfigurations = (
 				A1000001212E4D0000000001 /* Debug */,
 				A1000001212E4D0000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B2000001212E4C0000000001 /* Build configuration list for PBXNativeTarget "shotshotTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2000001212E4D0000000001 /* Debug */,
+				B2000001212E4D0000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

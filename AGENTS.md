@@ -15,7 +15,12 @@ Tasks and planned work are tracked in GitHub Issues, not in this file.
 
 # Run (auto-builds if needed, with log output)
 ./scripts/run.sh
+
+# Unit tests (Swift Testing, hosted in the app)
+xcodebuild test -project shotshot.xcodeproj -scheme shotshot -configuration Debug CODE_SIGNING_ALLOWED=NO
 ```
+
+Unit tests live in `shotshotTests/`. When hosting tests, `AppDelegate` skips menu bar and hotkey setup.
 
 ## Debugging
 

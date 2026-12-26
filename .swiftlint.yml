@@ -1,5 +1,6 @@
 included:
   - shotshot
+  - shotshotTests
 
 excluded:
   - shotshot/Resources

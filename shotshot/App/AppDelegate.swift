@@ -14,6 +14,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var keyEventMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // When hosting unit tests, skip the menu bar item and global hotkey setup.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            return
+        }
         setupMenuBar()
         setupHotkey()
         setupCaptureManager()

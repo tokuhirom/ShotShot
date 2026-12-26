@@ -269,6 +269,7 @@ final class ScrollCaptureManager {
         config.scalesToFit = false
         config.showsCursor = false
         config.captureResolution = .best
+        config.colorSpaceName = CGColorSpace.sRGB  // default is the display's space (often P3), tagged as DeviceRGB
 
         return try await SCScreenshotManager.captureImage(
             contentFilter: filter,

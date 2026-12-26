@@ -3,17 +3,33 @@ import Testing
 @testable import ShotShot
 
 struct ImageStitcherTests {
-    /// Creates a deterministic noise image so that every row is distinguishable.
+    /// Creates a deterministic image of random 3x3 blocks (odd, so it does not alias with
+    /// the stitcher sampling every 2nd row). Neighboring pixels are
+    /// correlated (like real screen content), so a 1 px misalignment still partly matches.
     private static func makeNoiseImage(width: Int, height: Int, seed: UInt64 = 42) -> CGImage {
+        let block = 3
         var state = seed
+        func next() -> UInt8 {
+            // xorshift64
+            state ^= state << 13
+            state ^= state >> 7
+            state ^= state << 17
+            return UInt8(truncatingIfNeeded: state)
+        }
+        let blocksX = (width + block - 1) / block
+        let blocksY = (height + block - 1) / block
+        var colors = [[UInt8]]()
+        for _ in 0..<(blocksX * blocksY) {
+            colors.append([next(), next(), next()])
+        }
         var pixels = [UInt8](repeating: 255, count: width * height * 4)
-        for i in stride(from: 0, to: pixels.count, by: 4) {
-            for channel in 0..<3 {
-                // xorshift64
-                state ^= state << 13
-                state ^= state >> 7
-                state ^= state << 17
-                pixels[i + channel] = UInt8(truncatingIfNeeded: state)
+        for y in 0..<height {
+            for x in 0..<width {
+                let color = colors[(y / block) * blocksX + x / block]
+                let i = (y * width + x) * 4
+                pixels[i] = color[0]
+                pixels[i + 1] = color[1]
+                pixels[i + 2] = color[2]
             }
         }
         let context = CGContext(
@@ -79,6 +95,33 @@ struct ImageStitcherTests {
         let image = Self.makeNoiseImage(width: 200, height: 400)
 
         let result = try #require(ImageStitcher().stitch(images: [image, image]))
+
+        #expect(result.height == 400)
+    }
+
+    @Test func smallExactOverlapIsStitchedNotDropped() throws {
+        let source = Self.makeNoiseImage(width: 200, height: 700)
+        // 400 px slices that overlap by only 100 px.
+        let slices = [
+            Self.slice(source, top: 0, height: 400),
+            Self.slice(source, top: 300, height: 400)
+        ]
+
+        let result = try #require(ImageStitcher().stitch(images: slices))
+
+        #expect(result.height == 700)
+        #expect(Self.rgbaBytes(of: result) == Self.rgbaBytes(of: source))
+    }
+
+    @Test func tinyScrollIsTreatedAsDuplicate() throws {
+        let source = Self.makeNoiseImage(width: 200, height: 405)
+        // Scrolled by only 5 px: beyond the old 90% search range.
+        let slices = [
+            Self.slice(source, top: 0, height: 400),
+            Self.slice(source, top: 5, height: 400)
+        ]
+
+        let result = try #require(ImageStitcher().stitch(images: slices))
 
         #expect(result.height == 400)
     }

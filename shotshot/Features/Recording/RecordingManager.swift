@@ -136,14 +136,9 @@ final class RecordingManager: NSObject {
             throw RecordingError.noDisplay
         }
 
-        // Find indicator window to exclude from recording
-        var excludedWindows: [SCWindow] = []
-        if let indicatorWindowNumber = indicatorWindow?.window.windowNumber {
-            if let scWindow = content.windows.first(where: { $0.windowID == CGWindowID(indicatorWindowNumber) }) {
-                excludedWindows.append(scWindow)
-                NSLog("[RecordingManager] Excluding indicator window %d from recording", indicatorWindowNumber)
-            }
-        }
+        // Exclude all of ShotShot's windows, including the indicator shown above
+        let excludedWindows = content.ownWindows
+        NSLog("[RecordingManager] Excluding %d own windows from recording", excludedWindows.count)
 
         let filter = SCContentFilter(display: display, excludingWindows: excludedWindows)
         let config = SCStreamConfiguration()

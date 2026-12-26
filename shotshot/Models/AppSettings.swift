@@ -2,6 +2,81 @@ import AppKit
 import Foundation
 import SwiftUI
 
+/// Actions that can be triggered by a global hotkey.
+enum HotkeyAction: String, CaseIterable, Identifiable, Sendable {
+    case capture
+    case timerCapture
+    case recording
+    case scrollCapture
+
+    var id: String { rawValue }
+
+    /// Carbon hotkey ID. Must be unique and non-zero.
+    var hotkeyID: UInt32 {
+        switch self {
+        case .capture: return 1
+        case .timerCapture: return 2
+        case .recording: return 3
+        case .scrollCapture: return 4
+        }
+    }
+
+    init?(hotkeyID: UInt32) {
+        guard let action = Self.allCases.first(where: { $0.hotkeyID == hotkeyID }) else { return nil }
+        self = action
+    }
+
+    var defaultHotkey: Hotkey {
+        let controlShift = UInt32(NSEvent.ModifierFlags.control.rawValue | NSEvent.ModifierFlags.shift.rawValue)
+        switch self {
+        case .capture: return Hotkey(keyCode: 21, modifiers: controlShift)  // 4
+        case .timerCapture: return Hotkey(keyCode: 23, modifiers: controlShift)  // 5
+        case .recording: return Hotkey(keyCode: 22, modifiers: controlShift)  // 6
+        case .scrollCapture: return Hotkey(keyCode: 26, modifiers: controlShift)  // 7
+        }
+    }
+
+    var localizedName: String {
+        switch self {
+        case .capture: return NSLocalizedString("hotkey.action.capture", comment: "")
+        case .timerCapture: return NSLocalizedString("hotkey.action.timer_capture", comment: "")
+        case .recording: return NSLocalizedString("hotkey.action.recording", comment: "")
+        case .scrollCapture: return NSLocalizedString("hotkey.action.scroll_capture", comment: "")
+        }
+    }
+
+    /// UserDefaults keys. The capture hotkey keeps its original keys for backward compatibility.
+    fileprivate var modifiersDefaultsKey: String {
+        self == .capture ? "hotkeyModifiers" : "hotkey.\(rawValue).modifiers"
+    }
+
+    fileprivate var keyCodeDefaultsKey: String {
+        self == .capture ? "hotkeyKeyCode" : "hotkey.\(rawValue).keyCode"
+    }
+}
+
+/// A key combination. `modifiers` holds `NSEvent.ModifierFlags` raw values.
+struct Hotkey: Hashable, Sendable {
+    var keyCode: UInt32
+    var modifiers: UInt32
+
+    var modifierFlags: NSEvent.ModifierFlags {
+        NSEvent.ModifierFlags(rawValue: UInt(modifiers)).intersection([.control, .shift, .option, .command])
+    }
+
+    /// e.g. "⌃⇧4"
+    var displayString: String {
+        let flags = modifierFlags
+        var result = ""
+        if flags.contains(.control) { result += "⌃" }
+        if flags.contains(.option) { result += "⌥" }
+        if flags.contains(.shift) { result += "⇧" }
+        if flags.contains(.command) { result += "⌘" }
+        result += HotkeyManager.character(forKeyCode: keyCode) ?? "?"
+        return result
+    }
+}
+
 @Observable
 @MainActor
 final class AppSettings {
@@ -32,8 +107,6 @@ final class AppSettings {
 
     private enum Keys {
         static let savePath = "savePath"
-        static let hotkeyModifiers = "hotkeyModifiers"
-        static let hotkeyKeyCode = "hotkeyKeyCode"
         static let copyToClipboard = "copyToClipboard"
         static let defaultAnnotationColor = "defaultAnnotationColor"
         static let timerSeconds = "timerSeconds"
@@ -61,12 +134,16 @@ final class AppSettings {
         didSet { defaults.set(savePath, forKey: Keys.savePath) }
     }
 
-    var hotkeyModifiers: UInt32 = 0 {
-        didSet { defaults.set(hotkeyModifiers, forKey: Keys.hotkeyModifiers) }
+    private(set) var hotkeys: [HotkeyAction: Hotkey] = [:]
+
+    func hotkey(for action: HotkeyAction) -> Hotkey {
+        hotkeys[action] ?? action.defaultHotkey
     }
 
-    var hotkeyKeyCode: UInt32 = 0 {
-        didSet { defaults.set(hotkeyKeyCode, forKey: Keys.hotkeyKeyCode) }
+    func setHotkey(_ hotkey: Hotkey, for action: HotkeyAction) {
+        hotkeys[action] = hotkey
+        defaults.set(hotkey.modifiers, forKey: action.modifiersDefaultsKey)
+        defaults.set(hotkey.keyCode, forKey: action.keyCodeDefaultsKey)
     }
 
     var copyToClipboard: Bool = true {
@@ -158,14 +235,20 @@ final class AppSettings {
 
         // Load existing settings (assign directly to avoid didSet until initial values are set)
         let storedSavePath = defaults.string(forKey: Keys.savePath) ?? defaultSavePath
-        let storedModifiers = UInt32(defaults.integer(forKey: Keys.hotkeyModifiers))
-        let storedKeyCode = UInt32(defaults.integer(forKey: Keys.hotkeyKeyCode))
         let storedClipboard = defaults.object(forKey: Keys.copyToClipboard) as? Bool ?? true
         let storedTimerSeconds = defaults.integer(forKey: Keys.timerSeconds)
 
         self.savePath = storedSavePath
-        self.hotkeyModifiers = storedModifiers != 0 ? storedModifiers : UInt32(NSEvent.ModifierFlags.control.rawValue | NSEvent.ModifierFlags.shift.rawValue)
-        self.hotkeyKeyCode = storedKeyCode != 0 ? storedKeyCode : 21  // "4" key
+        for action in HotkeyAction.allCases {
+            // Check presence explicitly: key code 0 ("A") is a valid key.
+            if defaults.object(forKey: action.keyCodeDefaultsKey) != nil,
+               defaults.object(forKey: action.modifiersDefaultsKey) != nil {
+                self.hotkeys[action] = Hotkey(
+                    keyCode: UInt32(defaults.integer(forKey: action.keyCodeDefaultsKey)),
+                    modifiers: UInt32(defaults.integer(forKey: action.modifiersDefaultsKey))
+                )
+            }
+        }
         self.copyToClipboard = storedClipboard
         self.timerSeconds = storedTimerSeconds > 0 ? storedTimerSeconds : 3
 

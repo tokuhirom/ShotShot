@@ -12,7 +12,7 @@ final class MenuBarManager {
     private let onSettings: () -> Void
     private let onQuit: () -> Void
     private var recordMenuItem: NSMenuItem?
-    private var captureMenuItem: NSMenuItem?
+    private var hotkeyMenuItems: [HotkeyAction: NSMenuItem] = [:]
     private var timerMenuItem: NSMenuItem?
     private var isRecordingActive: Bool = false
 
@@ -51,8 +51,7 @@ final class MenuBarManager {
         let captureItem = NSMenuItem(title: NSLocalizedString("menu.capture", comment: ""), action: #selector(captureAction), keyEquivalent: "")
         captureItem.target = self
         menu.addItem(captureItem)
-        self.captureMenuItem = captureItem
-        updateCaptureHotkey()
+        hotkeyMenuItems[.capture] = captureItem
 
         let timerSeconds = AppSettings.shared.timerSeconds
         let timerTitle = String.localizedStringWithFormat(
@@ -61,23 +60,21 @@ final class MenuBarManager {
         )
         let timerCaptureItem = NSMenuItem(title: timerTitle, action: #selector(timerCaptureAction), keyEquivalent: "")
         timerCaptureItem.target = self
-        timerCaptureItem.keyEquivalentModifierMask = [.control, .shift]
-        timerCaptureItem.keyEquivalent = "5"
         menu.addItem(timerCaptureItem)
+        hotkeyMenuItems[.timerCapture] = timerCaptureItem
         self.timerMenuItem = timerCaptureItem
+
+        // Same order as the default shortcuts (⌃⇧4, 5, 6, 7) and the Shortcuts settings.
+        let recordItem = NSMenuItem(title: NSLocalizedString("menu.record_start", comment: ""), action: #selector(recordAction), keyEquivalent: "")
+        recordItem.target = self
+        menu.addItem(recordItem)
+        hotkeyMenuItems[.recording] = recordItem
+        self.recordMenuItem = recordItem
 
         let scrollCaptureItem = NSMenuItem(title: NSLocalizedString("menu.scroll_capture", comment: ""), action: #selector(scrollCaptureAction), keyEquivalent: "")
         scrollCaptureItem.target = self
-        scrollCaptureItem.keyEquivalentModifierMask = [.control, .shift]
-        scrollCaptureItem.keyEquivalent = "7"
         menu.addItem(scrollCaptureItem)
-
-        let recordItem = NSMenuItem(title: NSLocalizedString("menu.record_start", comment: ""), action: #selector(recordAction), keyEquivalent: "")
-        recordItem.target = self
-        recordItem.keyEquivalentModifierMask = [.control, .shift]
-        recordItem.keyEquivalent = "6"
-        menu.addItem(recordItem)
-        self.recordMenuItem = recordItem
+        hotkeyMenuItems[.scrollCapture] = scrollCaptureItem
 
         menu.addItem(NSMenuItem.separator())
 
@@ -98,6 +95,7 @@ final class MenuBarManager {
         menu.addItem(quitItem)
 
         statusItem?.menu = menu
+        updateHotkeys()
     }
 
     @objc private func captureAction() {
@@ -129,19 +127,20 @@ final class MenuBarManager {
         }
     }
 
-    /// Shows the configured capture hotkey as the capture menu item's key equivalent.
-    func updateCaptureHotkey() {
-        guard let item = captureMenuItem else { return }
+    /// Shows the configured global hotkeys as the menu items' key equivalents.
+    func updateHotkeys() {
         let settings = AppSettings.shared
-        guard let character = HotkeyManager.character(forKeyCode: settings.hotkeyKeyCode) else {
-            item.keyEquivalent = ""
-            item.keyEquivalentModifierMask = []
-            return
+        for (action, item) in hotkeyMenuItems {
+            let hotkey = settings.hotkey(for: action)
+            guard let character = HotkeyManager.character(forKeyCode: hotkey.keyCode) else {
+                item.keyEquivalent = ""
+                item.keyEquivalentModifierMask = []
+                continue
+            }
+            // Key equivalents must be lowercase; an uppercase letter would imply Shift.
+            item.keyEquivalent = character.lowercased()
+            item.keyEquivalentModifierMask = hotkey.modifierFlags
         }
-        // Key equivalents must be lowercase; an uppercase letter would imply Shift.
-        item.keyEquivalent = character.lowercased()
-        item.keyEquivalentModifierMask = NSEvent.ModifierFlags(rawValue: UInt(settings.hotkeyModifiers))
-            .intersection(.deviceIndependentFlagsMask)
     }
 
     func updateTimerSeconds(_ seconds: Int) {

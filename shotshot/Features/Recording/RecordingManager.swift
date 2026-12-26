@@ -341,7 +341,7 @@ final class RecordingManager: NSObject {
             height: selection.rect.height
         )
 
-        let indicator = RecordingIndicatorWindow(selectionRect: selectionInScreen)
+        let indicator = RecordingIndicatorWindow(selectionRect: selectionInScreen, screenFrame: screen.frame)
         indicator.onStop = { [weak self] in
             self?.stopRecording()
         }

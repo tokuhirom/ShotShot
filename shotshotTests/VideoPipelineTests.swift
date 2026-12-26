@@ -123,3 +123,41 @@ struct VideoPipelineTests {
         #expect(!withClicks.capturesAudio)
     }
 }
+
+struct RecordingIndicatorLayoutTests {
+    private let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+
+    @Test func borderSurroundsTheSelectionWithoutCoveringIt() {
+        let selection = CGRect(x: 100, y: 100, width: 400, height: 300)
+        let layout = RecordingIndicatorWindow.layout(selectionRect: selection, screenFrame: screen)
+        #expect(layout.borderFrame.contains(selection))
+        #expect(layout.borderFrame.insetBy(dx: RecordingIndicatorWindow.borderPadding, dy: RecordingIndicatorWindow.borderPadding)
+            .insetBy(dx: RecordingIndicatorWindow.borderLineWidth, dy: RecordingIndicatorWindow.borderLineWidth) == selection)
+    }
+
+    @Test func badgeSitsAboveTheSelectionAndOutsideIt() {
+        let selection = CGRect(x: 100, y: 100, width: 400, height: 300)
+        let badge = RecordingIndicatorWindow.layout(selectionRect: selection, screenFrame: screen).badgeFrame
+        #expect(badge.minY > selection.maxY)
+        #expect(!badge.intersects(selection))
+        #expect(screen.contains(badge))
+    }
+
+    @Test func badgeMovesBelowWhenTheSelectionTouchesTheTop() {
+        let selection = CGRect(x: 100, y: 500, width: 400, height: 400)  // top edge at the screen top
+        let badge = RecordingIndicatorWindow.layout(selectionRect: selection, screenFrame: screen).badgeFrame
+        #expect(badge.maxY < selection.minY)
+        #expect(screen.contains(badge))
+    }
+
+    @Test func badgeGoesInsideForAFullScreenSelection() {
+        let badge = RecordingIndicatorWindow.layout(selectionRect: screen, screenFrame: screen).badgeFrame
+        #expect(screen.contains(badge))
+    }
+
+    @Test func badgeStaysOnScreenNearTheRightEdge() {
+        let selection = CGRect(x: 1400, y: 100, width: 40, height: 40)
+        let badge = RecordingIndicatorWindow.layout(selectionRect: selection, screenFrame: screen).badgeFrame
+        #expect(badge.maxX <= screen.maxX)
+    }
+}

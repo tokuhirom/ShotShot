@@ -6,8 +6,7 @@ struct ImageStitcherTests {
     /// Creates a deterministic image of random 3x3 blocks (odd, so it does not alias with
     /// the stitcher sampling every 2nd row). Neighboring pixels are
     /// correlated (like real screen content), so a 1 px misalignment still partly matches.
-    private static func makeNoiseImage(width: Int, height: Int, seed: UInt64 = 42) -> CGImage {
-        let block = 3
+    private static func makeNoiseImage(width: Int, height: Int, block: Int = 3, seed: UInt64 = 42) -> CGImage {
         var state = seed
         func next() -> UInt8 {
             // xorshift64
@@ -124,5 +123,105 @@ struct ImageStitcherTests {
         let result = try #require(ImageStitcher().stitch(images: slices))
 
         #expect(result.height == 400)
+    }
+
+    // MARK: - Retina-sized captures
+
+    /// Creates a large image of random 3x3 blocks quickly: the noise is generated at block
+    /// resolution and scaled up without interpolation, so a 1600 px wide image stays cheap in Debug.
+    private static func makeLargeNoiseImage(width: Int, height: Int, seed: UInt64 = 7) -> CGImage {
+        let block = 3
+        let small = makeNoiseImage(width: (width + block - 1) / block, height: (height + block - 1) / block, block: 1, seed: seed)
+        let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.interpolationQuality = .none
+        // Anchor at the top so the block grid starts at row 0.
+        let scaledHeight = small.height * block
+        context.draw(small, in: CGRect(x: 0, y: height - scaledHeight, width: small.width * block, height: scaledHeight))
+        return context.makeImage()!
+    }
+
+    /// Creates a mostly white "document" page: short bands of noise ("text lines") every
+    /// 64 px, with white margins and white space between them.
+    private static func makeDocumentImage(width: Int, height: Int) -> CGImage {
+        let noise = makeLargeNoiseImage(width: width, height: height, seed: 99)
+        let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        var line = 0
+        for top in stride(from: 40, to: height - 20, by: 64) {
+            // Vary the line length so that lines are distinguishable.
+            let length = width / 2 + (line * 211) % (width / 3)
+            line += 1
+            let rect = CGRect(x: 120, y: height - top - 18, width: length, height: 18)
+            context.saveGState()
+            context.clip(to: rect)
+            context.draw(noise, in: CGRect(x: 0, y: 0, width: width, height: height))
+            context.restoreGState()
+        }
+        return context.makeImage()!
+    }
+
+    /// Slices `source` into frames of `frameHeight` rows, scrolled by `step` rows each.
+    private static func frames(of source: CGImage, frameHeight: Int, step: Int) -> [CGImage] {
+        stride(from: 0, through: source.height - frameHeight, by: step).map {
+            slice(source, top: $0, height: frameHeight)
+        }
+    }
+
+    /// Stitches 11 frames of 1600x1000 px (an 800x500 pt region on a Retina display, scrolled
+    /// 80 pt per step) and checks the result and the time taken for the 10 pairs.
+    private static func assertRetinaScrollIsStitchedQuickly(source: CGImage) throws {
+        let frames = frames(of: source, frameHeight: 1000, step: 160)
+        #expect(frames.count == 11)
+
+        let start = ContinuousClock.now
+        let result = try #require(ImageStitcher().stitch(images: frames))
+        let elapsed = ContinuousClock.now - start
+
+        #expect(result.width == source.width)
+        #expect(result.height == source.height)
+        #expect(rgbaBytes(of: result) == rgbaBytes(of: source))
+        // Generous bound so that slow CI runners stay green; this took about 45 s before
+        // the overlap search was vectorized.
+        #expect(elapsed < .seconds(3), "Stitching 10 pairs took \(elapsed)")
+    }
+
+    @Test func retinaScrollOfDistinctRowsIsStitchedQuickly() throws {
+        try Self.assertRetinaScrollIsStitchedQuickly(source: Self.makeLargeNoiseImage(width: 1600, height: 2600))
+    }
+
+    @Test func retinaScrollOfMostlyWhitePageIsStitchedQuickly() throws {
+        try Self.assertRetinaScrollIsStitchedQuickly(source: Self.makeDocumentImage(width: 1600, height: 2600))
+    }
+
+    /// A genuine scroll of a mostly white page looks more than 90% similar when the two frames
+    /// are compared without any shift. It must still be stitched, not dropped as a duplicate.
+    @Test func largeScrollOfMostlyWhitePageIsNotTreatedAsDuplicate() throws {
+        let source = Self.makeDocumentImage(width: 800, height: 1700)
+        let slices = [
+            Self.slice(source, top: 0, height: 1000),
+            Self.slice(source, top: 700, height: 1000)
+        ]
+
+        let result = try #require(ImageStitcher().stitch(images: slices))
+
+        #expect(result.height == 1700)
+        #expect(Self.rgbaBytes(of: result) == Self.rgbaBytes(of: source))
     }
 }

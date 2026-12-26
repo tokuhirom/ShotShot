@@ -1,52 +1,35 @@
 import AppKit
 import Foundation
 
+/// The red border around the area being recorded, plus a REC badge with a stop button.
+///
+/// They are two windows: the border lets every click through (`ignoresMouseEvents`), so the
+/// recorded apps stay usable and ScreenCaptureKit sees clicks on them (for "Show mouse
+/// clicks"); only the small badge window takes clicks.
 @MainActor
 final class RecordingIndicatorWindow {
-    let window: NSWindow
+    let borderWindow: NSWindow
+    let badgeWindow: NSWindow
     private let indicatorView: RecordingIndicatorView
     private var elapsedSeconds: Int = 0
     private var timer: Timer?
     private var keyMonitor: Any?
     var onStop: (() -> Void)?
 
-    init(selectionRect: CGRect) {
-        let padding: CGFloat = 4
-        let badgeHeight: CGFloat = 32
-        let badgeGap: CGFloat = 8
-        let minBadgeWidth: CGFloat = 150  // Minimum width for badge (REC + time + stop button)
+    /// Both windows, e.g. to exclude them from captures.
+    var windows: [NSWindow] { [borderWindow, badgeWindow] }
 
-        // Ensure window is wide enough for the badge
-        let frameWidth = max(selectionRect.width + padding * 2, minBadgeWidth)
-        let frameRect = NSRect(
-            x: selectionRect.origin.x - padding,
-            y: selectionRect.origin.y - padding - badgeHeight - badgeGap,
-            width: frameWidth,
-            height: selectionRect.height + padding * 2 + badgeHeight + badgeGap
-        )
+    init(selectionRect: CGRect, screenFrame: CGRect) {
+        let layout = Self.layout(selectionRect: selectionRect, screenFrame: screenFrame)
 
-        indicatorView = RecordingIndicatorView(
-            selectionRect: selectionRect,
-            frameRect: frameRect,
-            badgeHeight: badgeHeight,
-            badgeGap: badgeGap,
-            padding: padding
-        )
+        borderWindow = Self.makeOverlayWindow(frame: layout.borderFrame)
+        borderWindow.ignoresMouseEvents = true
+        borderWindow.contentView = RecordingBorderView(frame: NSRect(origin: .zero, size: layout.borderFrame.size))
 
-        window = NSWindow(
-            contentRect: frameRect,
-            styleMask: [.borderless],
-            backing: .buffered,
-            defer: false
-        )
-
-        window.level = .statusBar
-        window.isOpaque = false
-        window.backgroundColor = .clear
-        window.hasShadow = false
-        window.ignoresMouseEvents = false
-        window.isReleasedWhenClosed = false
-        window.contentView = indicatorView
+        indicatorView = RecordingIndicatorView(frame: NSRect(origin: .zero, size: layout.badgeFrame.size))
+        badgeWindow = Self.makeOverlayWindow(frame: layout.badgeFrame)
+        badgeWindow.ignoresMouseEvents = false
+        badgeWindow.contentView = indicatorView
 
         indicatorView.onStop = { [weak self] in
             self?.onStop?()
@@ -64,8 +47,52 @@ final class RecordingIndicatorWindow {
         startTimer()
     }
 
+    struct Layout: Equatable, Sendable {
+        /// Screen frame of the border window (bottom-left origin).
+        var borderFrame: CGRect
+        /// Screen frame of the badge window.
+        var badgeFrame: CGRect
+    }
+
+    nonisolated static let borderLineWidth: CGFloat = 3
+    nonisolated static let borderPadding: CGFloat = 4
+    nonisolated static let badgeHeight: CGFloat = 32
+    nonisolated static let badgeGap: CGFloat = 8
+    nonisolated static let badgeWidth: CGFloat = 150  // REC + time + stop button
+
+    /// Window frames for a selection in screen coordinates (bottom-left origin): the border sits
+    /// just outside the selection, the badge above its top-left corner, or below it when there
+    /// is no room above on the screen, or inside its top-left corner when there is room for neither.
+    nonisolated static func layout(selectionRect: CGRect, screenFrame: CGRect) -> Layout {
+        let outset = borderPadding + borderLineWidth
+        let border = selectionRect.insetBy(dx: -outset, dy: -outset)
+        let x = min(max(selectionRect.minX - borderPadding, screenFrame.minX), screenFrame.maxX - badgeWidth)
+        let above = selectionRect.maxY + outset + badgeGap
+        let below = selectionRect.minY - outset - badgeGap - badgeHeight
+        let y: CGFloat
+        if above + badgeHeight <= screenFrame.maxY {
+            y = above
+        } else if below >= screenFrame.minY {
+            y = below
+        } else {
+            y = selectionRect.maxY - borderPadding - badgeHeight
+        }
+        return Layout(borderFrame: border, badgeFrame: CGRect(x: x, y: y, width: badgeWidth, height: badgeHeight))
+    }
+
+    private static func makeOverlayWindow(frame: CGRect) -> NSWindow {
+        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.level = .statusBar
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = false
+        window.isReleasedWhenClosed = false
+        return window
+    }
+
     func makeKeyAndOrderFront() {
-        window.makeKeyAndOrderFront(nil)
+        borderWindow.orderFront(nil)
+        badgeWindow.makeKeyAndOrderFront(nil)
     }
 
     func close() {
@@ -74,8 +101,10 @@ final class RecordingIndicatorWindow {
             NSEvent.removeMonitor(monitor)
             keyMonitor = nil
         }
-        window.orderOut(nil)
-        window.close()
+        for window in windows {
+            window.orderOut(nil)
+            window.close()
+        }
     }
 
     func stopTimer() {
@@ -102,24 +131,28 @@ final class RecordingIndicatorWindow {
     }
 }
 
+/// Draws the red border; it fills its window, which sits just outside the selection.
+@MainActor
+final class RecordingBorderView: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        let lineWidth = RecordingIndicatorWindow.borderLineWidth
+        let path = NSBezierPath(rect: bounds.insetBy(dx: lineWidth / 2, dy: lineWidth / 2))
+        path.lineWidth = lineWidth
+        NSColor.systemRed.setStroke()
+        path.stroke()
+    }
+}
+
+/// The REC badge: label, elapsed time and a stop button on a red rounded rectangle.
 @MainActor
 final class RecordingIndicatorView: NSView {
-    private let selectionRect: CGRect
-    private let badgeHeight: CGFloat
-    private let badgeGap: CGFloat
-    private let padding: CGFloat
-    private var timeString: String = "0:00"
     private let stopButton: NSButton
     private let timeLabel: NSTextField
     private let recLabel: NSTextField
     var onStop: (() -> Void)?
 
-    init(selectionRect: CGRect, frameRect: NSRect, badgeHeight: CGFloat, badgeGap: CGFloat, padding: CGFloat) {
-        self.selectionRect = selectionRect
-        self.badgeHeight = badgeHeight
-        self.badgeGap = badgeGap
-        self.padding = padding
-
+    override init(frame frameRect: NSRect) {
         // REC label
         recLabel = NSTextField(labelWithString: NSLocalizedString("recording.indicator.rec", comment: ""))
         recLabel.font = NSFont.boldSystemFont(ofSize: 13)
@@ -164,55 +197,30 @@ final class RecordingIndicatorView: NSView {
 
     override func layout() {
         super.layout()
-
-        let badgeY = bounds.height - badgeHeight
-        let badgeX: CGFloat = padding
+        let height = bounds.height
 
         recLabel.sizeToFit()
-        recLabel.frame.origin = CGPoint(x: badgeX + 8, y: badgeY + (badgeHeight - recLabel.frame.height) / 2)
+        recLabel.frame.origin = CGPoint(x: 8, y: (height - recLabel.frame.height) / 2)
 
         timeLabel.sizeToFit()
-        timeLabel.frame.origin = CGPoint(x: recLabel.frame.maxX + 8, y: badgeY + (badgeHeight - timeLabel.frame.height) / 2)
+        timeLabel.frame.origin = CGPoint(x: recLabel.frame.maxX + 8, y: (height - timeLabel.frame.height) / 2)
 
         let btnSize: CGFloat = 22
-        stopButton.frame = NSRect(
-            x: timeLabel.frame.maxX + 10,
-            y: badgeY + (badgeHeight - btnSize) / 2,
-            width: btnSize,
-            height: btnSize
-        )
+        stopButton.frame = NSRect(x: timeLabel.frame.maxX + 10, y: (height - btnSize) / 2, width: btnSize, height: btnSize)
     }
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
-
-        // Red border (around selection area)
-        let borderRect = NSRect(
-            x: padding - 2,
-            y: 0,
-            width: bounds.width - padding * 2 + 4,
-            height: bounds.height - badgeHeight - badgeGap + padding + 2
-        )
-        context.setStrokeColor(NSColor.systemRed.cgColor)
-        context.setLineWidth(3.0)
-        context.stroke(borderRect)
-
-        // Badge background (red rounded rectangle)
-        let badgeY = bounds.height - badgeHeight
-        let badgeWidth = (stopButton.frame.maxX - padding) + 8
-        let badgeBgRect = NSRect(x: padding, y: badgeY, width: badgeWidth, height: badgeHeight)
-        let badgePath = NSBezierPath(roundedRect: badgeBgRect, xRadius: 6, yRadius: 6)
+        let badgeRect = NSRect(x: 0, y: 0, width: min(stopButton.frame.maxX + 8, bounds.width), height: bounds.height)
         NSColor.systemRed.setFill()
-        badgePath.fill()
+        NSBezierPath(roundedRect: badgeRect, xRadius: 6, yRadius: 6).fill()
     }
 
     func updateTime(_ time: String) {
-        timeString = time
         timeLabel.stringValue = time
         timeLabel.sizeToFit()
         needsLayout = true
+        needsDisplay = true
     }
 
     @objc private func stopClicked() {

@@ -315,6 +315,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func saveInitialScreenshot(_ screenshot: Screenshot) -> String? {
         let settings = AppSettings.shared
         let filename = settings.makeFilename()
+        // Copy first, so the capture reaches the clipboard even when saving fails.
+        ClipboardService.copy(screenshot.image)
         do {
             let url = try ImageExporter.save(
                 screenshot,
@@ -323,17 +325,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 format: settings.imageFormat,
                 quality: settings.imageQuality
             )
-            print("[shotshot] Initial save to: \(url.path)")
+            NSLog("[shotshot] Initial save to: %@", url.path)
         } catch {
-            print("[shotshot] Initial save failed: \(error)")
+            NSLog("[shotshot] Initial save failed: %@", error.localizedDescription)
+            pendingSaveError = EditorViewModel.saveFailureMessage(error, directory: settings.savePath)
             return nil
         }
-        ClipboardService.copy(screenshot.image)
         return filename
     }
 
+    /// Message for the next editor window when saving at capture time failed.
+    private var pendingSaveError: String?
+
     private func showEditor(with screenshot: Screenshot, initialFilename: String? = nil) {
         let viewModel = EditorViewModel(screenshot: screenshot, initialFilename: initialFilename)
+        if let pendingSaveError {
+            viewModel.statusMessage = pendingSaveError
+            self.pendingSaveError = nil
+        }
         let editorView = EditorWindow(viewModel: viewModel)
 
         let window = NSWindow(

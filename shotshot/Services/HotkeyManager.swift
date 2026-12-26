@@ -31,7 +31,7 @@ final class HotkeyManager {
             var ref: EventHotKeyRef?
             let status = RegisterEventHotKey(
                 hotkey.keyCode,
-                carbonModifiers(from: hotkey.modifiers),
+                Self.carbonModifiers(from: hotkey.modifiers),
                 hotkeyID,
                 GetApplicationEventTarget(),
                 0,
@@ -130,7 +130,8 @@ final class HotkeyManager {
         characterToKeyCode[character.uppercased()]
     }
 
-    private func carbonModifiers(from cocoaModifiers: UInt32) -> UInt32 {
+    /// Converts `NSEvent.ModifierFlags` raw values to the Carbon modifier mask `RegisterEventHotKey` takes.
+    nonisolated static func carbonModifiers(from cocoaModifiers: UInt32) -> UInt32 {
         var result: UInt32 = 0
 
         if cocoaModifiers & UInt32(NSEvent.ModifierFlags.control.rawValue) != 0 {

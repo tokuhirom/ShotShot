@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B2000001212E4B0000000042 /* HotkeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000042 /* HotkeyTests.swift */; };
 		B2000001212E4B0000000041 /* AnnotationRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000041 /* AnnotationRendererTests.swift */; };
 		B2000001212E4B0000000040 /* UndoHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000040 /* UndoHistoryTests.swift */; };
 		A1000001212E4B0000000084 /* AnnotationRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000084 /* AnnotationRenderer.swift */; };
@@ -82,6 +83,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B2000001212E4A0000000042 /* HotkeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000041 /* AnnotationRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRendererTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000040 /* UndoHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoHistoryTests.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000084 /* AnnotationRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationRenderer.swift"; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 				B2000001212E4A0000000001 /* ImageStitcherTests.swift */,
 				B2000001212E4A0000000002 /* AnnotationTests.swift */,
 				B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */,
+				B2000001212E4A0000000042 /* HotkeyTests.swift */,
 				B2000001212E4A0000000041 /* AnnotationRendererTests.swift */,
 				B2000001212E4A0000000040 /* UndoHistoryTests.swift */,
 				B2000001212E4A0000000009 /* ShapeToolTests.swift */,
@@ -529,6 +532,7 @@
 				B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */,
 				B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */,
 				B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */,
+				B2000001212E4B0000000042 /* HotkeyTests.swift in Sources */,
 				B2000001212E4B0000000041 /* AnnotationRendererTests.swift in Sources */,
 				B2000001212E4B0000000040 /* UndoHistoryTests.swift in Sources */,
 				B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */,

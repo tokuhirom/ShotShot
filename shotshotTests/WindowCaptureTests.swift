@@ -166,3 +166,36 @@ struct WindowCaptureSettingsTests {
         #expect(config.colorSpaceName == CGColorSpace.sRGB)
     }
 }
+
+struct CaptureSelectionSnappingTests {
+    @Test func fractionalSelectionsSnapToThePixelGrid() {
+        // The selection from the bug report: 756.795 x 315.95 pt at (185.535, 308.507), 2x.
+        let selection = CaptureSelection(
+            rect: CGRect(x: 185.53543, y: 308.50726, width: 756.79525, height: 315.95251),
+            displayID: 1,
+            scaleFactor: 2
+        )
+        #expect(selection.rect == CGRect(x: 185.5, y: 308.5, width: 757, height: 316))
+        #expect(selection.pixelWidth == 1514)
+        #expect(selection.pixelHeight == 632)
+        #expect(CGFloat(selection.pixelWidth) == selection.rect.width * 2)
+    }
+
+    @Test func wholePointSelectionsAreUnchanged() {
+        let rect = CGRect(x: 320, y: 212, width: 800, height: 500)
+        #expect(CaptureSelection(rect: rect, displayID: 1, scaleFactor: 2).rect == rect)
+        #expect(CaptureSelection(rect: rect, displayID: 1, scaleFactor: 1).rect == rect)
+    }
+
+    @Test func halfPointSelectionsKeepTheirOddPixelSize() {
+        let selection = CaptureSelection(rect: CGRect(x: 10, y: 10, width: 100.5, height: 50.5), displayID: 1, scaleFactor: 2)
+        #expect(selection.pixelWidth == 201)
+        #expect(selection.pixelHeight == 101)
+    }
+
+    @Test func tinySelectionsKeepAtLeastOnePixel() {
+        let selection = CaptureSelection(rect: CGRect(x: 10.1, y: 10.1, width: 0.1, height: 0.1), displayID: 1, scaleFactor: 2)
+        #expect(selection.pixelWidth == 1)
+        #expect(selection.pixelHeight == 1)
+    }
+}

@@ -32,6 +32,30 @@ struct CaptureSelection: Sendable {
     /// The window picked by clicking it instead of dragging a region, if any.
     var windowID: CGWindowID?
 
+    /// `rect` is snapped to the display's pixel grid. A dragged selection has fractional
+    /// coordinates; captured at a whole number of pixels, such a rect left the image and the
+    /// size it was saved at a pixel apart, which showed up as a white line at the edge.
+    init(rect: CGRect, displayID: CGDirectDisplayID, scaleFactor: CGFloat, windowID: CGWindowID? = nil) {
+        self.rect = Self.snapped(rect, scale: scaleFactor)
+        self.displayID = displayID
+        self.scaleFactor = scaleFactor
+        self.windowID = windowID
+    }
+
+    /// Size of the selection in pixels.
+    var pixelWidth: Int { Int((rect.width * scaleFactor).rounded()) }
+    var pixelHeight: Int { Int((rect.height * scaleFactor).rounded()) }
+
+    /// Rounds each edge of `rect` to the nearest pixel boundary, keeping at least one pixel.
+    nonisolated static func snapped(_ rect: CGRect, scale: CGFloat) -> CGRect {
+        guard scale > 0, rect.width.isFinite, rect.height.isFinite else { return rect }
+        let minX = (rect.minX * scale).rounded() / scale
+        let minY = (rect.minY * scale).rounded() / scale
+        let maxX = max((rect.maxX * scale).rounded() / scale, minX + 1 / scale)
+        let maxY = max((rect.maxY * scale).rounded() / scale, minY + 1 / scale)
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
     /// A selection of `rect` (points, top-left origin of the display) on display `displayID`
     /// (the main display when nil), with that display's backing scale.
     /// Nil when no such display is connected.
@@ -317,11 +341,10 @@ final class CaptureManager {
 
         let filter = SCContentFilter(display: display, excludingWindows: content.ownWindows)
 
-        let scaleFactor = Int(selection.scaleFactor)
         let config = SCStreamConfiguration()
         config.sourceRect = selection.rect
-        config.width = Int(selection.rect.width) * scaleFactor
-        config.height = Int(selection.rect.height) * scaleFactor
+        config.width = selection.pixelWidth
+        config.height = selection.pixelHeight
         config.scalesToFit = false
         config.showsCursor = false
         config.captureResolution = .best

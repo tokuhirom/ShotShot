@@ -261,11 +261,10 @@ final class ScrollCaptureManager {
 
         let filter = SCContentFilter(display: display, excludingWindows: content.ownWindows)
 
-        let scaleFactor = Int(selection.scaleFactor)
         let config = SCStreamConfiguration()
         config.sourceRect = selection.rect
-        config.width = Int(selection.rect.width) * scaleFactor
-        config.height = Int(selection.rect.height) * scaleFactor
+        config.width = selection.pixelWidth
+        config.height = selection.pixelHeight
         config.scalesToFit = false
         config.showsCursor = false
         config.captureResolution = .best

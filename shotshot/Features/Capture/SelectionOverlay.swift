@@ -8,11 +8,42 @@ struct WindowInfo {
     let ownerName: String?
 }
 
+/// What a mouse-up in the selection overlay selects.
+struct OverlaySelection: Equatable {
+    /// Selected rect in the overlay view's coordinates (bottom-left origin).
+    let localRect: CGRect
+    /// Selected rect in display coordinates (top-left origin).
+    let rect: CGRect
+    /// Set when a highlighted window was clicked rather than a region dragged.
+    let windowID: CGWindowID?
+
+    /// A drag larger than 5x5 points selects that region (even over a highlighted window);
+    /// otherwise a click selects the highlighted window, if any.
+    static func resolve(
+        dragRect: CGRect,
+        isDragging: Bool,
+        highlightedRect: CGRect?,
+        highlightedWindowID: CGWindowID?,
+        screenHeight: CGFloat
+    ) -> OverlaySelection? {
+        func flipped(_ rect: CGRect) -> CGRect {
+            CGRect(x: rect.origin.x, y: screenHeight - rect.origin.y - rect.height, width: rect.width, height: rect.height)
+        }
+        if isDragging && dragRect.width > 5 && dragRect.height > 5 {
+            return OverlaySelection(localRect: dragRect, rect: flipped(dragRect), windowID: nil)
+        }
+        if let highlightedRect {
+            return OverlaySelection(localRect: highlightedRect, rect: flipped(highlightedRect), windowID: highlightedWindowID)
+        }
+        return nil
+    }
+}
+
 final class SelectionOverlayWindow: NSWindow {
     private var startPoint: CGPoint?
     private var currentRect: CGRect = .zero
     private var isDragging = false
-    private var onSelection: ((CGRect) -> Void)?
+    private var onSelection: ((CGRect, CGWindowID?) -> Void)?
     private var onCancel: (() -> Void)?
     private var overlayView: SelectionOverlayView?
     private var windowsUnderCursor: [WindowInfo] = []
@@ -21,6 +52,7 @@ final class SelectionOverlayWindow: NSWindow {
     // another window must prevent that window from being highlighted.
     private var normalWindowsZOrder: [(id: CGWindowID, frame: CGRect)] = []
     private var highlightedWindowRect: CGRect?
+    private var highlightedWindowID: CGWindowID?
     private let screenFrame: CGRect
     private var localEventMonitor: Any?
     private var globalEventMonitor: Any?
@@ -30,7 +62,9 @@ final class SelectionOverlayWindow: NSWindow {
     var onCountdownCancel: (() -> Void)?
     private(set) var finalLocalSelectionRect: CGRect = .zero
 
-    init(screen: NSScreen, onSelection: @escaping (CGRect) -> Void, onCancel: @escaping () -> Void) {
+    /// `onSelection` receives the selected rect in screen coordinates (top-left origin) and,
+    /// when a highlighted window was clicked instead of dragging, that window's ID.
+    init(screen: NSScreen, onSelection: @escaping (CGRect, CGWindowID?) -> Void, onCancel: @escaping () -> Void) {
         self.screenFrame = screen.frame
 
         super.init(
@@ -101,9 +135,9 @@ final class SelectionOverlayWindow: NSWindow {
         cancel()
     }
 
-    private func handleSelection(_ rect: CGRect) {
+    private func handleSelection(_ rect: CGRect, windowID: CGWindowID? = nil) {
         guard !isCleaned, let selection = onSelection else { return }
-        selection(rect)
+        selection(rect, windowID)
     }
 
     func cleanup() {
@@ -262,9 +296,7 @@ final class SelectionOverlayWindow: NSWindow {
 
         // Log only when the highlighted window changes
         let newID = found?.id
-        let prevID = highlightedWindowRect == nil ? nil : windowsUnderCursor.first(where: {
-            convertWindowFrameToLocal($0.frame) == highlightedWindowRect
-        })?.id
+        let prevID = highlightedWindowID
         if newID != prevID {
             if let w = found {
                 NSLog("[SelectionOverlay] highlight -> id=%u owner=%@ name=%@ frame=%@",
@@ -280,9 +312,11 @@ final class SelectionOverlayWindow: NSWindow {
         if let window = found {
             let localRect = convertWindowFrameToLocal(window.frame)
             highlightedWindowRect = localRect
+            highlightedWindowID = window.id
             overlayView?.highlightRect = localRect
         } else {
             highlightedWindowRect = nil
+            highlightedWindowID = nil
             overlayView?.highlightRect = nil
         }
     }
@@ -321,33 +355,17 @@ final class SelectionOverlayWindow: NSWindow {
         guard !isCleaned, !isCountdownMode else { return }
         NSLog("[SelectionOverlay] mouseUp - currentRect: %@, isDragging: %d", "\(currentRect)", isDragging ? 1 : 0)
 
-        // Selection by dragging
-        if isDragging && currentRect.width > 5 && currentRect.height > 5 {
-            finalLocalSelectionRect = currentRect
-            let flippedRect = CGRect(
-                x: currentRect.origin.x,
-                y: screenFrame.height - currentRect.origin.y - currentRect.height,
-                width: currentRect.width,
-                height: currentRect.height
-            )
-            NSLog("[SelectionOverlay] Drag selection: %@", "\(flippedRect)")
+        if let selection = OverlaySelection.resolve(
+            dragRect: currentRect,
+            isDragging: isDragging,
+            highlightedRect: highlightedWindowRect,
+            highlightedWindowID: highlightedWindowID,
+            screenHeight: screenFrame.height
+        ) {
+            finalLocalSelectionRect = selection.localRect
+            NSLog("[SelectionOverlay] Selection: %@ window=%u", "\(selection.rect)", selection.windowID ?? 0)
             NSCursor.arrow.set()
-            handleSelection(flippedRect)
-            return
-        }
-
-        // Selection by clicking a window
-        if let windowRect = highlightedWindowRect {
-            finalLocalSelectionRect = windowRect
-            let flippedRect = CGRect(
-                x: windowRect.origin.x,
-                y: screenFrame.height - windowRect.origin.y - windowRect.height,
-                width: windowRect.width,
-                height: windowRect.height
-            )
-            NSLog("[SelectionOverlay] Window selection: %@", "\(flippedRect)")
-            NSCursor.arrow.set()
-            handleSelection(flippedRect)
+            handleSelection(selection.rect, windowID: selection.windowID)
             return
         }
 

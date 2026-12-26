@@ -72,6 +72,62 @@ struct ImageExporterTests {
         #expect(FileManager.default.fileExists(atPath: url.path))
     }
 
+    /// A 4x4 image: transparent, except an opaque red top-left pixel.
+    private static func makeTransparentImage() -> CGImage {
+        let context = CGContext(
+            data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 16,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.clear(CGRect(x: 0, y: 0, width: 4, height: 4))
+        context.setFillColor(CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 3, width: 1, height: 1))
+        return context.makeImage()!
+    }
+
+    /// RGBA (straight, 0...255) of the pixel at (x, y) from the top-left of the decoded image.
+    private static func pixel(of data: Data, x: Int, y: Int) throws -> [UInt8] {
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try #require(CGContext(
+            data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8,
+            bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let offset = (y * image.width + x) * 4
+        return Array(bytes[offset..<offset + 4])
+    }
+
+    @Test func pngKeepsTransparency() throws {
+        let data = try #require(ImageExporter.encode(Self.makeTransparentImage(), format: .png, quality: 1))
+        #expect(try Self.pixel(of: data, x: 2, y: 2)[3] == 0)
+        let red = try Self.pixel(of: data, x: 0, y: 0)
+        #expect(red[3] == 255 && red[0] > 240 && red[1] < 15 && red[2] < 15, "\(red)")
+    }
+
+    @Test func jpegCompositesTransparencyOntoWhite() throws {
+        let data = try #require(ImageExporter.encode(Self.makeTransparentImage(), format: .jpeg, quality: 1))
+        let background = try Self.pixel(of: data, x: 2, y: 2)
+        #expect(background[3] == 255)
+        // White, not black (allow for JPEG compression error).
+        #expect(background[0...2].allSatisfy { $0 > 240 })
+    }
+
+    @Test func formatsWithoutAlpha() {
+        #expect(ImageFormat.png.supportsAlpha)
+        #expect(ImageFormat.heic.supportsAlpha)
+        #expect(!ImageFormat.jpeg.supportsAlpha)
+    }
+
+    @Test func flattenedImageHasNoAlphaChannel() throws {
+        let image = Self.makeTransparentImage()
+        #expect(ImageExporter.hasAlphaChannel(image))
+        let flat = try #require(ImageExporter.flattened(image, background: CGColor(red: 1, green: 1, blue: 1, alpha: 1)))
+        #expect(!ImageExporter.hasAlphaChannel(flat))
+        #expect(flat.width == 4 && flat.height == 4)
+    }
+
     @Test func formatFromFileExtension() {
         #expect(ImageFormat(fileExtension: "PNG") == .png)
         #expect(ImageFormat(fileExtension: "jpeg") == .jpeg)

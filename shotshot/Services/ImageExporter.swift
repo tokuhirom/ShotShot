@@ -46,6 +46,9 @@ enum ImageFormat: String, CaseIterable, Identifiable, Sendable {
     /// Whether the quality setting applies (lossy formats).
     var usesQuality: Bool { self != .png }
 
+    /// Whether the format keeps transparency (e.g. window captures' rounded corners and shadow).
+    var supportsAlpha: Bool { self != .jpeg }
+
     var displayName: String {
         switch self {
         case .png: return NSLocalizedString("settings.image_format.png", comment: "")
@@ -114,8 +117,16 @@ struct ImageExporter {
     }
 
     /// Encodes an image. The DPI is set from the scale factor (144 for Retina) so viewers
-    /// show it at its point size. `quality` (0...1) applies to JPEG and HEIC.
+    /// show it at its point size. `quality` (0...1) applies to JPEG and HEIC. Formats without
+    /// alpha get transparent areas composited onto white rather than black.
     static func encode(_ image: CGImage, format: ImageFormat, quality: Double, scaleFactor: CGFloat = 1.0) -> Data? {
+        var image = image
+        if !format.supportsAlpha && hasAlphaChannel(image) {
+            guard let flat = flattened(image, background: CGColor(red: 1, green: 1, blue: 1, alpha: 1)) else {
+                return nil
+            }
+            image = flat
+        }
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(
             data as CFMutableData,
@@ -136,6 +147,36 @@ struct ImageExporter {
         CGImageDestinationAddImage(destination, image, properties as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { return nil }
         return data as Data
+    }
+
+    /// Whether the image carries an alpha channel (it may still be fully opaque).
+    static func hasAlphaChannel(_ image: CGImage) -> Bool {
+        switch image.alphaInfo {
+        case .none, .noneSkipFirst, .noneSkipLast:
+            return false
+        default:
+            return true
+        }
+    }
+
+    /// The image composited onto an opaque `background`, without an alpha channel.
+    static func flattened(_ image: CGImage, background: CGColor) -> CGImage? {
+        let rect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        guard let context = CGContext(
+            data: nil,
+            width: image.width,
+            height: image.height,
+            bitsPerComponent: 8,
+            bytesPerRow: 0,
+            space: image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ) else {
+            return nil
+        }
+        context.setFillColor(background)
+        context.fill(rect)
+        context.draw(image, in: rect)
+        return context.makeImage()
     }
 
     /// Default filename using the default template.

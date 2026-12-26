@@ -24,9 +24,13 @@ enum CaptureError: LocalizedError {
 }
 
 struct CaptureSelection: Sendable {
+    /// Selected area in screen coordinates (top-left origin). For a clicked window,
+    /// its frame, so region-based consumers (recording, scroll capture) keep working.
     let rect: CGRect
     let displayID: CGDirectDisplayID
     let scaleFactor: CGFloat
+    /// The window picked by clicking it instead of dragging a region, if any.
+    var windowID: CGWindowID?
 }
 
 @MainActor
@@ -87,8 +91,8 @@ final class CaptureManager {
         // Wait for screen redraw
         try await Task.sleep(nanoseconds: 150_000_000)
 
-        print("[CaptureManager] Capturing rect...")
-        let screenshot = try await captureRect(selection)
+        print("[CaptureManager] Capturing selection...")
+        let screenshot = try await capture(selection)
         print("[CaptureManager] Capture done, image size: \(screenshot.image.size), scale: \(screenshot.scaleFactor)")
 
         return screenshot
@@ -128,8 +132,8 @@ final class CaptureManager {
         // Wait for screen redraw
         try await Task.sleep(nanoseconds: 150_000_000)
 
-        print("[CaptureManager] Timer capture: capturing rect...")
-        let screenshot = try await captureRect(selection)
+        print("[CaptureManager] Timer capture: capturing selection...")
+        let screenshot = try await capture(selection)
         print("[CaptureManager] Timer capture done, image size: \(screenshot.image.size)")
 
         return screenshot
@@ -191,7 +195,7 @@ final class CaptureManager {
             for screen in screens {
                 let window = SelectionOverlayWindow(
                     screen: screen,
-                    onSelection: { [weak self] rect in
+                    onSelection: { [weak self] rect, windowID in
                         NSLog("[CaptureManager] onSelection called, self=%@, hasResumed=%d", self == nil ? "nil" : "exists", (self?.hasResumed ?? true) ? 1 : 0)
                         guard let self = self else {
                             NSLog("[CaptureManager] ERROR: self is nil!")
@@ -205,7 +209,12 @@ final class CaptureManager {
                         let displayID = screen.displayID ?? CGMainDisplayID()
                         let scaleFactor = screen.backingScaleFactor
                         NSLog("[CaptureManager] Resuming with selection, scaleFactor: %f", scaleFactor)
-                        let selection = CaptureSelection(rect: rect, displayID: displayID, scaleFactor: scaleFactor)
+                        let selection = CaptureSelection(
+                            rect: rect,
+                            displayID: displayID,
+                            scaleFactor: scaleFactor,
+                            windowID: windowID
+                        )
                         continuation.resume(returning: selection)
                     },
                     onCancel: { [weak self] in
@@ -246,6 +255,23 @@ final class CaptureManager {
             window.close()
         }
         NSLog("[CaptureManager] All overlay windows closed")
+    }
+
+    /// Captures a clicked window by itself, or the selected region.
+    nonisolated private func capture(_ selection: CaptureSelection) async throws -> Screenshot {
+        if let windowID = selection.windowID {
+            let includeShadow = await AppSettings.shared.windowCaptureIncludesShadow
+            if let screenshot = try await WindowCapture.capture(
+                windowID: windowID,
+                displayID: selection.displayID,
+                includeShadow: includeShadow
+            ) {
+                return screenshot
+            }
+            // The window closed in the meantime: capture the area it covered.
+            NSLog("[CaptureManager] Falling back to a region capture of the window frame")
+        }
+        return try await captureRect(selection)
     }
 
     nonisolated private func captureRect(_ selection: CaptureSelection) async throws -> Screenshot {

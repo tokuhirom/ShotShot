@@ -1,0 +1,122 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import ShotShot
+
+struct WindowCaptureTests {
+    private struct FakeWindow: Equatable {
+        let windowID: CGWindowID
+        let title: String
+    }
+
+    @Test func picksTheWindowWithTheMatchingID() {
+        let windows = [
+            FakeWindow(windowID: 10, title: "a"),
+            FakeWindow(windowID: 42, title: "b"),
+            FakeWindow(windowID: 7, title: "c")
+        ]
+        let found = WindowCapture.element(withWindowID: 42, in: windows, windowIDOf: { $0.windowID })
+        #expect(found == FakeWindow(windowID: 42, title: "b"))
+    }
+
+    @Test func returnsNilWhenTheWindowIsGone() {
+        let windows = [FakeWindow(windowID: 10, title: "a")]
+        #expect(WindowCapture.element(withWindowID: 99, in: windows, windowIDOf: { $0.windowID }) == nil)
+        #expect(WindowCapture.element(withWindowID: 1, in: [FakeWindow](), windowIDOf: { $0.windowID }) == nil)
+    }
+
+    @Test func pixelSizeIsPointsTimesScale() {
+        #expect(WindowCapture.pixelSize(pointSize: CGSize(width: 800, height: 600), scale: 2)
+            == CGSize(width: 1600, height: 1200))
+        #expect(WindowCapture.pixelSize(pointSize: CGSize(width: 800, height: 600), scale: 1)
+            == CGSize(width: 800, height: 600))
+    }
+
+    @Test func pixelSizeRoundsUpFractionalEdges() {
+        // Shadowed window frames are often fractional in points.
+        #expect(WindowCapture.pixelSize(pointSize: CGSize(width: 100.25, height: 50.5), scale: 2)
+            == CGSize(width: 201, height: 101))
+    }
+
+    @Test func pixelSizeIsNeverEmptyOrBelowOneScale() {
+        #expect(WindowCapture.pixelSize(pointSize: .zero, scale: 2) == CGSize(width: 1, height: 1))
+        #expect(WindowCapture.pixelSize(pointSize: CGSize(width: 10, height: 10), scale: 0)
+            == CGSize(width: 10, height: 10))
+    }
+}
+
+struct OverlaySelectionTests {
+    private let screenHeight: CGFloat = 1000
+
+    @Test func clickOnAHighlightedWindowSelectsThatWindow() throws {
+        let windowRect = CGRect(x: 100, y: 200, width: 300, height: 400)
+        let selection = try #require(OverlaySelection.resolve(
+            dragRect: CGRect(x: 150, y: 250, width: 0, height: 0),
+            isDragging: false,
+            highlightedRect: windowRect,
+            highlightedWindowID: 42,
+            screenHeight: screenHeight
+        ))
+        #expect(selection.windowID == 42)
+        #expect(selection.localRect == windowRect)
+        // Flipped to a top-left origin: 1000 - 200 - 400 = 400.
+        #expect(selection.rect == CGRect(x: 100, y: 400, width: 300, height: 400))
+    }
+
+    @Test func dragSelectsARegionEvenOverAHighlightedWindow() throws {
+        let dragRect = CGRect(x: 10, y: 20, width: 50, height: 60)
+        let selection = try #require(OverlaySelection.resolve(
+            dragRect: dragRect,
+            isDragging: true,
+            highlightedRect: CGRect(x: 0, y: 0, width: 500, height: 500),
+            highlightedWindowID: 42,
+            screenHeight: screenHeight
+        ))
+        #expect(selection.windowID == nil)
+        #expect(selection.localRect == dragRect)
+        #expect(selection.rect == CGRect(x: 10, y: 920, width: 50, height: 60))
+    }
+
+    @Test func tinyDragFallsBackToTheHighlightedWindow() {
+        let selection = OverlaySelection.resolve(
+            dragRect: CGRect(x: 10, y: 20, width: 3, height: 3),
+            isDragging: true,
+            highlightedRect: CGRect(x: 0, y: 0, width: 500, height: 500),
+            highlightedWindowID: 7,
+            screenHeight: screenHeight
+        )
+        #expect(selection?.windowID == 7)
+    }
+
+    @Test func clickWithoutAHighlightedWindowSelectsNothing() {
+        let selection = OverlaySelection.resolve(
+            dragRect: .zero,
+            isDragging: false,
+            highlightedRect: nil,
+            highlightedWindowID: nil,
+            screenHeight: screenHeight
+        )
+        #expect(selection == nil)
+    }
+
+    @Test func captureSelectionDefaultsToARegion() {
+        let region = CaptureSelection(rect: CGRect(x: 0, y: 0, width: 10, height: 10), displayID: 1, scaleFactor: 2)
+        #expect(region.windowID == nil)
+        let window = CaptureSelection(rect: .zero, displayID: 1, scaleFactor: 2, windowID: 5)
+        #expect(window.windowID == 5)
+    }
+}
+
+@MainActor
+struct WindowCaptureSettingsTests {
+    @Test func includeShadowDefaultsToOnAndPersists() {
+        let settings = AppSettings.shared
+        let suite = UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)
+        let original = settings.windowCaptureIncludesShadow
+        defer { settings.windowCaptureIncludesShadow = original }
+
+        #expect(original == true)
+        settings.windowCaptureIncludesShadow = false
+        #expect(suite?.object(forKey: "windowCaptureIncludesShadow") as? Bool == false)
+    }
+}

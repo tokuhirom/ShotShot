@@ -60,6 +60,8 @@
 "settings.choose" = "Choose...";
 "settings.copy_to_clipboard" = "Also copy to clipboard when saving";
 "settings.timer_seconds" = "Timer seconds";
+"settings.window_capture_shadow" = "Include shadow in window captures";
+"settings.window_capture_shadow_help" = "When you click a window instead of dragging a region, ShotShot captures just that window with its rounded corners on a transparent background.";
 "settings.timer_seconds_value_format" = "%d sec";
 "settings.shortcuts_section" = "Global Shortcuts";
 "settings.modifier.control" = "⌃ Control";

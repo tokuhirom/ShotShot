@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B2000001212E4B0000000041 /* AnnotationRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000041 /* AnnotationRendererTests.swift */; };
+		B2000001212E4B0000000040 /* UndoHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000040 /* UndoHistoryTests.swift */; };
+		A1000001212E4B0000000084 /* AnnotationRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000084 /* AnnotationRenderer.swift */; };
+		A1000001212E4B0000000083 /* AnnotationHitTesting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000083 /* AnnotationHitTesting.swift */; };
+		A1000001212E4B0000000082 /* UndoHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000082 /* UndoHistory.swift */; };
+		A1000001212E4B0000000081 /* IMEAwareTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000081 /* IMEAwareTextField.swift */; };
+		A1000001212E4B0000000080 /* AnnotationCanvas+Drawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000080 /* AnnotationCanvas+Drawing.swift */; };
 		B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000009 /* ShapeToolTests.swift */; };
 		A1000001212E4B0000000051 /* ShapeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000051 /* ShapeTool.swift */; };
 		B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A000000000A /* ScrollDetectorTests.swift */; };
@@ -73,6 +80,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B2000001212E4A0000000041 /* AnnotationRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRendererTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000040 /* UndoHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoHistoryTests.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000084 /* AnnotationRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationRenderer.swift"; sourceTree = "<group>"; };
+		A1000001212E4A0000000083 /* AnnotationHitTesting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationHitTesting.swift"; sourceTree = "<group>"; };
+		A1000001212E4A0000000082 /* UndoHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UndoHistory.swift"; sourceTree = "<group>"; };
+		A1000001212E4A0000000081 /* IMEAwareTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "IMEAwareTextField.swift"; sourceTree = "<group>"; };
+		A1000001212E4A0000000080 /* AnnotationCanvas+Drawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationCanvas+Drawing.swift"; sourceTree = "<group>"; };
 		B2000001212E4A0000000009 /* ShapeToolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeToolTests.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000051 /* ShapeTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeTool.swift; sourceTree = "<group>"; };
 		B2000001212E4A000000000A /* ScrollDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollDetectorTests.swift; sourceTree = "<group>"; };
@@ -167,6 +181,8 @@
 				B2000001212E4A0000000001 /* ImageStitcherTests.swift */,
 				B2000001212E4A0000000002 /* AnnotationTests.swift */,
 				B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */,
+				B2000001212E4A0000000041 /* AnnotationRendererTests.swift */,
+				B2000001212E4A0000000040 /* UndoHistoryTests.swift */,
 				B2000001212E4A0000000009 /* ShapeToolTests.swift */,
 				B2000001212E4A000000000A /* ScrollDetectorTests.swift */,
 				B2000001212E4A0000000008 /* ImageExporterTests.swift */,
@@ -270,6 +286,11 @@
 				A1000001212E4A0000000007 /* EditorWindow.swift */,
 				A1000001212E4A0000000008 /* EditorViewModel.swift */,
 				A1000001212E4A0000000009 /* AnnotationCanvas.swift */,
+				A1000001212E4A0000000084 /* AnnotationRenderer.swift */,
+				A1000001212E4A0000000083 /* AnnotationHitTesting.swift */,
+				A1000001212E4A0000000082 /* UndoHistory.swift */,
+				A1000001212E4A0000000081 /* IMEAwareTextField.swift */,
+				A1000001212E4A0000000080 /* AnnotationCanvas+Drawing.swift */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -502,6 +523,8 @@
 				B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */,
 				B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */,
 				B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */,
+				B2000001212E4B0000000041 /* AnnotationRendererTests.swift in Sources */,
+				B2000001212E4B0000000040 /* UndoHistoryTests.swift in Sources */,
 				B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */,
 				B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */,
 				B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */,
@@ -525,6 +548,11 @@
 				A1000001212E4B0000000007 /* EditorWindow.swift in Sources */,
 				A1000001212E4B0000000008 /* EditorViewModel.swift in Sources */,
 				A1000001212E4B0000000009 /* AnnotationCanvas.swift in Sources */,
+				A1000001212E4B0000000084 /* AnnotationRenderer.swift in Sources */,
+				A1000001212E4B0000000083 /* AnnotationHitTesting.swift in Sources */,
+				A1000001212E4B0000000082 /* UndoHistory.swift in Sources */,
+				A1000001212E4B0000000081 /* IMEAwareTextField.swift in Sources */,
+				A1000001212E4B0000000080 /* AnnotationCanvas+Drawing.swift in Sources */,
 				A1000001212E4B0000000010 /* AnnotationTool.swift in Sources */,
 				A1000001212E4B0000000011 /* ArrowTool.swift in Sources */,
 				A1000001212E4B0000000025 /* RectangleTool.swift in Sources */,

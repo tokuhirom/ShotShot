@@ -30,17 +30,17 @@ final class EditorViewModel {
     /// Filename (without extension) generated at capture time, used to overwrite on Done.
     private let initialFilename: String?
 
-    // Undo/Redo stacks - stores both screenshot and annotations
+    // Undo/Redo history - stores both screenshot and annotations
     private struct EditorState {
         let screenshot: Screenshot
         let annotations: [Annotation]
     }
-    private var undoStack: [EditorState] = []
-    private var redoStack: [EditorState] = []
 
     /// Maximum number of undo states kept. Each state holds a full screenshot,
     /// so an unbounded stack grows memory with every crop.
     static let maxUndoStates = 50
+
+    private var history = UndoHistory<EditorState>(capacity: maxUndoStates)
 
     // Selection state
     var selectedAnnotationId: UUID?
@@ -57,8 +57,8 @@ final class EditorViewModel {
         set { selectedColor = NSColor(newValue) }
     }
 
-    var canUndo: Bool { !undoStack.isEmpty }
-    var canRedo: Bool { !redoStack.isEmpty }
+    var canUndo: Bool { history.canUndo }
+    var canRedo: Bool { history.canRedo }
 
     private var currentAnnotation: Annotation?
 
@@ -121,15 +121,11 @@ final class EditorViewModel {
     // MARK: - Undo/Redo
 
     func saveStateForUndo() {
-        pushUndoState(EditorState(screenshot: screenshot, annotations: annotations))
-        redoStack.removeAll()
+        history.record(currentState)
     }
 
-    private func pushUndoState(_ state: EditorState) {
-        undoStack.append(state)
-        if undoStack.count > Self.maxUndoStates {
-            undoStack.removeFirst(undoStack.count - Self.maxUndoStates)
-        }
+    private var currentState: EditorState {
+        EditorState(screenshot: screenshot, annotations: annotations)
     }
 
     var compositeImage: NSImage {
@@ -301,13 +297,9 @@ final class EditorViewModel {
             return
         }
 
-        // Save state for undo before modifying
-        saveStateForUndo()
-
         let imageBounds = CGRect(origin: .zero, size: screenshot.image.size)
         let clampedRect = rect.intersection(imageBounds)
         guard clampedRect.width > 10 && clampedRect.height > 10 else {
-            _ = undoStack.popLast()
             cropRect = nil
             return
         }
@@ -324,11 +316,12 @@ final class EditorViewModel {
         let cropCGRect = CGRect(x: cropX, y: cropY, width: cropWidth, height: cropHeight)
 
         guard let croppedCGImage = cgImage.cropping(to: cropCGRect) else {
-            // Remove the undo state we just added since crop failed
-            _ = undoStack.popLast()
             cropRect = nil
             return
         }
+
+        // The crop will succeed: record the state for undo before changing anything
+        saveStateForUndo()
 
         // Create a new screenshot
         let newSize = NSSize(width: clampedRect.width, height: clampedRect.height)
@@ -361,9 +354,6 @@ final class EditorViewModel {
             return nil
         }
 
-        // Clear redo stack since we made a new change
-        redoStack.removeAll()
-
         cropRect = nil
         cropStartPoint = nil
         statusMessage = NSLocalizedString("editor.status.cropped", comment: "")
@@ -378,9 +368,7 @@ final class EditorViewModel {
     }
 
     func undo() {
-        guard !undoStack.isEmpty else { return }
-        redoStack.append(EditorState(screenshot: screenshot, annotations: annotations))
-        let state = undoStack.removeLast()
+        guard let state = history.undo(from: currentState) else { return }
         screenshot = state.screenshot
         annotations = state.annotations
         selectedAnnotationId = nil
@@ -388,9 +376,7 @@ final class EditorViewModel {
     }
 
     func redo() {
-        guard !redoStack.isEmpty else { return }
-        pushUndoState(EditorState(screenshot: screenshot, annotations: annotations))
-        let state = redoStack.removeLast()
+        guard let state = history.redo(from: currentState) else { return }
         screenshot = state.screenshot
         annotations = state.annotations
         selectedAnnotationId = nil
@@ -401,7 +387,7 @@ final class EditorViewModel {
 
     func hitTest(at point: CGPoint) -> Annotation? {
         // Check in reverse because newer annotations are on top
-        for annotation in annotations.reversed() where annotationContainsPoint(annotation, point) {
+        for annotation in annotations.reversed() where annotation.contains(point) {
             return annotation
         }
         return nil
@@ -465,60 +451,6 @@ final class EditorViewModel {
         annotations.remove(at: index)
         selectedAnnotationId = nil
         statusMessage = NSLocalizedString("editor.status.deleted", comment: "")
-    }
-
-    private func annotationContainsPoint(_ annotation: Annotation, _ point: CGPoint) -> Bool {
-        switch annotation.type {
-        case .arrow, .line:
-            return arrowContainsPoint(annotation, point)
-        case .rectangle:
-            return rectangleContainsPoint(annotation, point)
-        case .text:
-            return textContainsPoint(annotation, point)
-        case .mosaic, .ellipse, .highlight:
-            return rectangleContainsPoint(annotation, point)
-        case .stepMarker:
-            let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize)
-            return hypot(point.x - annotation.endPoint.x, point.y - annotation.endPoint.y) <= radius + 5
-        }
-    }
-
-    private func arrowContainsPoint(_ annotation: Annotation, _ point: CGPoint) -> Bool {
-        // Determine by distance to the arrow segment
-        let tolerance: CGFloat = 15.0
-
-        let start = annotation.startPoint
-        let end = annotation.endPoint
-
-        let lineLength = hypot(end.x - start.x, end.y - start.y)
-        guard lineLength > 0 else { return false }
-
-        // Compute distance between point and line segment
-        let t = max(0, min(1, ((point.x - start.x) * (end.x - start.x) + (point.y - start.y) * (end.y - start.y)) / (lineLength * lineLength)))
-        let nearestX = start.x + t * (end.x - start.x)
-        let nearestY = start.y + t * (end.y - start.y)
-        let distance = hypot(point.x - nearestX, point.y - nearestY)
-
-        return distance <= tolerance
-    }
-
-    private func rectangleContainsPoint(_ annotation: Annotation, _ point: CGPoint) -> Bool {
-        let rect = CGRect(
-            x: min(annotation.startPoint.x, annotation.endPoint.x),
-            y: min(annotation.startPoint.y, annotation.endPoint.y),
-            width: abs(annotation.endPoint.x - annotation.startPoint.x),
-            height: abs(annotation.endPoint.y - annotation.startPoint.y)
-        )
-        // Include the area near the border
-        let expandedRect = rect.insetBy(dx: -10, dy: -10)
-        return expandedRect.contains(point)
-    }
-
-    private func textContainsPoint(_ annotation: Annotation, _ point: CGPoint) -> Bool {
-        guard let bounds = annotation.textBounds() else { return false }
-        let padding: CGFloat = 15
-        let expandedRect = bounds.insetBy(dx: -padding, dy: -padding)
-        return expandedRect.contains(point)
     }
 
     func copyToClipboard() {
@@ -607,120 +539,20 @@ final class EditorViewModel {
     }
 
     private func renderFinalImage() -> NSImage {
-        guard let cgImage = screenshot.cgImage else { return screenshot.image }
-
-        let scaleFactor = screenshot.scaleFactor
-        let eb = expandedBounds
-        let offset = imageOffset
-
-        let origPixelWidth = cgImage.width
-        let origPixelHeight = cgImage.height
-
-        let expandedPixelWidth = Int(eb.width * scaleFactor)
-        let expandedPixelHeight = Int(eb.height * scaleFactor)
-
-        let colorSpace = CGColorSpaceCreateDeviceRGB()
-
-        // Keep existing behavior when no expansion is needed
-        let isExpanded = offset.x != 0 || offset.y != 0
-            || expandedPixelWidth != origPixelWidth
-            || expandedPixelHeight != origPixelHeight
-
-        if !isExpanded {
-            guard let context = CGContext(
-                data: nil,
-                width: origPixelWidth,
-                height: origPixelHeight,
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: colorSpace,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ) else {
-                return screenshot.image
-            }
-
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: origPixelWidth, height: origPixelHeight))
-
-            let nsContext = NSGraphicsContext(cgContext: context, flipped: false)
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = nsContext
-
-            for annotation in annotations {
-                drawAnnotation(annotation, in: context, imageSize: CGSize(width: origPixelWidth, height: origPixelHeight), scaleFactor: scaleFactor)
-            }
-
-            NSGraphicsContext.restoreGraphicsState()
-
-            guard let finalCGImage = context.makeImage() else {
-                return screenshot.image
-            }
-
-            return NSImage(cgImage: finalCGImage, size: screenshot.image.size)
-        }
-
-        // Draw on expanded canvas
-        guard let context = CGContext(
-            data: nil,
-            width: expandedPixelWidth,
-            height: expandedPixelHeight,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: colorSpace,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else {
+        guard let cgImage = screenshot.cgImage,
+              let rendered = AnnotationRenderer.render(
+                cgImage,
+                annotations: annotations,
+                canvasSize: expandedBounds.size,
+                offset: imageOffset,
+                scaleFactor: screenshot.scaleFactor
+              ) else {
             return screenshot.image
         }
-
-        // Fill with white background
-        context.setFillColor(CGColor.white)
-        context.fill(CGRect(x: 0, y: 0, width: expandedPixelWidth, height: expandedPixelHeight))
-
-        // Draw base image at offset (CGContext is Y-flipped: bottom-left origin)
-        let imgX = offset.x * scaleFactor
-        let imgY = CGFloat(expandedPixelHeight) - offset.y * scaleFactor - CGFloat(origPixelHeight)
-        context.draw(cgImage, in: CGRect(x: imgX, y: imgY,
-                                          width: CGFloat(origPixelWidth),
-                                          height: CGFloat(origPixelHeight)))
-
-        // Draw annotations with offset adjustment
-        let expandedImageSize = CGSize(width: expandedPixelWidth, height: expandedPixelHeight)
-
-        let nsContext = NSGraphicsContext(cgContext: context, flipped: false)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = nsContext
-
-        for annotation in annotations {
-            var adjusted = annotation
-            adjusted.startPoint.x += offset.x
-            adjusted.startPoint.y += offset.y
-            adjusted.endPoint.x += offset.x
-            adjusted.endPoint.y += offset.y
-            drawAnnotation(adjusted, in: context, imageSize: expandedImageSize, scaleFactor: scaleFactor)
-        }
-
-        NSGraphicsContext.restoreGraphicsState()
-
-        guard let finalCGImage = context.makeImage() else {
-            return screenshot.image
-        }
-
-        return NSImage(cgImage: finalCGImage, size: eb.size)
-    }
-
-    private func drawAnnotation(_ annotation: Annotation, in context: CGContext, imageSize: CGSize, scaleFactor: CGFloat) {
-        switch annotation.type {
-        case .arrow:
-            ArrowTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
-        case .rectangle:
-            RectangleTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
-        case .text:
-            TextTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
-        case .mosaic:
-            MosaicTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
-        case .stepMarker:
-            StepMarkerTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
-        case .line, .ellipse, .highlight:
-            ShapeTool.draw(annotation, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
-        }
+        // Keep the original point size unless the canvas grew around the image
+        let size = rendered.width == cgImage.width && rendered.height == cgImage.height
+            ? screenshot.image.size
+            : expandedBounds.size
+        return NSImage(cgImage: rendered, size: size)
     }
 }

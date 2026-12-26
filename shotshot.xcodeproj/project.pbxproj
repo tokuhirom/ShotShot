@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */; };
 		B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000001 /* ImageStitcherTests.swift */; };
 		B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000002 /* AnnotationTests.swift */; };
 		B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */; };
@@ -56,6 +57,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRenderingTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000001 /* ImageStitcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStitcherTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000002 /* AnnotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorViewModelUndoTests.swift; sourceTree = "<group>"; };
@@ -124,6 +126,7 @@
 				B2000001212E4A0000000001 /* ImageStitcherTests.swift */,
 				B2000001212E4A0000000002 /* AnnotationTests.swift */,
 				B2000001212E4A0000000003 /* EditorViewModelUndoTests.swift */,
+				B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */,
 			);
 			path = shotshotTests;
 			sourceTree = "<group>";
@@ -410,6 +413,7 @@
 				B2000001212E4B0000000001 /* ImageStitcherTests.swift in Sources */,
 				B2000001212E4B0000000002 /* AnnotationTests.swift in Sources */,
 				B2000001212E4B0000000003 /* EditorViewModelUndoTests.swift in Sources */,
+				B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -20,6 +20,12 @@ Tasks and planned work are tracked in GitHub Issues, not in this file.
 xcodebuild test -project shotshot.xcodeproj -scheme shotshot -configuration Debug CODE_SIGNING_ALLOWED=NO
 ```
 
+UI smoke tests (XCUITest) live in `shotshotUITests/` with their own `shotshotUITests` scheme and run in CI's `ui-test` job. The Debug app opens windows for them from launch arguments (`--ui-test-open-editor`, `--ui-test-open-settings`) with a generated image, so they need no Screen Recording permission. Locally, macOS asks to enable Automation Mode (authentication required) on the first run:
+
+```bash
+xcodebuild test -project shotshot.xcodeproj -scheme shotshotUITests -configuration Debug CODE_SIGN_IDENTITY="-"
+```
+
 Unit tests live in `shotshotTests/`. When hosting tests, `AppDelegate` skips menu bar and hotkey setup.
 
 ## Debug vs. distributed builds

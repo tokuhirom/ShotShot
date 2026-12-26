@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */; };
 		B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000006 /* AppSettingsTests.swift */; };
 		B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000007 /* VideoPipelineTests.swift */; };
 		B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */; };
@@ -49,6 +50,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		C3000001212E4F0000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000001212E450000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1000001212E460000000001;
+			remoteInfo = shotshot;
+		};
 		B2000001212E4F0000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A1000001212E450000000001 /* Project object */;
@@ -59,6 +67,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorAndSettingsUITests.swift; sourceTree = "<group>"; };
+		C3000001212E490000000001 /* shotshotUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2000001212E4A0000000006 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000007 /* VideoPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPipelineTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRenderingTests.swift; sourceTree = "<group>"; };
@@ -107,6 +117,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C3000001212E480000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B2000001212E480000000002 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,6 +141,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C3000001212E470000000001 /* shotshotUITests */ = {
+			isa = PBXGroup;
+			children = (
+				C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */,
+			);
+			path = shotshotUITests;
+			sourceTree = "<group>";
+		};
 		B2000001212E470000000001 /* shotshotTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -142,6 +167,7 @@
 			children = (
 				A1000001212E47000000001 /* shotshot */,
 				B2000001212E470000000001 /* shotshotTests */,
+				C3000001212E470000000001 /* shotshotUITests */,
 				A1000001212E47000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -163,6 +189,7 @@
 			children = (
 				A1000001212E490000000001 /* shotshot.app */,
 				B2000001212E490000000001 /* shotshotTests.xctest */,
+				C3000001212E490000000001 /* shotshotUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -352,6 +379,24 @@
 			productReference = B2000001212E490000000001 /* shotshotTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		C3000001212E460000000001 /* shotshotUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C3000001212E4C0000000001 /* Build configuration list for PBXNativeTarget "shotshotUITests" */;
+			buildPhases = (
+				C3000001212E480000000001 /* Sources */,
+				C3000001212E480000000002 /* Frameworks */,
+				C3000001212E480000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C3000001212E4E0000000001 /* PBXTargetDependency */,
+			);
+			name = shotshotUITests;
+			productName = shotshotUITests;
+			productReference = C3000001212E490000000001 /* shotshotUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -366,6 +411,10 @@
 						CreatedOnToolsVersion = 16.0;
 					};
 					B2000001212E460000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A1000001212E460000000001;
+					};
+					C3000001212E460000000001 = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = A1000001212E460000000001;
 					};
@@ -387,11 +436,19 @@
 			targets = (
 				A1000001212E460000000001 /* shotshot */,
 				B2000001212E460000000001 /* shotshotTests */,
+				C3000001212E460000000001 /* shotshotUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C3000001212E480000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B2000001212E480000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -412,6 +469,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C3000001212E480000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B2000001212E480000000001 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -465,6 +530,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		C3000001212E4E0000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1000001212E460000000001 /* shotshot */;
+			targetProxy = C3000001212E4F0000000001 /* PBXContainerItemProxy */;
+		};
 		B2000001212E4E0000000001 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A1000001212E460000000001 /* shotshot */;
@@ -689,6 +759,40 @@
 			};
 			name = Release;
 		};
+		C3000001212E4D0000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shotshot.appUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = shotshot;
+			};
+			name = Debug;
+		};
+		C3000001212E4D0000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shotshot.appUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TEST_TARGET_NAME = shotshot;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -715,6 +819,15 @@
 			buildConfigurations = (
 				B2000001212E4D0000000001 /* Debug */,
 				B2000001212E4D0000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C3000001212E4C0000000001 /* Build configuration list for PBXNativeTarget "shotshotUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3000001212E4D0000000001 /* Debug */,
+				C3000001212E4D0000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

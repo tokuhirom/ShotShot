@@ -26,7 +26,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         setupKeyEventMonitor()
         setupHotkeyChangeObserver()
         setupTimerSettingsObserver()
+        #if DEBUG
+        handleUITestLaunchArguments()
+        #endif
     }
+
+    #if DEBUG
+    /// Launch arguments used by UI tests to open windows without Screen Recording permission.
+    private func handleUITestLaunchArguments() {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--ui-test-open-editor") {
+            showEditor(with: Self.makeSampleScreenshot())
+        }
+        if arguments.contains("--ui-test-open-settings") {
+            openSettings()
+        }
+    }
+
+    /// A generated 400x300 gradient image standing in for a capture.
+    private static func makeSampleScreenshot() -> Screenshot {
+        let size = NSSize(width: 400, height: 300)
+        let image = NSImage(size: size, flipped: false) { rect in
+            NSGradient(starting: .systemTeal, ending: .systemIndigo)?.draw(in: rect, angle: 45)
+            return true
+        }
+        return Screenshot(image: image, scaleFactor: 1.0)
+    }
+    #endif
 
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first else { return }

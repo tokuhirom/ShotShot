@@ -397,6 +397,9 @@ struct ToolButton: View {
         }
         .buttonStyle(.plain)
         .help(tool.displayName)
+        .accessibilityLabel(tool.displayName)
+        .accessibilityIdentifier("tool.\(tool.name)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

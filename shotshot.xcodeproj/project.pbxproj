@@ -21,6 +21,7 @@
 		B2000001212E4B0000000020 /* WindowCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000020 /* WindowCaptureTests.swift */; };
 		B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A000000000A /* ScrollDetectorTests.swift */; };
 		C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */; };
+		C3000001212E4B0000000050 /* EditorInteractionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000050 /* EditorInteractionUITests.swift */; };
 		B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000008 /* ImageExporterTests.swift */; };
 		B2000001212E4B0000000006 /* AppSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000006 /* AppSettingsTests.swift */; };
 		B2000001212E4B0000000007 /* VideoPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000007 /* VideoPipelineTests.swift */; };
@@ -97,6 +98,7 @@
 		B2000001212E4A0000000020 /* WindowCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCaptureTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A000000000A /* ScrollDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollDetectorTests.swift; sourceTree = "<group>"; };
 		C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorAndSettingsUITests.swift; sourceTree = "<group>"; };
+		C3000001212E4A0000000050 /* EditorInteractionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorInteractionUITests.swift; sourceTree = "<group>"; };
 		C3000001212E490000000001 /* shotshotUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2000001212E4A0000000008 /* ImageExporterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageExporterTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000006 /* AppSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettingsTests.swift; sourceTree = "<group>"; };
@@ -177,6 +179,7 @@
 			isa = PBXGroup;
 			children = (
 				C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */,
+				C3000001212E4A0000000050 /* EditorInteractionUITests.swift */,
 			);
 			path = shotshotUITests;
 			sourceTree = "<group>";
@@ -522,6 +525,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */,
+				C3000001212E4B0000000050 /* EditorInteractionUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

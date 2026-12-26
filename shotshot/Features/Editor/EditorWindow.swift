@@ -135,11 +135,13 @@ struct EditorWindow: View {
                             viewModel.applyCrop()
                         }
                         .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("editor.applyCrop")
 
                         Button("common.cancel") {
                             viewModel.cancelCrop()
                         }
                         .buttonStyle(.bordered)
+                        .accessibilityIdentifier("editor.cancelCrop")
                     } else {
                         Text("editor.crop_drag_hint")
                             .font(.caption)
@@ -194,6 +196,7 @@ struct EditorWindow: View {
                 .buttonStyle(.bordered)
                 .disabled(!viewModel.canUndo)
                 .help(NSLocalizedString("editor.undo_help", comment: ""))
+                .accessibilityIdentifier("editor.undo")
 
                 Button(action: { viewModel.redo() }) {
                     Image(systemName: "arrow.uturn.forward")
@@ -202,6 +205,7 @@ struct EditorWindow: View {
                 .buttonStyle(.bordered)
                 .disabled(!viewModel.canRedo)
                 .help(NSLocalizedString("editor.redo_help", comment: ""))
+                .accessibilityIdentifier("editor.redo")
             }
 
             Divider()
@@ -211,6 +215,7 @@ struct EditorWindow: View {
                 viewModel.clearAnnotations()
             }
             .buttonStyle(.bordered)
+            .accessibilityIdentifier("editor.clear")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -258,6 +263,7 @@ struct EditorWindow: View {
                             imageOffset: offset
                         )
                         .frame(width: scaledSize.width, height: scaledSize.height)
+                        .overlay { uiTestProbe }
                     }
                     .frame(width: scaledSize.width, height: scaledSize.height)
                     .frame(
@@ -282,6 +288,22 @@ struct EditorWindow: View {
                 }
             }
         }
+    }
+
+    /// A DEBUG-only, invisible accessibility element covering the canvas, shown only with
+    /// `--ui-testing`. UI tests use its frame to aim drags and read the editor state from its value.
+    @ViewBuilder
+    private var uiTestProbe: some View {
+        #if DEBUG
+        if AppSettings.isUITesting {
+            Color.black.opacity(0.001)
+                .allowsHitTesting(false)
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: "canvas"))
+                .accessibilityIdentifier("editor.canvas")
+                .accessibilityValue(Text(verbatim: viewModel.uiTestSummary))
+        }
+        #endif
     }
 
     private var bottomBar: some View {

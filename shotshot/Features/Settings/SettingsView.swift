@@ -38,6 +38,10 @@ struct GeneralSettingsView: View {
 
                 Toggle("settings.launch_at_login", isOn: $viewModel.launchAtLogin)
 
+                Toggle("settings.window_capture_shadow", isOn: $viewModel.windowCaptureIncludesShadow)
+                    .help("settings.window_capture_shadow_help")
+                    .accessibilityIdentifier("settings.windowCaptureShadow")
+
                 HStack {
                     Text("settings.timer_seconds")
                     Stepper(value: $viewModel.timerSeconds, in: 1...10) {

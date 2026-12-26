@@ -22,6 +22,10 @@ final class SettingsViewModel {
         didSet { settings.copyToClipboard = copyToClipboard }
     }
 
+    var windowCaptureIncludesShadow: Bool {
+        didSet { settings.windowCaptureIncludesShadow = windowCaptureIncludesShadow }
+    }
+
     var launchAtLogin: Bool {
         didSet {
             do {
@@ -79,6 +83,7 @@ final class SettingsViewModel {
         self.savePath = settings.savePath
         self.copyToClipboard = settings.copyToClipboard
         self.timerSeconds = settings.timerSeconds
+        self.windowCaptureIncludesShadow = settings.windowCaptureIncludesShadow
         self.imageFormat = settings.imageFormat
         self.imageQuality = settings.imageQuality
         self.filenameTemplate = settings.filenameTemplate

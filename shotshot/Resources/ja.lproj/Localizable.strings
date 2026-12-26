@@ -60,6 +60,8 @@
 "settings.choose" = "選択...";
 "settings.copy_to_clipboard" = "保存時にクリップボードにもコピー";
 "settings.timer_seconds" = "タイマー秒数";
+"settings.window_capture_shadow" = "ウィンドウキャプチャに影を含める";
+"settings.window_capture_shadow_help" = "範囲をドラッグせずにウィンドウをクリックすると、そのウィンドウだけを角丸のまま透明な背景でキャプチャします。";
 "settings.timer_seconds_value_format" = "%d 秒";
 "settings.shortcuts_section" = "グローバルショートカット";
 "settings.modifier.control" = "⌃ Control";

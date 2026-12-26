@@ -110,6 +110,7 @@ final class AppSettings {
         static let copyToClipboard = "copyToClipboard"
         static let defaultAnnotationColor = "defaultAnnotationColor"
         static let timerSeconds = "timerSeconds"
+        static let windowCaptureIncludesShadow = "windowCaptureIncludesShadow"
         // Editor settings
         static let selectedTool = "selectedTool"
         static let selectedColorRed = "selectedColorRed"
@@ -152,6 +153,11 @@ final class AppSettings {
 
     var timerSeconds: Int = 3 {
         didSet { defaults.set(timerSeconds, forKey: Keys.timerSeconds) }
+    }
+
+    /// Whether clicking a window to capture it keeps the window's drop shadow.
+    var windowCaptureIncludesShadow: Bool = true {
+        didSet { defaults.set(windowCaptureIncludesShadow, forKey: Keys.windowCaptureIncludesShadow) }
     }
 
     // MARK: - Editor Settings
@@ -251,6 +257,7 @@ final class AppSettings {
         }
         self.copyToClipboard = storedClipboard
         self.timerSeconds = storedTimerSeconds > 0 ? storedTimerSeconds : 3
+        self.windowCaptureIncludesShadow = defaults.object(forKey: Keys.windowCaptureIncludesShadow) as? Bool ?? true
 
         // Load editor settings
         self.selectedToolName = defaults.string(forKey: Keys.selectedTool) ?? "select"

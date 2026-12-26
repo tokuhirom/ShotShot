@@ -62,26 +62,19 @@ final class RecordingManager: NSObject {
         }
     }
 
-    // MARK: - Private
-
-    private func beginRecording(selection: CaptureSelection) async throws -> URL {
-        // Prepare temp file
-        let tempDir = FileManager.default.temporaryDirectory
-        let tempURL = tempDir.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
-        self.tempFileURL = tempURL
-
-        let adjustedSelection = adjustSelectionForRecording(selection)
-
-        // AVAssetWriter configuration (use logical size, not physical pixels)
-        let writer = try AVAssetWriter(outputURL: tempURL, fileType: .mov)
-
-        let videoWidth = Int(adjustedSelection.rect.width)
-        let videoHeight = Int(adjustedSelection.rect.height)
+    /// Creates the writer for a recording: an MP4 container (matching the .mp4 extension it is
+    /// saved with), H.264 where possible, fed with BGRA pixel buffers.
+    nonisolated static func makeAssetWriter(
+        outputURL: URL,
+        width: Int,
+        height: Int
+    ) throws -> RecordingWriter {
+        let writer = try AVAssetWriter(outputURL: outputURL, fileType: .mp4)
 
         let videoSettings: [String: Any] = [
-            AVVideoCodecKey: AVVideoCodecType.hevc,
-            AVVideoWidthKey: videoWidth,
-            AVVideoHeightKey: videoHeight
+            AVVideoCodecKey: codec(width: width, height: height),
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height
         ]
 
         // Create format hint for BGRA input
@@ -89,8 +82,8 @@ final class RecordingManager: NSObject {
         CMVideoFormatDescriptionCreate(
             allocator: kCFAllocatorDefault,
             codecType: kCVPixelFormatType_32BGRA,
-            width: Int32(videoWidth),
-            height: Int32(videoHeight),
+            width: Int32(width),
+            height: Int32(height),
             extensions: nil,
             formatDescriptionOut: &formatDescription
         )
@@ -109,11 +102,38 @@ final class RecordingManager: NSObject {
             assetWriterInput: input,
             sourcePixelBufferAttributes: [
                 kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-                kCVPixelBufferWidthKey as String: videoWidth,
-                kCVPixelBufferHeightKey as String: videoHeight,
+                kCVPixelBufferWidthKey as String: width,
+                kCVPixelBufferHeightKey as String: height,
                 kCVPixelBufferIOSurfacePropertiesKey as String: [:]
             ]
         )
+        return RecordingWriter(writer: writer, input: input, adaptor: adaptor)
+    }
+
+    /// H.264 for compatibility; HEVC only for sizes beyond H.264's 4096x2304 limit
+    /// (e.g. full-width recordings on very wide displays).
+    nonisolated static func codec(width: Int, height: Int) -> AVVideoCodecType {
+        let fitsH264 = max(width, height) <= 4096 && min(width, height) <= 2304
+        return fitsH264 ? .h264 : .hevc
+    }
+
+    // MARK: - Private
+
+    private func beginRecording(selection: CaptureSelection) async throws -> URL {
+        // Prepare temp file
+        let tempDir = FileManager.default.temporaryDirectory
+        let tempURL = tempDir.appendingPathComponent(UUID().uuidString).appendingPathExtension("mp4")
+        self.tempFileURL = tempURL
+
+        let adjustedSelection = adjustSelectionForRecording(selection)
+
+        // AVAssetWriter configuration (use logical size, not physical pixels)
+        let videoWidth = Int(adjustedSelection.rect.width)
+        let videoHeight = Int(adjustedSelection.rect.height)
+        let recordingWriter = try Self.makeAssetWriter(outputURL: tempURL, width: videoWidth, height: videoHeight)
+        let writer = recordingWriter.writer
+        let input = recordingWriter.input
+        let adaptor = recordingWriter.adaptor
 
         self.assetWriter = writer
         self.videoInput = input
@@ -311,4 +331,11 @@ final class RecordingManager: NSObject {
         NSLog("[RecordingManager] Handling stream error, stopping recording")
         stopRecording()
     }
+}
+
+/// The AVFoundation objects that write one recording.
+struct RecordingWriter {
+    let writer: AVAssetWriter
+    let input: AVAssetWriterInput
+    let adaptor: AVAssetWriterInputPixelBufferAdaptor
 }

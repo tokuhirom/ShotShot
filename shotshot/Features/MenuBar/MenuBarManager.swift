@@ -64,16 +64,17 @@ final class MenuBarManager {
         hotkeyMenuItems[.timerCapture] = timerCaptureItem
         self.timerMenuItem = timerCaptureItem
 
-        let scrollCaptureItem = NSMenuItem(title: NSLocalizedString("menu.scroll_capture", comment: ""), action: #selector(scrollCaptureAction), keyEquivalent: "")
-        scrollCaptureItem.target = self
-        menu.addItem(scrollCaptureItem)
-        hotkeyMenuItems[.scrollCapture] = scrollCaptureItem
-
+        // Same order as the default shortcuts (⌃⇧4, 5, 6, 7) and the Shortcuts settings.
         let recordItem = NSMenuItem(title: NSLocalizedString("menu.record_start", comment: ""), action: #selector(recordAction), keyEquivalent: "")
         recordItem.target = self
         menu.addItem(recordItem)
         hotkeyMenuItems[.recording] = recordItem
         self.recordMenuItem = recordItem
+
+        let scrollCaptureItem = NSMenuItem(title: NSLocalizedString("menu.scroll_capture", comment: ""), action: #selector(scrollCaptureAction), keyEquivalent: "")
+        scrollCaptureItem.target = self
+        menu.addItem(scrollCaptureItem)
+        hotkeyMenuItems[.scrollCapture] = scrollCaptureItem
 
         menu.addItem(NSMenuItem.separator())
 

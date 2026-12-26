@@ -12,6 +12,7 @@ final class MenuBarManager {
     private let onSettings: () -> Void
     private let onQuit: () -> Void
     private var recordMenuItem: NSMenuItem?
+    private var captureMenuItem: NSMenuItem?
     private var timerMenuItem: NSMenuItem?
     private var isRecordingActive: Bool = false
 
@@ -49,9 +50,9 @@ final class MenuBarManager {
 
         let captureItem = NSMenuItem(title: NSLocalizedString("menu.capture", comment: ""), action: #selector(captureAction), keyEquivalent: "")
         captureItem.target = self
-        captureItem.keyEquivalentModifierMask = [.control, .shift]
-        captureItem.keyEquivalent = "4"
         menu.addItem(captureItem)
+        self.captureMenuItem = captureItem
+        updateCaptureHotkey()
 
         let timerSeconds = AppSettings.shared.timerSeconds
         let timerTitle = String.localizedStringWithFormat(
@@ -126,6 +127,21 @@ final class MenuBarManager {
         } else {
             recordMenuItem?.title = NSLocalizedString("menu.record_start", comment: "")
         }
+    }
+
+    /// Shows the configured capture hotkey as the capture menu item's key equivalent.
+    func updateCaptureHotkey() {
+        guard let item = captureMenuItem else { return }
+        let settings = AppSettings.shared
+        guard let character = HotkeyManager.character(forKeyCode: settings.hotkeyKeyCode) else {
+            item.keyEquivalent = ""
+            item.keyEquivalentModifierMask = []
+            return
+        }
+        // Key equivalents must be lowercase; an uppercase letter would imply Shift.
+        item.keyEquivalent = character.lowercased()
+        item.keyEquivalentModifierMask = NSEvent.ModifierFlags(rawValue: UInt(settings.hotkeyModifiers))
+            .intersection(.deviceIndependentFlagsMask)
     }
 
     func updateTimerSeconds(_ seconds: Int) {

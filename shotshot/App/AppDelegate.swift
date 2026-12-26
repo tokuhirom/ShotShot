@@ -80,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         ) { [weak self] _ in
             Task { @MainActor in
                 self?.hotkeyManager?.reregister()
+                self?.menuBarManager?.updateCaptureHotkey()
             }
         }
     }

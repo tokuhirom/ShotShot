@@ -291,7 +291,7 @@ struct EditorWindow: View {
     }
 
     /// A DEBUG-only, invisible accessibility element covering the canvas, shown only with
-    /// `--ui-testing`. UI tests use its frame to aim drags and read the editor state from its value.
+    /// `--ui-testing`. UI tests use its frame to aim drags and read the editor state from its label.
     @ViewBuilder
     private var uiTestProbe: some View {
         #if DEBUG
@@ -299,9 +299,10 @@ struct EditorWindow: View {
             Color.black.opacity(0.001)
                 .allowsHitTesting(false)
                 .accessibilityElement()
-                .accessibilityLabel(Text(verbatim: "canvas"))
+                // macOS does not expose `accessibilityValue` of a non-text element to UI tests,
+                // so the summary goes in the label.
+                .accessibilityLabel(Text(verbatim: viewModel.uiTestSummary))
                 .accessibilityIdentifier("editor.canvas")
-                .accessibilityValue(Text(verbatim: viewModel.uiTestSummary))
         }
         #endif
     }

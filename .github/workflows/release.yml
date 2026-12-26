@@ -22,7 +22,9 @@ permissions:
 
 jobs:
   build-and-release:
-    runs-on: macos-15
+    # Intel: arm64 hosted runners are rarely available. ONLY_ACTIVE_ARCH=NO still builds a
+    # universal app; the step after the build checks that both slices are there.
+    runs-on: macos-15-intel
     env:
       # Empty on a manual run without a tag, which signs and notarizes but publishes nothing.
       TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
@@ -70,6 +72,17 @@ jobs:
             CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
             OTHER_CODE_SIGN_FLAGS="--timestamp" \
             ONLY_ACTIVE_ARCH=NO
+
+      - name: Check that the app is universal
+        run: |
+          archs=$(lipo -archs build/Build/Products/Release/ShotShot.app/Contents/MacOS/ShotShot)
+          echo "Architectures: $archs"
+          for arch in arm64 x86_64; do
+            case " $archs " in
+              *" $arch "*) ;;
+              *) echo "::error::the app has no $arch slice"; exit 1 ;;
+            esac
+          done
 
       - name: Create zip for Notarization
         run: |

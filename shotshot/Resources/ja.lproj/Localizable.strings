@@ -115,6 +115,7 @@
 "editor.status.convert_failed" = "画像の変換に失敗しました";
 "editor.status.saved_format" = "保存しました: %@";
 "editor.status.save_failed_format" = "保存に失敗しました: %@";
+"editor.status.save_to_folder_failed_format" = "%1$@ に保存できませんでした（%2$@）。「別名で保存」を使うか、設定で保存先を変更してください。画像はクリップボードにコピーしました。";
 "editor.color.pink" = "ピンク";
 "editor.color.red" = "赤";
 "editor.color.orange" = "オレンジ";

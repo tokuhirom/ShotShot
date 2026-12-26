@@ -105,3 +105,20 @@ struct ImageExporterTests {
         #expect(ImageExporter.filename(template: ".hidden", date: Self.sampleDate) == "ShotShot_2026-12-26_09-05-07")
     }
 }
+
+struct SaveFailureMessageTests {
+    @Test func namesTheFolderAndTheReason() {
+        let folder = NSHomeDirectory() + "/Library/Application Support/ShotShot/Screenshots"
+        let message = EditorViewModel.saveFailureMessage(ExportError.failedToCreateDirectory, directory: folder)
+
+        #expect(message.contains("~/Library/Application Support/ShotShot/Screenshots"))
+        #expect(message.contains(ExportError.failedToCreateDirectory.localizedDescription))
+    }
+
+    @Test func saveToAnUncreatableFolderThrows() {
+        let screenshot = Screenshot(image: NSImage(size: NSSize(width: 4, height: 4)))
+        #expect(throws: ExportError.self) {
+            try ImageExporter.save(screenshot, to: "/dev/null/ShotShot", filename: "x")
+        }
+    }
+}

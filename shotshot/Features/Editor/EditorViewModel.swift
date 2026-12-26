@@ -545,9 +545,14 @@ final class EditorViewModel {
                 format: settings.imageFormat,
                 quality: settings.imageQuality
             )
-            print("[EditorViewModel] Saved to: \(url.path)")
+            NSLog("[EditorViewModel] Saved to: %@", url.path)
         } catch {
-            print("[EditorViewModel] Save failed: \(error.localizedDescription)")
+            // Keep the editor open so the image is not lost: the user can use Save As
+            // or pick another folder in Settings. The clipboard still gets the image.
+            NSLog("[EditorViewModel] Save failed: %@", error.localizedDescription)
+            ClipboardService.copy(finalImage)
+            statusMessage = Self.saveFailureMessage(error, directory: settings.savePath)
+            return
         }
 
         // Copy to clipboard
@@ -555,6 +560,12 @@ final class EditorViewModel {
 
         // Close window
         NSApp.keyWindow?.close()
+    }
+
+    /// User-facing message for a failed save to the configured folder.
+    nonisolated static func saveFailureMessage(_ error: Error, directory: String) -> String {
+        let format = NSLocalizedString("editor.status.save_to_folder_failed_format", comment: "")
+        return String.localizedStringWithFormat(format, (directory as NSString).abbreviatingWithTildeInPath, error.localizedDescription)
     }
 
     func cancel() {

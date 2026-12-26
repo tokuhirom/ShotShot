@@ -115,6 +115,7 @@
 "editor.status.convert_failed" = "Failed to convert the image.";
 "editor.status.saved_format" = "Saved: %@";
 "editor.status.save_failed_format" = "Save failed: %@";
+"editor.status.save_to_folder_failed_format" = "Could not save to %1$@ (%2$@). Use Save As, or choose another folder in Settings. The image was copied to the clipboard.";
 "editor.color.pink" = "Pink";
 "editor.color.red" = "Red";
 "editor.color.orange" = "Orange";

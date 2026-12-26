@@ -384,8 +384,8 @@ struct AnnotationCanvas: View {
             return nil
         }
 
-        // For arrows, only startPoint and endPoint
-        if annotation.type == .arrow {
+        // For arrows and lines, only startPoint and endPoint
+        if annotation.type == .arrow || annotation.type == .line {
             let handles: [(ResizeHandle, CGPoint)] = [
                 (.startPoint, displayStart),
                 (.endPoint, displayEnd)
@@ -426,14 +426,14 @@ struct AnnotationCanvas: View {
 
     private func getSelectionRect(annotation: Annotation, displayStart: CGPoint, displayEnd: CGPoint) -> CGRect {
         switch annotation.type {
-        case .arrow:
+        case .arrow, .line:
             return CGRect(
                 x: min(displayStart.x, displayEnd.x) - 8,
                 y: min(displayStart.y, displayEnd.y) - 8,
                 width: abs(displayEnd.x - displayStart.x) + 16,
                 height: abs(displayEnd.y - displayStart.y) + 16
             )
-        case .rectangle, .mosaic:
+        case .rectangle, .mosaic, .ellipse, .highlight:
             return CGRect(
                 x: min(displayStart.x, displayEnd.x) - 4,
                 y: min(displayStart.y, displayEnd.y) - 4,
@@ -543,6 +543,11 @@ struct AnnotationCanvas: View {
             }
         case .mosaic:
             drawMosaicPreview(from: displayStart, to: displayEnd, context: &context)
+        case .line, .ellipse, .highlight:
+            ShapeTool.drawPreview(
+                annotation.type, from: displayStart, to: displayEnd,
+                color: annotation.color, lineWidth: annotation.lineWidth, context: &context
+            )
         case .stepMarker:
             if let number = annotation.stepNumber {
                 let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize) / scale.height
@@ -694,15 +699,15 @@ struct AnnotationCanvas: View {
         case .stepMarker:
             let radius = Annotation.stepMarkerRadius(fontSize: annotation.fontSize) / scale.height
             selectionRect = CGRect(x: displayEnd.x - radius - 4, y: displayEnd.y - radius - 4, width: radius * 2 + 8, height: radius * 2 + 8)
-        case .arrow:
-            // For arrows, use a rectangle that includes start and end points
+        case .arrow, .line:
+            // For arrows and lines, use a rectangle that includes start and end points
             selectionRect = CGRect(
                 x: min(displayStart.x, displayEnd.x) - 8,
                 y: min(displayStart.y, displayEnd.y) - 8,
                 width: abs(displayEnd.x - displayStart.x) + 16,
                 height: abs(displayEnd.y - displayStart.y) + 16
             )
-        case .rectangle, .mosaic:
+        case .rectangle, .mosaic, .ellipse, .highlight:
             selectionRect = CGRect(
                 x: min(displayStart.x, displayEnd.x) - 4,
                 y: min(displayStart.y, displayEnd.y) - 4,
@@ -733,8 +738,8 @@ struct AnnotationCanvas: View {
         if annotation.type == .stepMarker {
             // Step markers can only be moved, not resized
             handles = []
-        } else if annotation.type == .arrow {
-            // For arrows, only startPoint and endPoint
+        } else if annotation.type == .arrow || annotation.type == .line {
+            // For arrows and lines, only startPoint and endPoint
             handles = [displayStart, displayEnd]
         } else {
             // For rectangle/mosaic/text, use all four corners

@@ -50,6 +50,8 @@ final class AppSettings {
         static let imageFormat = "imageFormat"
         static let imageQuality = "imageQuality"
         static let filenameTemplate = "filenameTemplate"
+        static let gifFrameRate = "gifFrameRate"
+        static let gifMaxWidth = "gifMaxWidth"
     }
 
     // Default values
@@ -116,6 +118,20 @@ final class AppSettings {
 
     var filenameTemplate: String = ImageExporter.defaultFilenameTemplate {
         didSet { defaults.set(filenameTemplate, forKey: Keys.filenameTemplate) }
+    }
+
+    /// Frame rates offered for GIF export.
+    static let gifFrameRates = [5, 10, 15, 20]
+    /// Maximum GIF widths offered, in pixels; 0 keeps the recorded size.
+    static let gifMaxWidths = [320, 480, 640, 800, 1024, 0]
+
+    var gifFrameRate: Int = 10 {
+        didSet { defaults.set(gifFrameRate, forKey: Keys.gifFrameRate) }
+    }
+
+    /// Maximum GIF width in pixels; 0 keeps the recorded size.
+    var gifMaxWidth: Int = 640 {
+        didSet { defaults.set(gifMaxWidth, forKey: Keys.gifMaxWidth) }
     }
 
     /// A new filename (without extension) from the configured template.
@@ -195,5 +211,13 @@ final class AppSettings {
         let storedQuality = defaults.double(forKey: Keys.imageQuality)
         self.imageQuality = storedQuality > 0 ? min(storedQuality, 1) : 0.9
         self.filenameTemplate = defaults.string(forKey: Keys.filenameTemplate) ?? ImageExporter.defaultFilenameTemplate
+
+        let storedFrameRate = defaults.integer(forKey: Keys.gifFrameRate)
+        self.gifFrameRate = Self.gifFrameRates.contains(storedFrameRate) ? storedFrameRate : 10
+        if let storedWidth = defaults.object(forKey: Keys.gifMaxWidth) as? Int, Self.gifMaxWidths.contains(storedWidth) {
+            self.gifMaxWidth = storedWidth
+        } else {
+            self.gifMaxWidth = 640
+        }
     }
 }

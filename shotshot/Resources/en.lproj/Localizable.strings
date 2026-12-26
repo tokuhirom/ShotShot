@@ -82,6 +82,11 @@
 "settings.image_quality" = "Quality";
 "settings.filename_template" = "File name";
 "settings.filename_template_help" = "{date} and {time} are replaced with the capture date and time.";
+"settings.gif_section" = "GIF Export";
+"settings.gif_frame_rate" = "Frame rate";
+"settings.gif_frame_rate_value_format" = "%d fps";
+"settings.gif_max_width" = "Maximum width";
+"settings.gif_max_width_original" = "Original size";
 
 /* Editor */
 "editor.line_width" = "Line width";

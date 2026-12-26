@@ -29,7 +29,7 @@ struct VideoExporter {
     static func showSavePanel(tempMP4URL: URL) async {
         let panel = NSSavePanel()
         panel.title = NSLocalizedString("export.video.save_title", comment: "")
-        panel.nameFieldStringValue = generateFilename()
+        panel.nameFieldStringValue = AppSettings.shared.makeFilename()
         panel.canCreateDirectories = true
 
         // Accessory view for format selection
@@ -81,7 +81,13 @@ struct VideoExporter {
 
             case .gif:
                 let gifURL = url.deletingPathExtension().appendingPathExtension("gif")
-                try await convertMP4ToGIF(source: tempMP4URL, destination: gifURL, fps: 10, maxWidth: 640)
+                let settings = AppSettings.shared
+                try await convertMP4ToGIF(
+                    source: tempMP4URL,
+                    destination: gifURL,
+                    fps: settings.gifFrameRate,
+                    maxWidth: CGFloat(settings.gifMaxWidth)
+                )
                 // Remove temp MP4
                 try? FileManager.default.removeItem(at: tempMP4URL)
                 NSLog("[VideoExporter] GIF saved to: %@", gifURL.path)
@@ -111,8 +117,8 @@ struct VideoExporter {
         generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: CMTimeScale(fps * 2))
         generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: CMTimeScale(fps * 2))
 
-        // Resize to max width
-        generator.maximumSize = CGSize(width: maxWidth, height: 0)
+        // Resize to max width (0 keeps the recorded size; frames are never scaled up)
+        generator.maximumSize = maxWidth > 0 ? CGSize(width: maxWidth, height: 0) : .zero
 
         let frameCount = Int(durationSeconds * Double(fps))
         guard frameCount > 0 else { return }
@@ -161,12 +167,6 @@ struct VideoExporter {
         if !CGImageDestinationFinalize(destination) {
             throw VideoExportError.gifFinalizationFailed
         }
-    }
-
-    static func generateFilename() -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-        return "ShotShot_\(formatter.string(from: Date()))"
     }
 }
 

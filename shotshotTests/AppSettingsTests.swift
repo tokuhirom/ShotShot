@@ -15,4 +15,23 @@ struct AppSettingsTests {
         #expect(suite?.double(forKey: "lineWidth") == 7.5)
         #expect(UserDefaults.standard.object(forKey: "lineWidth") as? Double != 7.5)
     }
+
+    @Test func gifSettingsPersistAndHaveDefaults() {
+        let settings = AppSettings.shared
+        let suite = UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)
+        let originalRate = settings.gifFrameRate
+        let originalWidth = settings.gifMaxWidth
+        defer {
+            settings.gifFrameRate = originalRate
+            settings.gifMaxWidth = originalWidth
+        }
+
+        #expect(AppSettings.gifFrameRates.contains(10))
+        #expect(AppSettings.gifMaxWidths.contains(640))
+
+        settings.gifFrameRate = 15
+        settings.gifMaxWidth = 0
+        #expect(suite?.integer(forKey: "gifFrameRate") == 15)
+        #expect(suite?.object(forKey: "gifMaxWidth") as? Int == 0)
+    }
 }

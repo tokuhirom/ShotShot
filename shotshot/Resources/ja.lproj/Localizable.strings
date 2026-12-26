@@ -82,6 +82,11 @@
 "settings.image_quality" = "品質";
 "settings.filename_template" = "ファイル名";
 "settings.filename_template_help" = "{date} と {time} は撮影日時に置き換えられます。";
+"settings.gif_section" = "GIF の書き出し";
+"settings.gif_frame_rate" = "フレームレート";
+"settings.gif_frame_rate_value_format" = "%d fps";
+"settings.gif_max_width" = "最大の幅";
+"settings.gif_max_width_original" = "元のサイズ";
 
 /* Editor */
 "editor.line_width" = "太さ";

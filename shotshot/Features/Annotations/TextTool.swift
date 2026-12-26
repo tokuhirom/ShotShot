@@ -8,15 +8,18 @@ struct TextTool: AnnotationToolProtocol {
         guard let text = annotation.text, !text.isEmpty else { return }
 
         let scale = scaleFactor
+        let fontSize = (annotation.fontSize ?? 32.0) * scale
+        let font = NSFont.systemFont(ofSize: fontSize, weight: .bold)
+
+        // endPoint is the top-left of the text (as in the editor preview, which draws with a
+        // .topLeading anchor). CTLineDraw positions the baseline, so move down by the ascender.
         let point = CGPoint(
             x: annotation.endPoint.x * scale,
-            y: imageSize.height - annotation.endPoint.y * scale
+            y: imageSize.height - annotation.endPoint.y * scale - font.ascender
         )
 
         context.saveGState()
 
-        let fontSize = (annotation.fontSize ?? 32.0) * scale
-        let font = NSFont.systemFont(ofSize: fontSize, weight: .bold)
         let strokeWidth = fontSize * 0.08
 
         // Draw a white outline (offset in multiple directions)

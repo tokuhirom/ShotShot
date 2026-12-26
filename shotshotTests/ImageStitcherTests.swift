@@ -224,4 +224,155 @@ struct ImageStitcherTests {
         #expect(result.height == 1700)
         #expect(Self.rgbaBytes(of: result) == Self.rgbaBytes(of: source))
     }
+
+    // MARK: - Static header and footer rows
+
+    /// The first row (from the top) where two images differ, or nil if they are the same.
+    /// Unlike comparing the byte arrays, a failure reports one number instead of a huge diff.
+    private static func firstDifferingRow(_ image: CGImage, _ expected: CGImage) -> Int? {
+        let bytes = rgbaBytes(of: image)
+        let expectedBytes = rgbaBytes(of: expected)
+        let rowLength = image.width * 4
+        for row in 0..<max(image.height, expected.height) {
+            let range = (row * rowLength)..<((row + 1) * rowLength)
+            guard image.width == expected.width, range.upperBound <= bytes.count, range.upperBound <= expectedBytes.count,
+                  bytes[range] == expectedBytes[range] else { return row }
+        }
+        return nil
+    }
+
+    /// Creates an image filled with one opaque color.
+    private static func makeSolidImage(width: Int, height: Int, red: CGFloat, green: CGFloat, blue: CGFloat) -> CGImage {
+        let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.setFillColor(red: red, green: green, blue: blue, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()!
+    }
+
+    /// Stacks images of the same width vertically, the first one at the top.
+    private static func stack(_ images: [CGImage]) -> CGImage {
+        let width = images[0].width
+        let height = images.reduce(0) { $0 + $1.height }
+        let context = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.interpolationQuality = .none
+        var top = 0
+        for image in images {
+            context.draw(image, in: CGRect(x: 0, y: height - top - image.height, width: width, height: image.height))
+            top += image.height
+        }
+        return context.makeImage()!
+    }
+
+    /// Frames of a scroll view with a static `header` and `footer` around a viewport of
+    /// `viewport` rows that scrolls through `content` by `step` rows per frame.
+    private static func framesWithStaticBands(
+        content: CGImage, header: CGImage?, footer: CGImage?, viewport: Int, step: Int
+    ) -> [CGImage] {
+        stride(from: 0, through: content.height - viewport, by: step).map { top in
+            stack([header, slice(content, top: top, height: viewport), footer].compactMap { $0 })
+        }
+    }
+
+    /// Every frame starts with the same 1 px dark row (e.g. a window's title bar separator
+    /// above the scrolled region). It must appear once at the top, not at every seam.
+    @Test func staticOnePixelTopRowAppearsOnlyOnce() throws {
+        let line = Self.makeSolidImage(width: 200, height: 1, red: 0.1, green: 0.1, blue: 0.1)
+        let content = Self.makeNoiseImage(width: 200, height: 899)
+        let frames = Self.framesWithStaticBands(content: content, header: line, footer: nil, viewport: 399, step: 100)
+        #expect(frames.count == 6)
+
+        let result = try #require(ImageStitcher().stitch(images: frames))
+
+        let expected = Self.stack([line, content])
+        #expect(result.height == expected.height)
+        #expect(Self.firstDifferingRow(result, expected) == nil)
+    }
+
+    /// Same as above at Retina size with scrolls of 160 px and 320 px, as in the end-to-end test.
+    @Test func staticOnePixelTopRowAppearsOnlyOnceAtRetinaSize() throws {
+        let line = Self.makeSolidImage(width: 800, height: 1, red: 0.1, green: 0.1, blue: 0.1)
+        let content = Self.makeLargeNoiseImage(width: 800, height: 2879)
+        let tops = [0, 320, 480, 800, 960, 1280, 1440, 1600, 1760, 1880]
+        let frames = tops.map { Self.stack([line, Self.slice(content, top: $0, height: 999)]) }
+
+        let result = try #require(ImageStitcher().stitch(images: frames))
+
+        let expected = Self.stack([line, content])
+        #expect(result.height == expected.height)
+        #expect(Self.firstDifferingRow(result, expected) == nil)
+    }
+
+    /// A sticky header of 100 px and a sticky footer of 60 px around scrolling content: the
+    /// header appears once at the top, the footer once at the bottom, the content once in between.
+    @Test func stickyHeaderAndFooterAppearOnlyOnce() throws {
+        let header = Self.makeNoiseImage(width: 300, height: 100, seed: 5)
+        let footer = Self.makeNoiseImage(width: 300, height: 60, seed: 9)
+        let content = Self.makeNoiseImage(width: 300, height: 1160)
+        let frames = Self.framesWithStaticBands(content: content, header: header, footer: footer, viewport: 440, step: 120)
+        #expect(frames.count == 7)
+
+        let result = try #require(ImageStitcher().stitch(images: frames))
+
+        let expected = Self.stack([header, content, footer])
+        #expect(result.height == expected.height)
+        #expect(Self.firstDifferingRow(result, expected) == nil)
+    }
+
+    /// Like a toolbar and a status bar: plain colored header and footer bands, with content
+    /// made of distinct solid rows (like a list) that scrolls by a non-multiple of the row height.
+    @Test func plainStickyBandsAroundListRowsAppearOnlyOnce() throws {
+        let width = 300
+        let header = Self.makeSolidImage(width: width, height: 90, red: 0.85, green: 0.85, blue: 0.88)
+        let footer = Self.makeSolidImage(width: width, height: 50, red: 0.3, green: 0.3, blue: 0.35)
+        let rowHeight = 61
+        let rows = (0..<24).map { (index: Int) -> CGImage in
+            let red = CGFloat((index * 97) % 256) / 255
+            let green = CGFloat((index * 53 + 40) % 256) / 255
+            let blue = CGFloat((index * 31 + 90) % 256) / 255
+            return Self.makeSolidImage(width: width, height: rowHeight, red: red, green: green, blue: blue)
+        }
+        let content = Self.stack(rows)
+        let viewport = 500
+        let frames = Self.framesWithStaticBands(content: content, header: header, footer: footer, viewport: viewport, step: 160)
+        let lastTop = (content.height - viewport) / 160 * 160
+        let expectedContent = Self.slice(content, top: 0, height: lastTop + viewport)
+
+        let result = try #require(ImageStitcher().stitch(images: frames))
+
+        let expected = Self.stack([header, expectedContent, footer])
+        #expect(result.height == expected.height)
+        #expect(Self.firstDifferingRow(result, expected) == nil)
+    }
+
+    /// A page whose top margin is blank looks like a static header between the first two
+    /// frames. That must not lose or duplicate any rows.
+    @Test func blankTopMarginIsStitchedExactly() throws {
+        let margin = Self.makeSolidImage(width: 200, height: 150, red: 1, green: 1, blue: 1)
+        let source = Self.stack([margin, Self.makeNoiseImage(width: 200, height: 350)])
+        let slices = [
+            Self.slice(source, top: 0, height: 400),
+            Self.slice(source, top: 100, height: 400)
+        ]
+
+        let result = try #require(ImageStitcher().stitch(images: slices))
+
+        #expect(result.height == 500)
+        #expect(Self.firstDifferingRow(result, source) == nil)
+    }
 }

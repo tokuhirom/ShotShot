@@ -110,17 +110,15 @@ struct VideoPipelineTests {
         #expect(firstFrame.height == Self.height)
     }
 
-    @Test func streamConfigurationShowsClicksOnlyWhenAsked() {
+    @Test func streamConfiguration() {
         let rect = CGRect(x: 10, y: 20, width: 300, height: 200)
-        let plain = RecordingManager.makeStreamConfiguration(sourceRect: rect, width: 300, height: 200, showsMouseClicks: false)
-        let withClicks = RecordingManager.makeStreamConfiguration(sourceRect: rect, width: 300, height: 200, showsMouseClicks: true)
+        let config = RecordingManager.makeStreamConfiguration(sourceRect: rect, width: 300, height: 200)
 
-        #expect(!plain.showMouseClicks)
-        #expect(withClicks.showMouseClicks)
-        #expect(withClicks.pixelFormat == kCVPixelFormatType_32BGRA)
-        #expect(withClicks.showsCursor)
-        #expect(withClicks.sourceRect == rect)
-        #expect(!withClicks.capturesAudio)
+        #expect(config.pixelFormat == kCVPixelFormatType_32BGRA)
+        #expect(config.showsCursor)
+        #expect(!config.showMouseClicks)
+        #expect(config.sourceRect == rect)
+        #expect(!config.capturesAudio)
     }
 }
 

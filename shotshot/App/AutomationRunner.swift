@@ -75,11 +75,10 @@ final class AutomationRunner {
             let screenshot = try await captureManager.capture(selection: selection, includeShadow: includeShadow)
             return try save(screenshot, request: request)
 
-        case let .record(rect, duration, gifOutput, showsMouseClicks):
+        case let .record(rect, duration, gifOutput):
             let selection = try selection(rect: rect, request: request)
             let tempURL = try await recordingManager.startRecording(
                 selection: selection,
-                showsMouseClicks: showsMouseClicks,
                 autoStopAfter: duration
             )
             defer { try? FileManager.default.removeItem(at: tempURL) }

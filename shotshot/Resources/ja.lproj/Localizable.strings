@@ -89,8 +89,6 @@
 "settings.image_quality" = "品質";
 "settings.filename_template" = "ファイル名";
 "settings.filename_template_help" = "{date} と {time} は撮影日時に置き換えられます。";
-"settings.recording_section" = "画面録画";
-"settings.show_mouse_clicks" = "クリック位置を表示";
 "settings.gif_section" = "GIF の書き出し";
 "settings.gif_frame_rate" = "フレームレート";
 "settings.gif_frame_rate_value_format" = "%d fps";

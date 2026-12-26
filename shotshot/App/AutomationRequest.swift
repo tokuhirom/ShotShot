@@ -8,7 +8,7 @@ import Foundation
 /// - `capture?rect=x,y,w,h&out=/abs/file.png` captures a region (screen points,
 ///   top-left origin of the display) and saves it in the format of `out`'s extension.
 /// - `capture?window=<CGWindowID>&out=...[&shadow=0|1]` captures a window.
-/// - `record?rect=...&duration=<s>&out=/abs/file.mp4[&gif=/abs/file.gif][&clicks=0|1]`
+/// - `record?rect=...&duration=<s>&out=/abs/file.mp4[&gif=/abs/file.gif]`
 /// - `scroll-capture?rect=...&duration=<s>&out=...`
 ///
 /// All accept `display=<CGDirectDisplayID>` (default: the main display). The app is
@@ -18,7 +18,7 @@ struct AutomationRequest: Equatable, Sendable {
     enum Action: Equatable, Sendable {
         case captureRegion(rect: CGRect)
         case captureWindow(windowID: CGWindowID, includeShadow: Bool?)
-        case record(rect: CGRect, duration: TimeInterval, gifOutput: URL?, showsMouseClicks: Bool?)
+        case record(rect: CGRect, duration: TimeInterval, gifOutput: URL?)
         case scrollCapture(rect: CGRect, duration: TimeInterval)
     }
 
@@ -85,12 +85,10 @@ struct AutomationRequest: Equatable, Sendable {
                 }
                 gifOutput = URL(fileURLWithPath: gif)
             }
-            let clicks = try query["clicks"].map { try parseBool($0, name: "clicks") }
             action = .record(
                 rect: try parseRect(query["rect"]),
                 duration: try parseDuration(query["duration"], default: defaultRecordDuration),
-                gifOutput: gifOutput,
-                showsMouseClicks: clicks
+                gifOutput: gifOutput
             )
         case "scroll-capture":
             try requireImageExtension(output)

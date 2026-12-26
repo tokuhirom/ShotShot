@@ -281,7 +281,7 @@ echo "=== Recording ==="
 out="$OUT/recording.mp4"
 gif="$OUT/recording.gif"
 rm -f "$gif"
-if fire recording 40 "${URL_BASE}record?rect=$CONTENT_RECT&duration=3&clicks=1&$DISPLAY_ARG&out=$out&gif=$gif" "$out"; then
+if fire recording 40 "${URL_BASE}record?rect=$CONTENT_RECT&duration=3&$DISPLAY_ARG&out=$out&gif=$gif" "$out"; then
     if run_check recording-mp4 video "$OUT/fixture.json" "$out"; then
         record recording-mp4 PASS "$(basename "$out")"
     else

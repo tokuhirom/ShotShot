@@ -35,16 +35,6 @@ struct AppSettingsTests {
         #expect(suite?.object(forKey: "gifMaxWidth") as? Int == 0)
     }
 
-    @Test func showMouseClicksPersists() {
-        let settings = AppSettings.shared
-        let original = settings.showMouseClicks
-        defer { settings.showMouseClicks = original }
-
-        settings.showMouseClicks = true
-
-        #expect(UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)?.bool(forKey: "showMouseClicks") == true)
-    }
-
     @Test func choosingASaveFolderStoresThePath() throws {
         let settings = AppSettings.shared
         let originalPath = settings.savePath

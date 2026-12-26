@@ -161,7 +161,7 @@ struct WindowCaptureSettingsTests {
 
     @Test func recordingStreamsAreSRGB() {
         let config = RecordingManager.makeStreamConfiguration(
-            sourceRect: CGRect(x: 0, y: 0, width: 100, height: 100), width: 200, height: 200, showsMouseClicks: false
+            sourceRect: CGRect(x: 0, y: 0, width: 100, height: 100), width: 200, height: 200
         )
         #expect(config.colorSpaceName == CGColorSpace.sRGB)
     }

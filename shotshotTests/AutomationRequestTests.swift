@@ -57,19 +57,17 @@ struct AutomationRequestTests {
     }
 
     @Test func recording() throws {
-        let request = try parse("shotshot-debug://record?rect=0,0,320,240&duration=2.5&out=/tmp/r.mp4&gif=/tmp/r.gif&clicks=1")
+        let request = try parse("shotshot-debug://record?rect=0,0,320,240&duration=2.5&out=/tmp/r.mp4&gif=/tmp/r.gif")
         #expect(request?.action == .record(
             rect: CGRect(x: 0, y: 0, width: 320, height: 240),
             duration: 2.5,
-            gifOutput: URL(fileURLWithPath: "/tmp/r.gif"),
-            showsMouseClicks: true
+            gifOutput: URL(fileURLWithPath: "/tmp/r.gif")
         ))
         let defaults = try parse("shotshot-debug://record?rect=0,0,320,240&out=/tmp/r.mp4")
         #expect(defaults?.action == .record(
             rect: CGRect(x: 0, y: 0, width: 320, height: 240),
             duration: AutomationRequest.defaultRecordDuration,
-            gifOutput: nil,
-            showsMouseClicks: nil
+            gifOutput: nil
         ))
     }
 

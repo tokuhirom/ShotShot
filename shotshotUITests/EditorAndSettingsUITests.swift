@@ -55,7 +55,6 @@ final class EditorAndSettingsUITests: XCTestCase {
         XCTAssertFalse(window.sliders["settings.imageQuality"].exists, "PNG has no quality setting")
         XCTAssertTrue(window.popUpButtons["settings.gifFrameRate"].exists)
         XCTAssertTrue(window.popUpButtons["settings.gifMaxWidth"].exists)
-        XCTAssertTrue(window.checkBoxes["settings.showMouseClicks"].exists)
 
         format.click()
         app.menuItems["JPEG"].click()

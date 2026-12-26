@@ -24,7 +24,7 @@ Unit tests live in `shotshotTests/`. When hosting tests, `AppDelegate` skips men
 
 ## CI
 
-- `.github/workflows/ci.yml` runs SwiftLint (`--strict`, on Linux) and `xcodebuild test` (on `macos-15-intel`) for every pull request and push to `main`.
+- `.github/workflows/ci.yml` runs SwiftLint (`--strict`, on `ubuntu-24.04`, whose libxml2 the SwiftLint Linux binary needs) and `xcodebuild test` (on `macos-15-intel`) for every pull request and push to `main`.
 - Tool versions are pinned so CI and local runs match:
   - SwiftLint: `mise.toml` (`mise install`, then run `swiftlint` locally)
   - Xcode: selected explicitly in the workflows (`xcode-select`). Bump it in `ci.yml` and `release.yml` together.

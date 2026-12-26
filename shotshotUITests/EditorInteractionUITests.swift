@@ -1,7 +1,7 @@
 import XCTest
 
 /// Drives the editor canvas with real mouse drags and clicks, then checks the result through the
-/// DEBUG-only `editor.canvas` probe, whose value summarizes the editor state, for example
+/// DEBUG-only `editor.canvas` probe, whose label summarizes the editor state, for example
 /// `annotations=1;types=rectangle;...;selected=0;selectedPoints=50,50,150,120;...;canUndo=1;canRedo=0`.
 /// Points are in image coordinates. The generated sample image is 400x300 and is shown at 100%
 /// in the default 800x600 window, but the tests aim through the probe's frame, so they do not
@@ -32,8 +32,12 @@ final class EditorInteractionUITests: XCTestCase {
 
     // MARK: - Helpers
 
+    private func summaryText(_ editor: Editor) -> String {
+        editor.canvas.label
+    }
+
     private func state(_ editor: Editor) -> [String: String] {
-        let summary = editor.canvas.value as? String ?? ""
+        let summary = summaryText(editor)
         var result: [String: String] = [:]
         for field in summary.split(separator: ";") {
             let parts = field.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
@@ -63,7 +67,7 @@ final class EditorInteractionUITests: XCTestCase {
             .map { "\($0.key): expected \($0.value), got \(current[$0.key] ?? "nil")" }
             .sorted()
             .joined(separator: "; ")
-        XCTFail("editor state mismatch: \(mismatches)\nfull state: \(editor.canvas.value ?? "nil")", file: file, line: line)
+        XCTFail("editor state mismatch: \(mismatches)\nfull state: \(summaryText(editor)), canvas frame: \(editor.canvas.frame)", file: file, line: line)
     }
 
     /// Checks a `x1,y1,x2,y2` field against expected points, allowing a small rounding error
@@ -85,7 +89,7 @@ final class EditorInteractionUITests: XCTestCase {
             }
             RunLoop.current.run(until: Date().addingTimeInterval(0.1))
         }
-        XCTFail("\(key): expected \(expected), got \(actual)\nfull state: \(editor.canvas.value ?? "nil")", file: file, line: line)
+        XCTFail("\(key): expected \(expected), got \(actual)\nfull state: \(summaryText(editor))", file: file, line: line)
     }
 
     /// A screen coordinate for a point in image coordinates. Only valid while the canvas is not

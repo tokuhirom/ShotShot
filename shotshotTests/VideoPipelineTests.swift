@@ -91,4 +91,21 @@ struct VideoPipelineTests {
         #expect(RecordingManager.codec(width: 5120, height: 1440) == .hevc)
         #expect(RecordingManager.codec(width: 3000, height: 3000) == .hevc)
     }
+
+    @Test func gifExportWithoutWidthLimitKeepsTheRecordedSize() async throws {
+        let movie = try await Self.writeTestMovie()
+        let gif = Self.temporaryURL("gif")
+        defer {
+            try? FileManager.default.removeItem(at: movie)
+            try? FileManager.default.removeItem(at: gif)
+        }
+
+        try await VideoExporter.convertMP4ToGIF(source: movie, destination: gif, fps: 10, maxWidth: 0)
+
+        let source = try #require(CGImageSourceCreateWithURL(gif as CFURL, nil))
+        #expect((19...20).contains(CGImageSourceGetCount(source)), "2 s at 10 fps")
+        let firstFrame = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(firstFrame.width == Self.width)
+        #expect(firstFrame.height == Self.height)
+    }
 }

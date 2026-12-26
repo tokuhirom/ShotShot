@@ -53,6 +53,8 @@ final class EditorAndSettingsUITests: XCTestCase {
         let format = window.popUpButtons["settings.imageFormat"]
         XCTAssertTrue(format.waitForExistence(timeout: 10))
         XCTAssertFalse(window.sliders["settings.imageQuality"].exists, "PNG has no quality setting")
+        XCTAssertTrue(window.popUpButtons["settings.gifFrameRate"].exists)
+        XCTAssertTrue(window.popUpButtons["settings.gifMaxWidth"].exists)
 
         format.click()
         app.menuItems["JPEG"].click()

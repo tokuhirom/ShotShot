@@ -15,7 +15,7 @@ struct SettingsView: View {
                     Label("settings.tab.shortcuts", systemImage: "keyboard")
                 }
         }
-        .frame(minWidth: 480, minHeight: 360)
+        .frame(minWidth: 480, minHeight: 460)
     }
 }
 
@@ -79,6 +79,28 @@ struct GeneralSettingsView: View {
                         .foregroundColor(.secondary)
                         .accessibilityIdentifier("settings.filenamePreview")
                 }
+            }
+
+            Section("settings.gif_section") {
+                Picker("settings.gif_frame_rate", selection: $viewModel.gifFrameRate) {
+                    ForEach(AppSettings.gifFrameRates, id: \.self) { rate in
+                        Text(String.localizedStringWithFormat(
+                            NSLocalizedString("settings.gif_frame_rate_value_format", comment: ""), rate
+                        )).tag(rate)
+                    }
+                }
+                .accessibilityIdentifier("settings.gifFrameRate")
+
+                Picker("settings.gif_max_width", selection: $viewModel.gifMaxWidth) {
+                    ForEach(AppSettings.gifMaxWidths, id: \.self) { width in
+                        if width == 0 {
+                            Text("settings.gif_max_width_original").tag(width)
+                        } else {
+                            Text(verbatim: "\(width) px").tag(width)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("settings.gifMaxWidth")
             }
         }
         .padding()

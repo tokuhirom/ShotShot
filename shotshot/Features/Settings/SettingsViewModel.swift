@@ -45,6 +45,14 @@ final class SettingsViewModel {
         didSet { settings.imageQuality = imageQuality }
     }
 
+    var gifFrameRate: Int {
+        didSet { settings.gifFrameRate = gifFrameRate }
+    }
+
+    var gifMaxWidth: Int {
+        didSet { settings.gifMaxWidth = gifMaxWidth }
+    }
+
     var filenameTemplate: String {
         didSet { settings.filenameTemplate = filenameTemplate }
     }
@@ -87,6 +95,8 @@ final class SettingsViewModel {
         self.imageFormat = settings.imageFormat
         self.imageQuality = settings.imageQuality
         self.filenameTemplate = settings.filenameTemplate
+        self.gifFrameRate = settings.gifFrameRate
+        self.gifMaxWidth = settings.gifMaxWidth
         self.launchAtLogin = SMAppService.mainApp.status == .enabled
 
         let modifiers = settings.hotkeyModifiers

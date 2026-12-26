@@ -68,4 +68,23 @@ struct EditorViewModelUndoTests {
 
         #expect(viewModel.selectedAnnotationId == nil)
     }
+
+    @Test func undoStackIsCappedAndDropsOldestStates() {
+        let viewModel = makeViewModel()
+        let extra = 5
+        for _ in 0..<(EditorViewModel.maxUndoStates + extra) {
+            viewModel.saveStateForUndo()
+            viewModel.annotations.append(makeAnnotation())
+        }
+
+        var undoCount = 0
+        while viewModel.canUndo {
+            viewModel.undo()
+            undoCount += 1
+        }
+
+        #expect(undoCount == EditorViewModel.maxUndoStates)
+        // The oldest states were dropped, so undo stops after the first `extra` annotations.
+        #expect(viewModel.annotations.count == extra)
+    }
 }

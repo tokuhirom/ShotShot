@@ -11,7 +11,15 @@ final class ImageStitcher {
     private static let minExactCandidates = 4
     private static let maxExactCandidates = 16
 
-    /// Stitches an array of images vertically, detecting and removing overlapping regions
+    /// Stitches an array of images vertically, detecting and removing overlapping regions.
+    ///
+    /// Rows at the top and bottom of the frames that do not scroll (a sticky header or
+    /// footer, or a window's separator line just inside the captured region) are detected
+    /// (see `StaticBandTracker`). They are left out of the overlap search and appear once in
+    /// the result: the header from the first frame and the footer from the last. The
+    /// scrolling rows in between are stitched, and each frame after the first contributes
+    /// only the rows it newly reveals, so a frame never draws over rows already taken from
+    /// an earlier one.
     /// - Parameter images: Array of CGImages to stitch (in order from top to bottom)
     /// - Returns: A single stitched CGImage
     nonisolated func stitch(images: [CGImage]) -> CGImage? {
@@ -20,37 +28,51 @@ final class ImageStitcher {
 
         NSLog("[ImageStitcher] Starting to stitch %d images", images.count)
 
-        // Calculate overlaps between consecutive images. Each image's pixels are read once
-        // and reused for both pairs it belongs to.
-        var overlaps: [Int] = []
+        // Rows each frame newly reveals below the previous one (the scroll distance). Each
+        // image's pixels are read once and reused for both pairs it belongs to.
+        //
+        // The bands are refined pair by pair and only ever shrink. A pair is matched with the
+        // bands known so far, which may still be larger than the final ones; that only leaves
+        // more rows out of the comparison and does not change the scroll distance. Since the
+        // distance fits in the middle used for the pair, it also fits in the final, larger one.
+        var tracker = StaticBandTracker(images: images)
+        var newRows: [Int] = []
         var previous = SampledImage(image: images[0])
-        for i in 0..<(images.count - 1) {
-            let next = SampledImage(image: images[i + 1])
-            let overlap = findOverlap(top: previous, bottom: next)
-            overlaps.append(overlap)
-            NSLog("[ImageStitcher] Overlap between image %d and %d: %d pixels", i, i + 1, overlap)
+        for i in 1..<images.count {
+            let next = SampledImage(image: images[i])
+            tracker.update(top: previous, bottom: next)
+            let bands = tracker.bands
+            let middle = images[i].height - bands.header - bands.footer
+            let overlap = findOverlap(top: previous, bottom: next, bands: bands)
+            newRows.append(max(0, middle - overlap))
+            NSLog("[ImageStitcher] Overlap between image %d and %d: %d pixels", i - 1, i, overlap)
             previous = next
         }
+        let bands = tracker.bands
+        NSLog("[ImageStitcher] Static bands: header %d px, footer %d px", bands.header, bands.footer)
 
-        // Calculate total height (accounting for skipped duplicate images)
-        let width = images[0].width
-        var totalHeight = images.last!.height  // Last image is always drawn in full
-
-        for i in 0..<(images.count - 1) {
-            let cropHeight = images[i].height - overlaps[i]
-            if cropHeight > 0 {
-                totalHeight += cropHeight
+        // Pieces of the result from top to bottom.
+        var pieces: [Piece] = []
+        pieces.append(Piece(image: images[0], top: 0, height: images[0].height - bands.footer))
+        for i in 1..<images.count {
+            guard newRows[i - 1] > 0 else {
+                NSLog("[ImageStitcher] Skipping duplicate image %d", i)
+                continue
             }
-            // If cropHeight <= 0, image will be skipped, contributing 0 to height
+            let middleBottom = images[i].height - bands.footer
+            pieces.append(Piece(image: images[i], top: middleBottom - newRows[i - 1], height: newRows[i - 1]))
+        }
+        if bands.footer > 0, let last = images.last {
+            pieces.append(Piece(image: last, top: last.height - bands.footer, height: bands.footer))
         }
 
+        let width = images[0].width
+        let totalHeight = pieces.reduce(0) { $0 + $1.height }
         NSLog("[ImageStitcher] Final image size: %dx%d", width, totalHeight)
 
-        // Create the output context
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
-
-        guard let context = CGContext(
+        guard totalHeight > 0, let context = CGContext(
             data: nil,
             width: width,
             height: totalHeight,
@@ -63,37 +85,17 @@ final class ImageStitcher {
             return nil
         }
 
-        // Draw images from bottom to top (CGContext has bottom-left origin)
-        // For each image except the last, we only use the TOP portion (removing overlap at bottom)
-        var currentY = 0
-        for i in (0..<images.count).reversed() {
-            let image = images[i]
-
-            if i == images.count - 1 {
-                // Last image (bottom-most): draw full image
-                let rect = CGRect(x: 0, y: currentY, width: width, height: image.height)
-                context.draw(image, in: rect)
-                currentY += image.height
+        // CGImage rows count from the top, CGContext rows from the bottom.
+        var outputTop = 0
+        for piece in pieces {
+            let cropRect = CGRect(x: 0, y: piece.top, width: piece.image.width, height: piece.height)
+            if let cropped = piece.image.cropping(to: cropRect) {
+                let rect = CGRect(x: 0, y: totalHeight - outputTop - piece.height, width: cropped.width, height: piece.height)
+                context.draw(cropped, in: rect)
             } else {
-                // Other images: crop to remove overlapping bottom portion
-                let cropHeight = image.height - overlaps[i]
-
-                // Skip if this image is entirely overlapped (duplicate)
-                if cropHeight <= 0 {
-                    NSLog("[ImageStitcher] Skipping duplicate image %d (overlap >= height)", i)
-                    continue
-                }
-
-                // CGImage uses top-left origin, so crop from top
-                let cropRect = CGRect(x: 0, y: 0, width: image.width, height: cropHeight)
-                guard let croppedImage = image.cropping(to: cropRect) else {
-                    NSLog("[ImageStitcher] Failed to crop image %d", i)
-                    continue
-                }
-                let rect = CGRect(x: 0, y: currentY, width: width, height: cropHeight)
-                context.draw(croppedImage, in: rect)
-                currentY += cropHeight
+                NSLog("[ImageStitcher] Failed to crop an image")
             }
+            outputTop += piece.height
         }
 
         NSLog("[ImageStitcher] Stitching complete")
@@ -114,7 +116,10 @@ final class ImageStitcher {
     /// To keep this fast, every candidate's similarity is first estimated from a sparse
     /// subset of its samples, and only the most promising candidates are scored exactly.
     /// All pixel work runs through vDSP, which is optimized in Debug builds too.
-    private func findOverlap(top: SampledImage?, bottom: SampledImage?) -> Int {
+    ///
+    /// Only the scrolling middle of the frames (without the static `bands`) is compared, and
+    /// the overlap is measured in it. A duplicate returns the middle's full height.
+    private func findOverlap(top: SampledImage?, bottom: SampledImage?, bands: StaticBands) -> Int {
         guard let top, let bottom else {
             NSLog("[ImageStitcher] Failed to get pixel data")
             return 0
@@ -124,15 +129,16 @@ final class ImageStitcher {
             return 0
         }
 
+        let scorer = SimilarityScorer(top: top, bottom: bottom, bands: bands)
+        let middleHeight = min(scorer.topHeight, scorer.bottomHeight)
+
         // Search up to one row less than the full height so that tiny scrolls (overlaps
         // above 90%) are found and treated as duplicates below.
-        let maxSearchRange = min(top.height, bottom.height) - 1
+        let maxSearchRange = middleHeight - 1
         let minOverlap = 10
         let matchThreshold: Float = 0.65  // Lower threshold to catch more overlaps
 
         guard maxSearchRange >= minOverlap else { return 0 }
-
-        let scorer = SimilarityScorer(top: top, bottom: bottom)
 
         // Candidates from the largest overlap down, so that ties go to the larger overlap.
         let blankRows = scorer.leadingBlankRowsOfBottom()
@@ -172,18 +178,71 @@ final class ImageStitcher {
         let unshiftedSimilarity = scorer.unshiftedSimilarity()
         if unshiftedSimilarity > 0.90 && unshiftedSimilarity >= bestSimilarity {
             NSLog("[ImageStitcher] Images are %.1f%% similar without a shift, treating as duplicate", unshiftedSimilarity * 100)
-            return bottom.height
+            return scorer.bottomHeight
         }
 
         // If we found high overlap (>90% of height) with decent similarity, treat as full duplicate
-        let heightThreshold = min(top.height, bottom.height) * 9 / 10
+        let heightThreshold = middleHeight * 9 / 10
         if bestOverlap >= heightThreshold && bestSimilarity > 0.70 {
             NSLog("[ImageStitcher] High overlap detected (%.2f%% at %d px), treating as duplicate", bestSimilarity * 100, bestOverlap)
-            return bottom.height
+            return scorer.bottomHeight
         }
 
         NSLog("[ImageStitcher] Best similarity: %.2f%% at overlap %d", bestSimilarity * 100, bestOverlap)
         return bestOverlap
+    }
+}
+
+/// Rows `top..<top + height` (counted from the top) of an image, as a part of the result.
+private struct Piece {
+    let image: CGImage
+    let top: Int
+    let height: Int
+}
+
+/// Rows at the top and bottom of every frame that do not scroll.
+private struct StaticBands {
+    var header = 0
+    var footer = 0
+}
+
+/// Finds the rows at the top (header) and bottom (footer) of the frames that stay the same
+/// while the rest scrolls.
+///
+/// For every pair of consecutive frames that differ at all, the rows at the top that match
+/// row for row (see `SimilarityScorer.leadingMatchingRows`) are counted, and likewise at the
+/// bottom. The header and footer are the smallest counts over the pairs seen so far, so a
+/// single pair in which the edge rows did change (scrolled content) rules them out. Pairs
+/// with no difference at all (nothing scrolled) say nothing and are ignored. Each band is
+/// capped at `maxFraction` of the height, so most of the frame is always matched.
+///
+/// Frames of different sizes have no bands.
+private struct StaticBandTracker {
+    static let maxFraction = 0.4
+
+    private let enabled: Bool
+    private let cap: Int
+    private var header = Int.max
+    private var footer = Int.max
+
+    init(images: [CGImage]) {
+        let first = images[0]
+        enabled = images.allSatisfy { $0.width == first.width && $0.height == first.height }
+        cap = Int(Double(first.height) * Self.maxFraction)
+    }
+
+    /// The bands found so far; none until a pair of frames differs.
+    var bands: StaticBands {
+        guard enabled, header != Int.max else { return StaticBands() }
+        return StaticBands(header: header, footer: footer)
+    }
+
+    mutating func update(top: SampledImage?, bottom: SampledImage?) {
+        guard enabled, let top, let bottom, top.columns == bottom.columns else { return }
+        let scorer = SimilarityScorer(top: top, bottom: bottom)
+        guard let leading = scorer.leadingMatchingRows() else { return }
+        header = min(header, leading, cap)
+        footer = min(footer, scorer.trailingMatchingRows(), cap)
     }
 }
 
@@ -282,20 +341,33 @@ private final class SampledImage {
 }
 
 /// Computes overlap similarities between two sampled images with vDSP.
+///
+/// Overlaps are measured within the scrolling middle of each image: its rows without the
+/// static header and footer bands.
 private final class SimilarityScorer {
     /// Two sampled pixels match when no color channel differs by more than this
     /// (allows for compression artifacts and scroll blur).
     private static let channelTolerance: Float = 25
+    /// For static band detection, two rows match when at most this fraction of their
+    /// samples differ (e.g. a blinking caret or a spinner in a toolbar).
+    private static let rowMismatchFraction = 0.01
 
     let top: SampledImage
     let bottom: SampledImage
+    /// First row of the scrolling middle in both images.
+    let middleStart: Int
+    let topHeight: Int
+    let bottomHeight: Int
     private let capacity: Int
     private let maxDifference: UnsafeMutablePointer<Float>
     private let channelDifference: UnsafeMutablePointer<Float>
 
-    init(top: SampledImage, bottom: SampledImage) {
+    init(top: SampledImage, bottom: SampledImage, bands: StaticBands = StaticBands()) {
         self.top = top
         self.bottom = bottom
+        middleStart = bands.header
+        topHeight = max(0, top.height - bands.header - bands.footer)
+        bottomHeight = max(0, bottom.height - bands.header - bands.footer)
         capacity = ((max(top.height, bottom.height) + 1) / 2) * top.columns
         maxDifference = .allocate(capacity: capacity)
         channelDifference = .allocate(capacity: capacity)
@@ -310,35 +382,67 @@ private final class SimilarityScorer {
     /// against the top rows of `bottom`. With `coarse`, only about 32 columns per row are
     /// compared, which estimates the similarity cheaply.
     func similarity(overlap: Int, coarse: Bool) -> Float {
-        matchFraction(topStartRow: top.height - overlap, bottomStartRow: 0, rowCount: overlap, coarse: coarse)
+        matchFraction(
+            topStartRow: middleStart + topHeight - overlap, bottomStartRow: middleStart, rowCount: overlap, coarse: coarse
+        )
     }
 
     /// Similarity of the two images compared row for row without any shift.
     func unshiftedSimilarity() -> Float {
-        matchFraction(topStartRow: 0, bottomStartRow: 0, rowCount: min(top.height, bottom.height), coarse: false)
+        matchFraction(topStartRow: middleStart, bottomStartRow: middleStart, rowCount: min(topHeight, bottomHeight), coarse: false)
     }
 
-    /// Number of rows at the top of `bottom` whose samples all match its first row.
-    /// Overlaps no larger than this compare a featureless region.
+    /// Number of rows at the top of the middle of `bottom` whose samples all match its first
+    /// row. Overlaps no larger than this compare a featureless region.
     func leadingBlankRowsOfBottom() -> Int {
+        guard bottomHeight > 1 else { return bottomHeight }
+        for row in 1..<bottomHeight
+        where mismatchingSamples(topRow: middleStart, bottomRow: middleStart + row, bothFromBottom: true) > 0 {
+            return row
+        }
+        return bottomHeight
+    }
+
+    /// Number of rows at the top of the images that match row for row, or nil if every row
+    /// matches (the images are the same). Only for images of the same size.
+    func leadingMatchingRows() -> Int? {
+        for row in 0..<top.height where !rowsMatch(row, row) {
+            return row
+        }
+        return nil
+    }
+
+    /// Number of rows at the bottom of the images that match row for row. Only for images
+    /// of the same size.
+    func trailingMatchingRows() -> Int {
+        for offset in 0..<top.height where !rowsMatch(top.height - 1 - offset, bottom.height - 1 - offset) {
+            return offset
+        }
+        return top.height
+    }
+
+    private func rowsMatch(_ topRow: Int, _ bottomRow: Int) -> Bool {
+        let allowed = Int(Double(top.columns) * Self.rowMismatchFraction)
+        return mismatchingSamples(topRow: topRow, bottomRow: bottomRow, bothFromBottom: false) <= allowed
+    }
+
+    /// Number of fine samples in `topRow` of `top` (or of `bottom`, with `bothFromBottom`)
+    /// that differ from `bottomRow` of `bottom`.
+    private func mismatchingSamples(topRow: Int, bottomRow: Int, bothFromBottom: Bool) -> Int {
         let columns = vDSP_Length(bottom.columns)
-        for row in 1..<bottom.height {
-            for channel in 0..<3 {
-                let destination = channel == 0 ? maxDifference : channelDifference
-                vDSP_vsub(
-                    bottom.fineRows(from: 0, channel: channel), 1,
-                    bottom.fineRows(from: row, channel: channel), 1,
-                    destination, 1, columns
-                )
-                if channel > 0 {
-                    vDSP_vmaxmg(maxDifference, 1, channelDifference, 1, maxDifference, 1, columns)
-                }
-            }
-            if countAboveTolerance(count: columns) > 0 {
-                return row
+        let first = bothFromBottom ? bottom : top
+        for channel in 0..<3 {
+            let destination = channel == 0 ? maxDifference : channelDifference
+            vDSP_vsub(
+                first.fineRows(from: topRow, channel: channel), 1,
+                bottom.fineRows(from: bottomRow, channel: channel), 1,
+                destination, 1, columns
+            )
+            if channel > 0 {
+                vDSP_vmaxmg(maxDifference, 1, channelDifference, 1, maxDifference, 1, columns)
             }
         }
-        return bottom.height
+        return Int(countAboveTolerance(count: columns))
     }
 
     /// Fraction of matching samples between every 2nd row of `top` from `topStartRow` and

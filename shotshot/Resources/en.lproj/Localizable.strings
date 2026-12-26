@@ -89,6 +89,8 @@
 "settings.image_quality" = "Quality";
 "settings.filename_template" = "File name";
 "settings.filename_template_help" = "{date} and {time} are replaced with the capture date and time.";
+"settings.recording_section" = "Screen Recording";
+"settings.show_mouse_clicks" = "Show mouse clicks";
 "settings.gif_section" = "GIF Export";
 "settings.gif_frame_rate" = "Frame rate";
 "settings.gif_frame_rate_value_format" = "%d fps";

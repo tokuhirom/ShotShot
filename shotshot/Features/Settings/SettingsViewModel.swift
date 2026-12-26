@@ -57,6 +57,10 @@ final class SettingsViewModel {
         didSet { settings.gifMaxWidth = gifMaxWidth }
     }
 
+    var showMouseClicks: Bool {
+        didSet { settings.showMouseClicks = showMouseClicks }
+    }
+
     var filenameTemplate: String {
         didSet { settings.filenameTemplate = filenameTemplate }
     }
@@ -89,6 +93,7 @@ final class SettingsViewModel {
         self.filenameTemplate = settings.filenameTemplate
         self.gifFrameRate = settings.gifFrameRate
         self.gifMaxWidth = settings.gifMaxWidth
+        self.showMouseClicks = settings.showMouseClicks
         self.launchAtLogin = SMAppService.mainApp.status == .enabled
 
         self.hotkeyDrafts = HotkeyAction.allCases.map { HotkeyDraft(action: $0, hotkey: AppSettings.shared.hotkey(for: $0)) }

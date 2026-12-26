@@ -110,6 +110,26 @@ final class RecordingManager: NSObject {
         return RecordingWriter(writer: writer, input: input, adaptor: adaptor)
     }
 
+    /// Stream settings for a recording: 30 fps BGRA frames with the cursor, and optionally
+    /// a circle drawn around the cursor on each click.
+    nonisolated static func makeStreamConfiguration(
+        sourceRect: CGRect,
+        width: Int,
+        height: Int,
+        showsMouseClicks: Bool
+    ) -> SCStreamConfiguration {
+        let config = SCStreamConfiguration()
+        config.sourceRect = sourceRect
+        config.width = width
+        config.height = height
+        config.scalesToFit = false
+        config.showsCursor = true
+        config.minimumFrameInterval = CMTime(value: 1, timescale: 30) // 30fps
+        config.pixelFormat = kCVPixelFormatType_32BGRA  // also required for showMouseClicks
+        config.showMouseClicks = showsMouseClicks
+        return config
+    }
+
     /// H.264 for compatibility; HEVC only for sizes beyond H.264's 4096x2304 limit
     /// (e.g. full-width recordings on very wide displays).
     nonisolated static func codec(width: Int, height: Int) -> AVVideoCodecType {
@@ -161,14 +181,12 @@ final class RecordingManager: NSObject {
         NSLog("[RecordingManager] Excluding %d own windows from recording", excludedWindows.count)
 
         let filter = SCContentFilter(display: display, excludingWindows: excludedWindows)
-        let config = SCStreamConfiguration()
-        config.sourceRect = adjustedSelection.rect
-        config.width = videoWidth
-        config.height = videoHeight
-        config.scalesToFit = false
-        config.showsCursor = true
-        config.minimumFrameInterval = CMTime(value: 1, timescale: 30) // 30fps
-        config.pixelFormat = kCVPixelFormatType_32BGRA
+        let config = Self.makeStreamConfiguration(
+            sourceRect: adjustedSelection.rect,
+            width: videoWidth,
+            height: videoHeight,
+            showsMouseClicks: AppSettings.shared.showMouseClicks
+        )
 
         let scStream = SCStream(filter: filter, configuration: config, delegate: nil)
 

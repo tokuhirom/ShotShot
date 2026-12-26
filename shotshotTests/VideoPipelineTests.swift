@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreVideo
 import ImageIO
+import ScreenCaptureKit
 import Testing
 @testable import ShotShot
 
@@ -107,5 +108,18 @@ struct VideoPipelineTests {
         let firstFrame = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         #expect(firstFrame.width == Self.width)
         #expect(firstFrame.height == Self.height)
+    }
+
+    @Test func streamConfigurationShowsClicksOnlyWhenAsked() {
+        let rect = CGRect(x: 10, y: 20, width: 300, height: 200)
+        let plain = RecordingManager.makeStreamConfiguration(sourceRect: rect, width: 300, height: 200, showsMouseClicks: false)
+        let withClicks = RecordingManager.makeStreamConfiguration(sourceRect: rect, width: 300, height: 200, showsMouseClicks: true)
+
+        #expect(!plain.showMouseClicks)
+        #expect(withClicks.showMouseClicks)
+        #expect(withClicks.pixelFormat == kCVPixelFormatType_32BGRA)
+        #expect(withClicks.showsCursor)
+        #expect(withClicks.sourceRect == rect)
+        #expect(!withClicks.capturesAudio)
     }
 }

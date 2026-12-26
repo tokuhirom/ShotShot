@@ -63,11 +63,13 @@ final class EditorAndSettingsUITests: XCTestCase {
         template.typeKey("a", modifierFlags: .command)
         template.typeText("bug-{date}")
 
+        // macOS exposes a SwiftUI Text's string as its value rather than its label.
         let preview = window.staticTexts["settings.filenamePreview"]
         let expectation = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "label BEGINSWITH 'bug-20' AND label ENDSWITH '.jpg'"),
+            predicate: NSPredicate(format: "value BEGINSWITH 'bug-20' AND value ENDSWITH '.jpg'"),
             object: preview
         )
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed, "preview was \(preview.label)")
+        let result = XCTWaiter().wait(for: [expectation], timeout: 5)
+        XCTAssertEqual(result, .completed, "preview value: \(String(describing: preview.value)), label: \(preview.label)")
     }
 }

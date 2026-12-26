@@ -1,5 +1,11 @@
 # Changelog
 
+## [v2026.1226.0](https://github.com/tokuhirom/ShotShot/compare/v2026.1219.0...v2026.1226.0) - 2026-12-26
+- Publish releases only after all assets are attached (Immutable Releases) by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/55
+- Make signing and notarization testable and report why they fail by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/57
+- Run CI on Intel macOS runners by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/59
+- Add AccentColor to the asset catalog by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/58
+
 ## [v2026.1219.0](https://github.com/tokuhirom/ShotShot/compare/v2026.610.1...v2026.1219.0) - 2026-12-19
 - Run tagpr with GITHUB_TOKEN instead of a GitHub App by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/52
 

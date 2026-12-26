@@ -1,0 +1,94 @@
+import AVFoundation
+import CoreVideo
+import ImageIO
+import Testing
+@testable import ShotShot
+
+/// Exercises the recording writer and GIF export with synthetic frames
+/// (no Screen Recording permission needed).
+struct VideoPipelineTests {
+    private static let width = 160
+    private static let height = 120
+    private static let fps: Int32 = 10
+    private static let frameCount = 20  // 2 seconds
+
+    private static func temporaryURL(_ ext: String) -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent("shotshot-test-\(UUID().uuidString)")
+            .appendingPathExtension(ext)
+    }
+
+    /// Writes `frameCount` solid-color frames with the app's recording writer.
+    private static func writeTestMovie() async throws -> URL {
+        let url = temporaryURL("mp4")
+        let recordingWriter = try RecordingManager.makeAssetWriter(outputURL: url, width: width, height: height)
+        let writer = recordingWriter.writer
+        let input = recordingWriter.input
+        let adaptor = recordingWriter.adaptor
+        #expect(writer.startWriting())
+        writer.startSession(atSourceTime: .zero)
+
+        for index in 0..<frameCount {
+            while !input.isReadyForMoreMediaData {
+                try await Task.sleep(nanoseconds: 5_000_000)
+            }
+            var buffer: CVPixelBuffer?
+            CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_32BGRA, nil, &buffer)
+            let pixelBuffer = try #require(buffer)
+            CVPixelBufferLockBaseAddress(pixelBuffer, [])
+            let base = try #require(CVPixelBufferGetBaseAddress(pixelBuffer))
+            memset(base, Int32(index * 12), CVPixelBufferGetDataSize(pixelBuffer))
+            CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
+            let time = CMTime(value: CMTimeValue(index), timescale: fps)
+            #expect(adaptor.append(pixelBuffer, withPresentationTime: time))
+        }
+
+        input.markAsFinished()
+        await writer.finishWriting()
+        #expect(writer.status == .completed)
+        return url
+    }
+
+    @Test func recordingWriterProducesH264InAnMP4Container() async throws {
+        let url = try await Self.writeTestMovie()
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        // ISO base media file: bytes 4..<8 are "ftyp", followed by a non-QuickTime brand.
+        let header = try FileHandle(forReadingFrom: url).read(upToCount: 12) ?? Data()
+        #expect(String(bytes: header[4..<8], encoding: .ascii) == "ftyp")
+        #expect(String(bytes: header[8..<12], encoding: .ascii) != "qt  ")
+
+        let asset = AVURLAsset(url: url)
+        let track = try #require(try await asset.loadTracks(withMediaType: .video).first)
+        let formats = try await track.load(.formatDescriptions)
+        #expect(formats.first.map(CMFormatDescriptionGetMediaSubType) == kCMVideoCodecType_H264)
+        let size = try await track.load(.naturalSize)
+        #expect(size == CGSize(width: Self.width, height: Self.height))
+    }
+
+    @Test func gifExportSamplesFramesAndScalesDown() async throws {
+        let movie = try await Self.writeTestMovie()
+        let gif = Self.temporaryURL("gif")
+        defer {
+            try? FileManager.default.removeItem(at: movie)
+            try? FileManager.default.removeItem(at: gif)
+        }
+
+        try await VideoExporter.convertMP4ToGIF(source: movie, destination: gif, fps: 5, maxWidth: 80)
+
+        let source = try #require(CGImageSourceCreateWithURL(gif as CFURL, nil))
+        let count = CGImageSourceGetCount(source)
+        #expect((9...10).contains(count), "2 s at 5 fps should give about 10 frames, got \(count)")
+        let firstFrame = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(firstFrame.width == 80)
+        #expect(firstFrame.height == 60)
+    }
+
+    @Test func codecIsH264UnlessTheSizeExceedsItsLimit() {
+        #expect(RecordingManager.codec(width: 1920, height: 1080) == .h264)
+        #expect(RecordingManager.codec(width: 4096, height: 2304) == .h264)
+        #expect(RecordingManager.codec(width: 1080, height: 1920) == .h264)
+        #expect(RecordingManager.codec(width: 5120, height: 1440) == .hevc)
+        #expect(RecordingManager.codec(width: 3000, height: 3000) == .hevc)
+    }
+}

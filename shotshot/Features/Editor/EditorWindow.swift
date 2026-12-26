@@ -146,8 +146,8 @@ struct EditorWindow: View {
                             .foregroundColor(.secondary)
                     }
                 }
-            } else if viewModel.selectedTool == .select {
-                // Select tool: show nothing
+            } else if viewModel.selectedTool == .select || viewModel.selectedTool == .highlight {
+                // Select and highlight: no options
                 EmptyView()
             } else if viewModel.selectedTool == .mosaic {
                 // Mosaic: type selection
@@ -519,6 +519,9 @@ enum ToolType: CaseIterable {
     case crop
     case arrow
     case rectangle
+    case ellipse
+    case line
+    case highlight
     case text
     case stepMarker
     case mosaic
@@ -532,6 +535,9 @@ enum ToolType: CaseIterable {
         case .text: return "text"
         case .mosaic: return "mosaic"
         case .stepMarker: return "stepMarker"
+        case .line: return "line"
+        case .ellipse: return "ellipse"
+        case .highlight: return "highlight"
         }
     }
 
@@ -544,6 +550,9 @@ enum ToolType: CaseIterable {
         case "text": return .text
         case "mosaic": return .mosaic
         case "stepMarker": return .stepMarker
+        case "line": return .line
+        case "ellipse": return .ellipse
+        case "highlight": return .highlight
         default: return .select
         }
     }
@@ -557,6 +566,9 @@ enum ToolType: CaseIterable {
         case .text: return "textformat"
         case .mosaic: return "checkerboard.rectangle"
         case .stepMarker: return "1.circle.fill"
+        case .line: return "line.diagonal"
+        case .ellipse: return "circle"
+        case .highlight: return "highlighter"
         }
     }
 
@@ -569,6 +581,9 @@ enum ToolType: CaseIterable {
         case .text: return NSLocalizedString("tool.text", comment: "")
         case .mosaic: return NSLocalizedString("tool.mosaic", comment: "")
         case .stepMarker: return NSLocalizedString("tool.step_marker", comment: "")
+        case .line: return NSLocalizedString("tool.line", comment: "")
+        case .ellipse: return NSLocalizedString("tool.ellipse", comment: "")
+        case .highlight: return NSLocalizedString("tool.highlight", comment: "")
         }
     }
 }

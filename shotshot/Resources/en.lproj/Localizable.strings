@@ -125,6 +125,9 @@
 "tool.text" = "Text";
 "tool.mosaic" = "Mosaic";
 "tool.step_marker" = "Step Number";
+"tool.line" = "Line";
+"tool.ellipse" = "Ellipse";
+"tool.highlight" = "Highlight";
 "mosaic.pixelate_fine" = "Pixelate (Fine)";
 "mosaic.pixelate_coarse" = "Pixelate (Coarse)";
 "mosaic.blur" = "Blur";

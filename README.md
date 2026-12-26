@@ -1,6 +1,6 @@
 # ShotShot
 
-A screenshot & screen recording tool for macOS. Capture a selected region, annotate with arrows, rectangles, text, and mosaic, or record your screen as MP4/GIF.
+A screenshot & screen recording tool for macOS. Capture a selected region, annotate with arrows, shapes, highlights, text, numbered steps, and mosaic, or record your screen as MP4/GIF.
 
 ![ShotShot](image.png)
 
@@ -30,8 +30,11 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 - **Crop**: Trim unwanted areas from the image
 - **Arrow**: Customizable color and thickness with white outline
 - **Rectangle**: Toggle rounded/sharp corners, customizable color and thickness
+- **Ellipse** / **Line**: Customizable color and thickness with white outline
+- **Highlight**: Translucent marker over text, which stays readable
 - **Text**: Adjustable font size and color with white outline
-- **Mosaic**: Pixelate selected areas
+- **Step Number**: Numbered markers (1, 2, 3, …) for step-by-step guides
+- **Mosaic**: Pixelate or blur selected areas
 
 ### Editing
 - **Undo/Redo**: Full undo and redo support

@@ -187,3 +187,56 @@ struct AnnotationRenderingTests {
         return count
     }
 }
+
+struct ShapeRenderingTests {
+    @Test func lineDrawsBetweenItsEndsOnly() {
+        let canvas = Canvas(width: 100, height: 100)
+        let annotation = Annotation(type: .line, startPoint: CGPoint(x: 10, y: 50), endPoint: CGPoint(x: 90, y: 50), color: .red, lineWidth: 4)
+
+        ShapeTool.draw(annotation, in: canvas.context, imageSize: canvas.size)
+
+        #expect(canvas.pixel(x: 50, y: 50).isRed)
+        #expect(canvas.pixel(x: 50, y: 46).isWhite)   // outline
+        #expect(canvas.pixel(x: 50, y: 30).isBlack)
+        #expect(canvas.pixel(x: 97, y: 50).isBlack)   // past the end: no arrowhead, no overshoot
+    }
+
+    @Test func ellipseStrokesItsOutlineAndLeavesCornersAndCenterEmpty() {
+        let canvas = Canvas(width: 100, height: 100)
+        let annotation = Annotation(type: .ellipse, startPoint: CGPoint(x: 10, y: 20), endPoint: CGPoint(x: 90, y: 80), color: .red, lineWidth: 4)
+
+        ShapeTool.draw(annotation, in: canvas.context, imageSize: canvas.size)
+
+        #expect(canvas.pixel(x: 50, y: 20).isRed)     // top of the ellipse
+        #expect(canvas.pixel(x: 10, y: 50).isRed)     // left of the ellipse
+        #expect(canvas.pixel(x: 50, y: 50).isBlack)   // center
+        #expect(canvas.pixel(x: 12, y: 22).isBlack)   // bounding-box corner is outside the ellipse
+    }
+
+    @Test func highlightTintsItsAreaAndKeepsTheContentVisible() {
+        let canvas = Canvas(width: 100, height: 100, fill: CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        canvas.context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        canvas.context.fill(CGRect(x: 40, y: 0, width: 4, height: 100))  // dark "text" under the highlight
+        let annotation = Annotation(
+            type: .highlight, startPoint: CGPoint(x: 20, y: 20), endPoint: CGPoint(x: 80, y: 60),
+            color: NSColor(srgbRed: 1, green: 1, blue: 0, alpha: 1)
+        )
+
+        ShapeTool.draw(annotation, in: canvas.context, imageSize: canvas.size)
+
+        let tinted = canvas.pixel(x: 60, y: 40)
+        #expect(tinted.red > 235 && tinted.green > 235 && tinted.blue < 200, "white turns yellowish, got \(tinted)")
+        #expect(canvas.pixel(x: 41, y: 40).isBlack, "multiply keeps dark content dark")
+        #expect(canvas.pixel(x: 60, y: 10).isWhite, "outside the highlight is untouched")
+    }
+
+    @Test(arguments: [AnnotationType.line, .ellipse, .highlight])
+    func tinyShapesDrawNothing(type: AnnotationType) {
+        let canvas = Canvas(width: 50, height: 50)
+        let annotation = Annotation(type: type, startPoint: CGPoint(x: 20, y: 20), endPoint: CGPoint(x: 21, y: 21), color: .red)
+
+        ShapeTool.draw(annotation, in: canvas.context, imageSize: canvas.size)
+
+        #expect(canvas.countPixels(in: CGRect(x: 0, y: 0, width: 50, height: 50)) { !$0.isBlack } == 0)
+    }
+}

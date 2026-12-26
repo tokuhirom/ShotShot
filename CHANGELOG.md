@@ -1,5 +1,45 @@
 # Changelog
 
+## [v2026.1226.1](https://github.com/tokuhirom/ShotShot/compare/v2026.1226.0...v2026.1226.1) - 2026-12-26
+- Remove duplicated and phantom sections from CHANGELOG.md by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/76
+- Make AGENTS.md canonical, drop the task list, sync architecture by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/77
+- Add a unit test target and run tests in CI by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/78
+- Cap the editor undo stack at 50 states by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/79
+- Add annotation rendering tests; fix exported text position by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/82
+- Fix scroll capture dropping small overlaps and duplicating tiny scrolls by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/87
+- Keep unit tests from changing the developer's own settings by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/88
+- CI: run lint on Linux, cancel outdated PR runs, document tool pinning by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/89
+- Add ADRs for scroll capture, recording, tests and Debug build identity by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/91
+- Record real MP4 files with H.264 by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/92
+- Give the Debug build its own bundle ID and URL scheme by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/90
+- Add XCUITest smoke tests and run them in CI by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/94
+- Support JPEG/HEIC output, a quality setting and filename templates by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/93
+- Make GIF frame rate and size configurable by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/96
+- Show the configured capture hotkey in the menu bar by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/75
+- Exclude all of ShotShot's windows from every capture path by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/85
+- Add a numbered step marker annotation tool by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/86
+- Register all four shortcuts as configurable global hotkeys by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/80
+- Add line, ellipse and highlight annotation tools by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/99
+- Launch the app with open in run.sh by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/98
+- Tell the user when saving a capture fails by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/101
+- Fix scroll detection comparing alpha instead of blue by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/100
+- Split the editor's canvas and view model into smaller units by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/102
+- Capture a clicked window by itself with shadow and rounded corners by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/104
+- Add an option to show mouse clicks in recordings by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/105
+- Test hotkey validation, the key map and modifier conversion by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/106
+- Add UI tests for editor mouse interactions by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/107
+- Add a local end-to-end harness for the real capture paths by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/109
+- Fix editor interaction UI tests on CI by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/108
+- Fix setup-signing.sh exiting silently while creating the identity by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/110
+- Keep access to the chosen save folder across launches by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/111
+- Capture in sRGB and keep window shadows at full size by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/112
+- Turn window capture shadows off by default by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/113
+- Make scroll-capture stitching fast by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/115
+- Snap capture selections to the pixel grid by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/114
+- Let clicks through the recording indicator by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/116
+- Run UI tests locally only, and release from an Intel runner by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/117
+- Remove the "Show mouse clicks" recording option by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/119
+
 ## [v2026.1226.0](https://github.com/tokuhirom/ShotShot/compare/v2026.1219.0...v2026.1226.0) - 2026-12-26
 - Publish releases only after all assets are attached (Immutable Releases) by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/55
 - Make signing and notarization testable and report why they fail by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/57

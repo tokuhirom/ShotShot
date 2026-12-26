@@ -14,6 +14,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var keyEventMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        // scripts/run.sh sends stdout to a log file, where print() output would otherwise
+        // be block-buffered and show up only when the app quits.
+        setvbuf(stdout, nil, _IOLBF, 0)
+        #endif
+
         // When hosting unit tests, skip the menu bar item and global hotkey setup.
         if AppSettings.isRunningTests {
             return

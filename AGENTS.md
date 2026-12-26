@@ -67,7 +67,7 @@ When launched via `./scripts/run.sh`, crash logs are displayed automatically.
 
 ### App Logs
 
-Running via `./scripts/run.sh` saves log files to `./logs/`.
+Running via `./scripts/run.sh` saves log files to `./logs/` and follows them on the console. The script launches the app with `open` (LaunchServices), not as a child of the shell, so permissions such as Screen Recording apply to the Debug app itself, not to the terminal. It refuses to start while that build is already running; Ctrl-C stops following the log but leaves the app running.
 
 `print()` may not produce output in macOS GUI apps. Use `NSLog()` for important logs.
 

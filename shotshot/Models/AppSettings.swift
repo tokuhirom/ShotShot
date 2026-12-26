@@ -125,6 +125,7 @@ final class AppSettings {
         static let filenameTemplate = "filenameTemplate"
         static let gifFrameRate = "gifFrameRate"
         static let gifMaxWidth = "gifMaxWidth"
+        static let showMouseClicks = "showMouseClicks"
     }
 
     // Default values
@@ -209,6 +210,11 @@ final class AppSettings {
     /// Maximum GIF width in pixels; 0 keeps the recorded size.
     var gifMaxWidth: Int = 640 {
         didSet { defaults.set(gifMaxWidth, forKey: Keys.gifMaxWidth) }
+    }
+
+    /// Draw a circle around the cursor on clicks in screen recordings.
+    var showMouseClicks: Bool = false {
+        didSet { defaults.set(showMouseClicks, forKey: Keys.showMouseClicks) }
     }
 
     /// A new filename (without extension) from the configured template.
@@ -302,5 +308,6 @@ final class AppSettings {
         } else {
             self.gifMaxWidth = 640
         }
+        self.showMouseClicks = defaults.bool(forKey: Keys.showMouseClicks)
     }
 }

@@ -34,4 +34,14 @@ struct AppSettingsTests {
         #expect(suite?.integer(forKey: "gifFrameRate") == 15)
         #expect(suite?.object(forKey: "gifMaxWidth") as? Int == 0)
     }
+
+    @Test func showMouseClicksPersists() {
+        let settings = AppSettings.shared
+        let original = settings.showMouseClicks
+        defer { settings.showMouseClicks = original }
+
+        settings.showMouseClicks = true
+
+        #expect(UserDefaults(suiteName: AppSettings.testDefaultsSuiteName)?.bool(forKey: "showMouseClicks") == true)
+    }
 }

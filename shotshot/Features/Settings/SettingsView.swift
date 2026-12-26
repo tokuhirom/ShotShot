@@ -81,6 +81,11 @@ struct GeneralSettingsView: View {
                 }
             }
 
+            Section("settings.recording_section") {
+                Toggle("settings.show_mouse_clicks", isOn: $viewModel.showMouseClicks)
+                    .accessibilityIdentifier("settings.showMouseClicks")
+            }
+
             Section("settings.gif_section") {
                 Picker("settings.gif_frame_rate", selection: $viewModel.gifFrameRate) {
                     ForEach(AppSettings.gifFrameRates, id: \.self) { rate in

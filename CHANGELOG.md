@@ -1,5 +1,8 @@
 # Changelog
 
+## [v2026.1226.2](https://github.com/tokuhirom/ShotShot/compare/v2026.1226.1...v2026.1226.2) - 2026-12-26
+- Handle static header and footer rows in scroll capture stitching by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/120
+
 ## [v2026.1226.1](https://github.com/tokuhirom/ShotShot/compare/v2026.1226.0...v2026.1226.1) - 2026-12-26
 - Remove duplicated and phantom sections from CHANGELOG.md by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/76
 - Make AGENTS.md canonical, drop the task list, sync architecture by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/77

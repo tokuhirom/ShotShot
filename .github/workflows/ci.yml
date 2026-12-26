@@ -73,8 +73,12 @@ jobs:
         if: failure()
         run: |
           mkdir -p crash-reports
-          cp ~/Library/Logs/DiagnosticReports/*shotshot* crash-reports/ 2>/dev/null || true
+          find ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports -iname '*shotshot*' \
+            -exec cp {} crash-reports/ \; 2>/dev/null || true
           ls -la crash-reports
+          log show --last 15m --style compact --predicate 'process CONTAINS[c] "shotshot"' \
+            > crash-reports/app-log.txt 2>&1 || true
+          tail -n 50 crash-reports/app-log.txt
 
       - name: Upload results
         if: failure()

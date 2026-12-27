@@ -72,7 +72,11 @@ final class ScrollTrackingManager {
             }
         }
 
-        let reason = await endings.first { _ in true } ?? .cancelled
+        var reason = Ending.cancelled
+        for await first in endings {
+            reason = first
+            break
+        }
         if reason != .streamStopped {
             do {
                 try await stream.stopCapture()

@@ -84,6 +84,10 @@ final class MenuBarManager {
 
         menu.addItem(NSMenuItem.separator())
 
+        let aboutItem = NSMenuItem(title: NSLocalizedString("menu.about", comment: ""), action: #selector(aboutAction), keyEquivalent: "")
+        aboutItem.target = self
+        menu.addItem(aboutItem)
+
         let settingsItem = NSMenuItem(title: NSLocalizedString("menu.settings", comment: ""), action: #selector(settingsAction), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
@@ -162,6 +166,12 @@ final class MenuBarManager {
         }
 
         NSWorkspace.shared.open(url)
+    }
+
+    @objc private func aboutAction() {
+        // A menu bar app is not active when its menu is used; bring the panel to the front.
+        NSApp.activate()
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: AppVersion.display, .version: ""])
     }
 
     @objc private func settingsAction() {

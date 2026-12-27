@@ -52,3 +52,19 @@ struct AppSettingsTests {
         // and the grant comes from an open panel, so it is not covered by automated tests.
     }
 }
+
+struct AppVersionTests {
+    @Test func releaseVersionWithBuildNumber() {
+        let info: [String: Any] = ["CFBundleShortVersionString": "2026.1226.1", "CFBundleVersion": "42"]
+        #expect(AppVersion.display(info: info) == "2026.1226.1 (42)")
+    }
+
+    @Test func buildNumberIsLeftOutWhenMissingOrTheSame() {
+        #expect(AppVersion.display(info: ["CFBundleShortVersionString": "1.0"]) == "1.0")
+        #expect(AppVersion.display(info: ["CFBundleShortVersionString": "1.0", "CFBundleVersion": "1.0"]) == "1.0")
+    }
+
+    @Test func missingVersionShowsAPlaceholder() {
+        #expect(AppVersion.display(info: [:]) == "?")
+    }
+}

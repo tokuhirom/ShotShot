@@ -4,16 +4,24 @@ struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
 
     var body: some View {
-        TabView {
-            GeneralSettingsView(viewModel: viewModel)
-                .tabItem {
-                    Label("settings.tab.general", systemImage: "gear")
-                }
+        VStack(spacing: 0) {
+            TabView {
+                GeneralSettingsView(viewModel: viewModel)
+                    .tabItem {
+                        Label("settings.tab.general", systemImage: "gear")
+                    }
 
-            HotkeySettingsView(viewModel: viewModel)
-                .tabItem {
-                    Label("settings.tab.shortcuts", systemImage: "keyboard")
-                }
+                HotkeySettingsView(viewModel: viewModel)
+                    .tabItem {
+                        Label("settings.tab.shortcuts", systemImage: "keyboard")
+                    }
+            }
+            Text(String.localizedStringWithFormat(NSLocalizedString("settings.version_format", comment: ""), AppVersion.display))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .padding(.vertical, 6)
+                .accessibilityIdentifier("settings.version")
         }
         .frame(minWidth: 480, minHeight: 460)
     }

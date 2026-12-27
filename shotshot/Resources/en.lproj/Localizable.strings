@@ -50,6 +50,7 @@
 "menu.record_start" = "Record Screen";
 "menu.record_stop" = "Stop Recording";
 "menu.open_save_folder" = "Open Save Folder";
+"menu.about" = "About ShotShot";
 "menu.settings" = "Settings...";
 "menu.quit" = "Quit ShotShot";
 
@@ -143,3 +144,4 @@
 /* Scroll Capture */
 "scroll.capture_count_format" = "Captures: %d";
 "scroll.processing" = "Stitching images...";
+"settings.version_format" = "ShotShot %@";

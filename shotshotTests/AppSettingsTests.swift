@@ -68,3 +68,47 @@ struct AppVersionTests {
         #expect(AppVersion.display(info: [:]) == "?")
     }
 }
+
+struct SavePathMigrationTests {
+    private let legacy = ["/Users/me/Library/Application Support/ShotShot/Screenshots",
+                          "/Users/me/Library/Containers/com.shotshot.app/Data/Library/Application Support/ShotShot/Screenshots"]
+    private let defaultPath = "/Users/me/Pictures/ShotShot"
+
+    private func resolve(_ stored: String, hasBookmark: Bool = false, writable: Bool = true) -> String {
+        AppSettings.usableSavePath(stored: stored, hasBookmark: hasBookmark, legacyDefaults: legacy,
+                                   defaultPath: defaultPath, isWritable: { _ in writable })
+    }
+
+    @Test func oldDefaultsMoveToPictures() {
+        #expect(resolve(legacy[0]) == defaultPath)
+        #expect(resolve(legacy[1]) == defaultPath)
+        #expect(resolve(legacy[0] + "/") == defaultPath)
+    }
+
+    @Test func aChosenFolderWithABookmarkIsKept() {
+        #expect(resolve("/Users/me/Downloads/shots", hasBookmark: true, writable: false) == "/Users/me/Downloads/shots")
+    }
+
+    @Test func aWritableFolderIsKept() {
+        #expect(resolve("/Users/me/Pictures/Other") == "/Users/me/Pictures/Other")
+    }
+
+    @Test func anUnwritableFolderWithoutABookmarkFallsBack() {
+        // e.g. a folder stored before the app was sandboxed.
+        #expect(resolve("/Users/me/Desktop/shots", writable: false) == defaultPath)
+    }
+
+    @Test func defaultIsInTheRealPicturesFolder() {
+        #expect(AppSettings.defaultSavePath.hasSuffix("/Pictures/ShotShot"))
+        #expect(!AppSettings.defaultSavePath.contains("/Library/Containers/"))
+    }
+
+    @Test func canWriteCreatesTheFolder() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("shotshot-write-\(UUID().uuidString)/nested").path
+        defer { try? FileManager.default.removeItem(atPath: (folder as NSString).deletingLastPathComponent) }
+        #expect(AppSettings.canWrite(to: folder))
+        #expect(FileManager.default.fileExists(atPath: folder))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder).isEmpty)
+        #expect(!AppSettings.canWrite(to: "/System/shotshot-not-writable"))
+    }
+}

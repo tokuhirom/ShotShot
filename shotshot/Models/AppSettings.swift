@@ -153,6 +153,74 @@ final class AppSettings {
         startAccessingSaveFolder(url)
     }
 
+    /// Default save folder: ~/Pictures/ShotShot, which the sandbox lets the app write to
+    /// (com.apple.security.assets.pictures.read-write) and users can find.
+    nonisolated static var defaultSavePath: String {
+        (realHomeDirectory as NSString).appendingPathComponent("Pictures/ShotShot")
+    }
+
+    /// The user's home folder. Inside the sandbox NSHomeDirectory() is the app's container.
+    nonisolated static var realHomeDirectory: String {
+        if let entry = getpwuid(getuid()), let directory = entry.pointee.pw_dir {
+            return String(cString: directory)
+        }
+        return NSHomeDirectory()
+    }
+
+    /// Earlier defaults: Application Support in the home folder (before the app was sandboxed,
+    /// unwritable now) and in the container (hidden from users).
+    nonisolated static var legacyDefaultSavePaths: [String] {
+        var paths = [(realHomeDirectory as NSString).appendingPathComponent("Library/Application Support/ShotShot/Screenshots")]
+        if let appSupport = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true).first {
+            paths.append((appSupport as NSString).appendingPathComponent("ShotShot/Screenshots"))
+        }
+        return paths
+    }
+
+    /// The save folder to use at launch: the stored one, unless it is an old default, or it has
+    /// no bookmark and can't be written to (e.g. a path stored before the app was sandboxed).
+    nonisolated static func usableSavePath(
+        stored: String,
+        hasBookmark: Bool,
+        legacyDefaults: [String],
+        defaultPath: String,
+        isWritable: (String) -> Bool
+    ) -> String {
+        let normalized = URL(fileURLWithPath: stored).standardizedFileURL.path
+        let legacy = legacyDefaults.map { URL(fileURLWithPath: $0).standardizedFileURL.path }
+        if legacy.contains(normalized) { return defaultPath }
+        if hasBookmark || isWritable(stored) { return stored }
+        return defaultPath
+    }
+
+    /// Whether the app can create files in `path`, creating the folder if needed.
+    nonisolated static func canWrite(to path: String) -> Bool {
+        let fileManager = FileManager.default
+        do {
+            try fileManager.createDirectory(atPath: path, withIntermediateDirectories: true)
+            let probe = (path as NSString).appendingPathComponent(".shotshot-write-test-\(UUID().uuidString)")
+            guard fileManager.createFile(atPath: probe, contents: Data()) else { return false }
+            try? fileManager.removeItem(atPath: probe)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private func migrateUnusableSavePath() {
+        let usable = Self.usableSavePath(
+            stored: savePath,
+            hasBookmark: accessedSaveFolder != nil,
+            legacyDefaults: Self.legacyDefaultSavePaths,
+            defaultPath: Self.defaultSavePath,
+            isWritable: Self.canWrite(to:)
+        )
+        guard usable != savePath else { return }
+        NSLog("[AppSettings] Save folder %@ is not usable; switching to %@", savePath, usable)
+        defaults.removeObject(forKey: Keys.savePathBookmark)
+        savePath = usable
+    }
+
     /// Resolves the stored bookmark for the save folder, if any, and starts accessing it.
     private func restoreSaveFolderAccess() {
         guard let bookmark = defaults.data(forKey: Keys.savePathBookmark) else { return }
@@ -284,11 +352,8 @@ final class AppSettings {
             self.defaults = .standard
         }
 
-        let appSupportPath = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true).first ?? "~/Library/Application Support"
-        let defaultSavePath = (appSupportPath as NSString).appendingPathComponent("ShotShot/Screenshots")
-
         // Load existing settings (assign directly to avoid didSet until initial values are set)
-        let storedSavePath = defaults.string(forKey: Keys.savePath) ?? defaultSavePath
+        let storedSavePath = defaults.string(forKey: Keys.savePath) ?? Self.defaultSavePath
         let storedClipboard = defaults.object(forKey: Keys.copyToClipboard) as? Bool ?? true
         let storedTimerSeconds = defaults.integer(forKey: Keys.timerSeconds)
 
@@ -358,5 +423,6 @@ final class AppSettings {
             self.gifMaxWidth = 640
         }
         restoreSaveFolderAccess()
+        migrateUnusableSavePath()
     }
 }

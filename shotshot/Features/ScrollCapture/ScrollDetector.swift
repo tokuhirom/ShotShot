@@ -49,14 +49,12 @@ final class ScrollDetector {
         previousImage = nil
     }
 
-    /// Updates the reference image after a capture
-    func updateReferenceImage() async {
-        do {
-            previousImage = try await captureCurrentState()
-            lastCaptureTime = Date()
-        } catch {
-            NSLog("[ScrollDetector] Failed to update reference image: %@", error.localizedDescription)
-        }
+    /// Uses the frame that was just captured as the reference for detecting the next scroll.
+    /// Taking a fresh screenshot here instead would absorb a scroll that happens between the
+    /// capture and that screenshot, and the frame for it would never be captured.
+    func updateReferenceImage(_ image: CGImage) {
+        previousImage = image
+        lastCaptureTime = Date()
     }
 
     private func checkForChanges() async {

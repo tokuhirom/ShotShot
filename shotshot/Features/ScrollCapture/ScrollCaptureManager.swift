@@ -199,7 +199,7 @@ final class ScrollCaptureManager {
             saveDebugImage(image, index: capturedImages.count)
             overlayWindow?.updateCaptureCount(capturedImages.count)
             overlayWindow?.showCaptureFlash()
-            await scrollDetector?.updateReferenceImage()
+            scrollDetector?.updateReferenceImage(image)
             NSLog("[ScrollCaptureManager] Captured image %d", capturedImages.count)
         } catch {
             NSLog("[ScrollCaptureManager] Failed to capture: %@", error.localizedDescription)
@@ -207,11 +207,26 @@ final class ScrollCaptureManager {
     }
 
     private func finishCapture(selection: CaptureSelection) async throws -> Screenshot {
-        NSLog("[ScrollCaptureManager] Finishing capture with %d images", capturedImages.count)
-        lastFrameCount = capturedImages.count
-
         scrollDetector?.stopMonitoring()
         scrollDetector = nil
+
+        // The last scroll may not have been captured yet (it came within the detector's cooldown,
+        // or while a capture was in progress, and nothing changed after it). Capture what is on
+        // screen now; if it is the same as the last frame, the stitcher drops it as a duplicate.
+        do {
+            let finalImage = try await captureRect(selection)
+            if let last = capturedImages.last,
+               ScrollDetector.difference(between: last, and: finalImage) > 0 {
+                capturedImages.append(finalImage)
+                saveDebugImage(finalImage, index: capturedImages.count)
+                NSLog("[ScrollCaptureManager] Captured final image %d", capturedImages.count)
+            }
+        } catch {
+            NSLog("[ScrollCaptureManager] Failed to capture the final image: %@", error.localizedDescription)
+        }
+
+        NSLog("[ScrollCaptureManager] Finishing capture with %d images", capturedImages.count)
+        lastFrameCount = capturedImages.count
 
         guard !capturedImages.isEmpty else {
             throw CaptureError.captureFailedError("No images captured")

@@ -152,8 +152,9 @@ final class ScrollPageTracker {
 
         // At the end of a page the content bounces: it moves on for a moment, over an empty
         // area, and returns. Leave that area out.
-        let restingEnd = max(latest.position + middleEnd - deepest.position, start)
-        if restingEnd < middleEnd, Self.isFeatureless(frame, rows: restingEnd..<middleEnd) {
+        let bounce = deepest.position - latest.position
+        let restingEnd = max(middleEnd - bounce, start)
+        if bounce > 0, bounce < middleEnd / 3, restingEnd < middleEnd, Self.isFeatureless(frame, rows: restingEnd..<middleEnd) {
             appendRows(start..<restingEnd, of: frame)
             appendRows(middleEnd..<frame.height, of: frame)
         } else {

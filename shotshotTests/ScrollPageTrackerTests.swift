@@ -181,6 +181,15 @@ struct ScrollPageTrackerTests {
         #expect(Self.firstWrongRow(image, page, height: 1200) == nil)
     }
 
+    /// Scrolling back up on purpose is not a bounce, even when the page ends with a margin.
+    @Test func marginAtTheEndIsKeptWhenScrollingBack() throws {
+        var page = Page.article(height: 1200)
+        page.fill(x: 0, y: 1100, width: page.width, height: 100, color: [255, 255, 255])
+        let down = Array(stride(from: 0, through: 700, by: 70))
+        let image = try #require(Self.track(page, down + [600, 500, 400]).finish())
+        #expect(Self.firstWrongRow(image, page, height: 1200) == nil)
+    }
+
     // MARK: - Pages with little to go by
 
     @Test func tableWithSimilarRowsIsPutTogether() throws {

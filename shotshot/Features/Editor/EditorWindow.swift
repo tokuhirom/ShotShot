@@ -342,8 +342,25 @@ struct EditorWindow: View {
             Text(viewModel.statusMessage)
                 .foregroundColor(.secondary)
                 .font(.caption)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .help(viewModel.statusMessage)
 
             Spacer()
+
+            Button(action: { viewModel.copyToClipboard() }) {
+                Label("editor.copy", systemImage: "doc.on.doc")
+            }
+            .buttonStyle(.bordered)
+            .help(NSLocalizedString("editor.copy_help", comment: ""))
+            .accessibilityIdentifier("editor.copy")
+
+            Button(action: { viewModel.saveAs() }) {
+                Label("editor.save_as", systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(.bordered)
+            .help(NSLocalizedString("editor.save_as_help", comment: ""))
+            .accessibilityIdentifier("editor.saveAs")
 
             Button("common.cancel") {
                 viewModel.cancel()

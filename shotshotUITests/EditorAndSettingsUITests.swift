@@ -22,6 +22,8 @@ final class EditorAndSettingsUITests: XCTestCase {
         for tool in ["select", "crop", "arrow", "rectangle", "ellipse", "line", "highlight", "text", "mosaic", "stepMarker"] {
             XCTAssertTrue(window.buttons["tool.\(tool)"].exists, "tool button \(tool) should exist")
         }
+        XCTAssertTrue(window.buttons["editor.copy"].exists, "Copy button should be visible")
+        XCTAssertTrue(window.buttons["editor.saveAs"].exists, "Save As button should be visible")
     }
 
     func testSelectingAToolMarksItSelected() {

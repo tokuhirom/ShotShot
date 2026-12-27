@@ -50,6 +50,7 @@
 "menu.record_start" = "画面を録画する";
 "menu.record_stop" = "録画を停止する";
 "menu.open_save_folder" = "保存先を開く";
+"menu.about" = "ShotShot について";
 "menu.settings" = "設定...";
 "menu.quit" = "ShotShot を終了";
 
@@ -143,3 +144,4 @@
 /* Scroll Capture */
 "scroll.capture_count_format" = "キャプチャ数: %d";
 "scroll.processing" = "画像を結合中...";
+"settings.version_format" = "ShotShot %@";

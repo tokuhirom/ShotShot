@@ -61,6 +61,10 @@ jobs:
 
       - name: Build Release
         run: |
+          # The release tag without its "v" (e.g. 2026.1226.1); a manual run without a tag
+          # (signing test) gets 0.0.0.
+          VERSION="${TAG#v}"
+          VERSION="${VERSION:-0.0.0}"
           xcodebuild build \
             -project shotshot.xcodeproj \
             -scheme shotshot \
@@ -71,7 +75,9 @@ jobs:
             DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" \
             CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
             OTHER_CODE_SIGN_FLAGS="--timestamp" \
-            ONLY_ACTIVE_ARCH=NO
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
       - name: Check that the app is universal
         run: |
@@ -83,6 +89,17 @@ jobs:
               *) echo "::error::the app has no $arch slice"; exit 1 ;;
             esac
           done
+
+      - name: Check the app version
+        if: env.TAG != ''
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" \
+            build/Build/Products/Release/ShotShot.app/Contents/Info.plist)
+          echo "CFBundleShortVersionString: $version"
+          if [ "$version" != "${TAG#v}" ]; then
+            echo "::error::the app version $version does not match the tag $TAG"
+            exit 1
+          fi
 
       - name: Create zip for Notarization
         run: |

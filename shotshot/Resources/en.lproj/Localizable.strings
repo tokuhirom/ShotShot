@@ -50,6 +50,9 @@
 "menu.record_start" = "Record Screen";
 "menu.record_stop" = "Stop Recording";
 "menu.open_save_folder" = "Open Save Folder";
+"menu.open_save_folder_failed.title" = "Can’t open the save folder";
+"menu.open_save_folder_failed.message_format" = "%@\n\n%@\n\nChoose a save folder in Settings.";
+"menu.open_save_folder_failed.choose" = "Open Settings";
 "menu.about" = "About ShotShot";
 "menu.settings" = "Settings...";
 "menu.quit" = "Quit ShotShot";

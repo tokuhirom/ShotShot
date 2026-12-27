@@ -147,6 +147,8 @@
 /* Scroll Capture */
 "scroll.capture_count_format" = "Captures: %d";
 "scroll.processing" = "Stitching images...";
+"scroll.done" = "Done";
+"scroll.hint" = "Scroll to capture more";
 "settings.version_format" = "ShotShot %@";
 "editor.copy" = "Copy";
 "editor.copy_help" = "Copy the image to the clipboard (⌘C)";

@@ -147,6 +147,8 @@
 /* Scroll Capture */
 "scroll.capture_count_format" = "キャプチャ数: %d";
 "scroll.processing" = "画像を結合中...";
+"scroll.done" = "完了";
+"scroll.hint" = "スクロールして続きをキャプチャ";
 "settings.version_format" = "ShotShot %@";
 "editor.copy" = "コピー";
 "editor.copy_help" = "画像をクリップボードにコピー (⌘C)";

@@ -72,7 +72,7 @@ summary() {
     local failed=0 i
     for i in "${!NAMES[@]}"; do
         printf '%-30s %s  %s\n' "${NAMES[$i]}" "${STATUSES[$i]}" "${DETAILS[$i]}"
-        [ "${STATUSES[$i]}" != "PASS" ] && failed=$((failed + 1))
+        case "${STATUSES[$i]}" in PASS|SKIP) ;; *) failed=$((failed + 1)) ;; esac
     done
     echo
     if [ "$failed" -eq 0 ]; then
@@ -93,6 +93,7 @@ compile() {  # source binary
 }
 compile "$SCRIPT_DIR/Fixture.swift" "$WORK/fixture"
 compile "$SCRIPT_DIR/Check.swift" "$WORK/check"
+compile "$SCRIPT_DIR/ScrollEvents.swift" "$WORK/scroll-events"
 
 # Checks a checker invocation; logs go to $OUT/<name>.check.log.
 run_check() {  # name checker-args...
@@ -308,6 +309,33 @@ if wait_result scroll-capture 30 "$out"; then
         record scroll-capture PASS "$frames frames stitched"
     else
         record scroll-capture FAIL "$frames frames; checker failed, see $OUT/scroll-capture.check.log"
+    fi
+fi
+
+echo "=== Scroll capture with real scroll events ==="
+# The fixture is scrolled by scroll-wheel events posted through the window server at the center
+# of its scroll view, as a trackpad would. This catches anything over the selection (such as
+# ShotShot's own overlay) swallowing the events. It moves the mouse pointer.
+kill -USR2 "$FIXTURE_PID"
+sleep 0.5
+out="$OUT/scroll-events.png"
+center_x=$(echo "$(jsonval scroll.x) + $(jsonval scroll.w) / 2" | bc -l)
+center_y=$(echo "$(jsonval scroll.y) + $(jsonval scroll.h) / 2" | bc -l)
+send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=10&$DISPLAY_ARG&out=$out" "$out"
+sleep 1.5  # initial capture and the overlay
+"$WORK/scroll-events" "$center_x" "$center_y" 14 80 0.4 > "$OUT/scroll-events.log" 2>&1
+status=$?
+if [ "$status" -eq 2 ]; then
+    record scroll-capture-events SKIP "posting scroll events needs Accessibility permission for this terminal"
+    for _ in $(seq 120); do [ -f "$out.result.json" ] && break; sleep 0.25; done  # let the capture end
+elif [ "$status" -ne 0 ]; then
+    record scroll-capture-events FAIL "scroll-events failed ($status), see $OUT/scroll-events.log"
+elif wait_result scroll-capture-events 30 "$out"; then
+    frames=$(plutil -extract scrollFrames raw -o - "$out.result.json")
+    if run_check scroll-capture-events scroll "$OUT/fixture.json" "$out"; then
+        record scroll-capture-events PASS "$frames frames stitched"
+    else
+        record scroll-capture-events FAIL "$frames frames; checker failed, see $OUT/scroll-capture-events.check.log"
     fi
 fi
 

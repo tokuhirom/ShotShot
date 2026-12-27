@@ -1,5 +1,6 @@
 #!/bin/bash
-# Local end-to-end test of the real capture paths (region, window, recording, scroll capture).
+# Local end-to-end test of the real capture paths (region, window, recording, scroll capture
+# in both modes).
 #
 # Needs Screen Recording permission for the e2e build of ShotShot, so it cannot run in CI.
 # Run scripts/e2e/setup-signing.sh once first so that permission survives rebuilds.
@@ -295,49 +296,70 @@ if fire recording 40 "${URL_BASE}record?rect=$CONTENT_RECT&duration=3&$DISPLAY_A
     fi
 fi
 
-echo "=== Scroll capture ==="
-kill -USR2 "$FIXTURE_PID"  # back to the top, in front
-sleep 0.5
-out="$OUT/scroll.png"
-# The fixture scrolls 80 pt every 0.4 s for about 5 s; finish well after it stops.
-send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=9&$DISPLAY_ARG&out=$out" "$out"
-sleep 1.5  # initial capture
-kill -USR1 "$FIXTURE_PID"
-if wait_result scroll-capture 30 "$out"; then
+# Checks a finished scroll capture against the fixture's rows.
+check_scroll() {  # name out
+    local name="$1" out="$2"
+    wait_result "$name" 30 "$out" || return
+    local frames
     frames=$(plutil -extract scrollFrames raw -o - "$out.result.json")
-    if run_check scroll-capture scroll "$OUT/fixture.json" "$out"; then
-        record scroll-capture PASS "$frames frames stitched"
+    if [ "$(plutil -extract scrollIncomplete raw -o - "$out.result.json" 2>/dev/null)" = "true" ]; then
+        record "$name" FAIL "$frames frames; the app lost the position on the page"
+    elif run_check "$name" scroll "$OUT/fixture.json" "$out"; then
+        record "$name" PASS "$frames frames stitched"
     else
-        record scroll-capture FAIL "$frames frames; checker failed, see $OUT/scroll-capture.check.log"
+        record "$name" FAIL "$frames frames; checker failed, see $OUT/$name.check.log"
     fi
-fi
+}
+
+# Scroll capture while the fixture scrolls itself, 80 pt every 0.4 s for about 5 s.
+scroll_case() {  # name url-suffix
+    local name="$1" out="$OUT/$1.png"
+    kill -USR2 "$FIXTURE_PID"  # back to the top, in front
+    sleep 0.5
+    # Finish well after the fixture stops.
+    send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=9&$DISPLAY_ARG&out=$out$2" "$out"
+    sleep 1.5  # initial capture
+    kill -USR1 "$FIXTURE_PID"
+    check_scroll "$name" "$out"
+}
+
+# Scroll capture while the fixture is scrolled by scroll-wheel events posted through the window
+# server at the center of its scroll view, as a trackpad would. This catches anything over the
+# selection (such as ShotShot's own overlay) swallowing the events. It moves the mouse pointer.
+scroll_events_case() {  # name url-suffix duration "steps points-per-step seconds"...
+    local name="$1" suffix="$2" duration="$3" out="$OUT/$1.png" center_x center_y status=0 gesture
+    shift 3
+    kill -USR2 "$FIXTURE_PID"
+    sleep 0.5
+    center_x=$(echo "$(jsonval scroll.x) + $(jsonval scroll.w) / 2" | bc -l)
+    center_y=$(echo "$(jsonval scroll.y) + $(jsonval scroll.h) / 2" | bc -l)
+    send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=$duration&$DISPLAY_ARG&out=$out$suffix" "$out"
+    sleep 1.5  # initial capture and the overlay
+    for gesture in "$@"; do
+        # shellcheck disable=SC2086  # a gesture is three arguments
+        "$WORK/scroll-events" "$center_x" "$center_y" $gesture >> "$OUT/$name.log" 2>&1
+        status=$?
+        [ "$status" -eq 0 ] || break
+    done
+    if [ "$status" -eq 2 ]; then
+        record "$name" SKIP "posting scroll events needs Accessibility permission for this terminal"
+        for _ in $(seq 120); do [ -f "$out.result.json" ] && break; sleep 0.25; done  # let the capture end
+    elif [ "$status" -ne 0 ]; then
+        record "$name" FAIL "scroll-events failed ($status), see $OUT/$name.log"
+    else
+        check_scroll "$name" "$out"
+    fi
+}
+
+echo "=== Scroll capture ==="
+scroll_case scroll-capture ""
+scroll_case scroll-tracking "&mode=tracking"
 
 echo "=== Scroll capture with real scroll events ==="
-# The fixture is scrolled by scroll-wheel events posted through the window server at the center
-# of its scroll view, as a trackpad would. This catches anything over the selection (such as
-# ShotShot's own overlay) swallowing the events. It moves the mouse pointer.
-kill -USR2 "$FIXTURE_PID"
-sleep 0.5
-out="$OUT/scroll-events.png"
-center_x=$(echo "$(jsonval scroll.x) + $(jsonval scroll.w) / 2" | bc -l)
-center_y=$(echo "$(jsonval scroll.y) + $(jsonval scroll.h) / 2" | bc -l)
-send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=10&$DISPLAY_ARG&out=$out" "$out"
-sleep 1.5  # initial capture and the overlay
-"$WORK/scroll-events" "$center_x" "$center_y" 14 80 0.4 > "$OUT/scroll-events.log" 2>&1
-status=$?
-if [ "$status" -eq 2 ]; then
-    record scroll-capture-events SKIP "posting scroll events needs Accessibility permission for this terminal"
-    for _ in $(seq 120); do [ -f "$out.result.json" ] && break; sleep 0.25; done  # let the capture end
-elif [ "$status" -ne 0 ]; then
-    record scroll-capture-events FAIL "scroll-events failed ($status), see $OUT/scroll-events.log"
-elif wait_result scroll-capture-events 30 "$out"; then
-    frames=$(plutil -extract scrollFrames raw -o - "$out.result.json")
-    if run_check scroll-capture-events scroll "$OUT/fixture.json" "$out"; then
-        record scroll-capture-events PASS "$frames frames stitched"
-    else
-        record scroll-capture-events FAIL "$frames frames; checker failed, see $OUT/scroll-capture-events.check.log"
-    fi
-fi
+scroll_events_case scroll-capture-events "" 10 "14 80 0.4"
+scroll_events_case scroll-tracking-events "&mode=tracking" 10 "14 80 0.4"
+# Steps far below a tenth of the height, with a stretch back up in between.
+scroll_events_case scroll-tracking-slow "&mode=tracking" 16 "50 12 0.02" "15 -12 0.02" "60 12 0.02"
 
 echo "=== Own windows are excluded ==="
 kill -USR2 "$FIXTURE_PID"

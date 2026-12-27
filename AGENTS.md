@@ -45,7 +45,7 @@ scripts/e2e/run.sh --selftest  # test only the checker on generated images (no p
 
 - It opens a fixture window with a known pattern (`scripts/e2e/Fixture.swift`), drives the app with Debug-only automation URLs (`shotshot-debug://capture?rect=x,y,w,h&out=/abs/path.png`, see `shotshot/App/AutomationRequest.swift`) that skip the selection overlay and the editor, and checks the files with `scripts/e2e/Check.swift`.
 - The app is sandboxed, so outputs and logs go to `~/Pictures/ShotShot-e2e/<timestamp>/`.
-- Scroll capture is tested twice: once with the fixture scrolling itself, and once with real scroll-wheel events posted at the selection (`scripts/e2e/ScrollEvents.swift`), which catches overlays that swallow scrolling. The second moves the mouse pointer and needs Accessibility permission for the terminal; without it, that case is reported as SKIP.
+- Scroll capture is tested in both modes (`&mode=tracking` selects the tracking one), each with the fixture scrolling itself and with real scroll-wheel events posted at the selection (`scripts/e2e/ScrollEvents.swift`), which catches overlays that swallow scrolling. The cases with events move the mouse pointer and need Accessibility permission for the terminal; without it, they are reported as SKIP.
 - It refuses to run while another Debug ShotShot is running, and quits only the copy it started.
 
 ## Debug vs. distributed builds

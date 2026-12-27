@@ -47,6 +47,7 @@
 "menu.capture" = "スクリーンショットを撮る";
 "menu.timer_capture_format" = "タイマーで撮る（%d秒）";
 "menu.scroll_capture" = "スクロールキャプチャ (Experimental)";
+"menu.scroll_tracking" = "スクロールキャプチャ (追跡, Experimental)";
 "menu.record_start" = "画面を録画する";
 "menu.record_stop" = "録画を停止する";
 "menu.open_save_folder" = "保存先を開く";
@@ -149,6 +150,9 @@
 "scroll.processing" = "画像を結合中...";
 "scroll.done" = "完了";
 "scroll.hint" = "スクロールして続きをキャプチャ";
+"scroll.page_height_format" = "高さ: %d px";
+"scroll.lost_hint" = "位置を見失いました。少し戻して、ゆっくり進めてください";
+"scroll.incomplete" = "ページ上の位置がわからず、最後の部分が入っていない可能性があります";
 "settings.version_format" = "ShotShot %@";
 "editor.copy" = "コピー";
 "editor.copy_help" = "画像をクリップボードにコピー (⌘C)";

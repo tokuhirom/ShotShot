@@ -22,6 +22,9 @@
 		B2000001212E4B0000000020 /* WindowCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000020 /* WindowCaptureTests.swift */; };
 		B2000001212E4B0000000050 /* AutomationRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000050 /* AutomationRequestTests.swift */; };
 		B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A000000000A /* ScrollDetectorTests.swift */; };
+		B2000001212E4B0000000090 /* ScrollPageTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000090 /* ScrollPageTrackerTests.swift */; };
+		B2000001212E4B0000000091 /* ScrollTestPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000091 /* ScrollTestPage.swift */; };
+		B2000001212E4B0000000092 /* ScrollTrackingCaptureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000092 /* ScrollTrackingCaptureTests.swift */; };
 		C3000001212E4B0000000001 /* EditorAndSettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */; };
 		C3000001212E4B0000000050 /* EditorInteractionUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3000001212E4A0000000050 /* EditorInteractionUITests.swift */; };
 		B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000008 /* ImageExporterTests.swift */; };
@@ -68,6 +71,11 @@
 		A1000001212E4B0000000041 /* ScrollCaptureOverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000041 /* ScrollCaptureOverlayWindow.swift */; };
 		A1000001212E4B0000000042 /* ScrollDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000042 /* ScrollDetector.swift */; };
 		A1000001212E4B0000000043 /* ImageStitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000043 /* ImageStitcher.swift */; };
+		A1000001212E4B0000000090 /* ScrollFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000090 /* ScrollFrame.swift */; };
+		A1000001212E4B0000000091 /* ScrollShiftEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000091 /* ScrollShiftEstimator.swift */; };
+		A1000001212E4B0000000092 /* ScrollPageTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000092 /* ScrollPageTracker.swift */; };
+		A1000001212E4B0000000093 /* ScrollTrackingStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000093 /* ScrollTrackingStream.swift */; };
+		A1000001212E4B0000000094 /* ScrollTrackingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A0000000094 /* ScrollTrackingManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,6 +111,9 @@
 		B2000001212E4A0000000020 /* WindowCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCaptureTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000050 /* AutomationRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutomationRequestTests.swift; sourceTree = "<group>"; };
 		B2000001212E4A000000000A /* ScrollDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollDetectorTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000090 /* ScrollPageTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollPageTrackerTests.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000091 /* ScrollTestPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTestPage.swift; sourceTree = "<group>"; };
+		B2000001212E4A0000000092 /* ScrollTrackingCaptureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTrackingCaptureTests.swift; sourceTree = "<group>"; };
 		C3000001212E4A0000000001 /* EditorAndSettingsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorAndSettingsUITests.swift; sourceTree = "<group>"; };
 		C3000001212E4A0000000050 /* EditorInteractionUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorInteractionUITests.swift; sourceTree = "<group>"; };
 		C3000001212E490000000001 /* shotshotUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = shotshotUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -155,6 +166,11 @@
 		A1000001212E4A0000000041 /* ScrollCaptureOverlayWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollCaptureOverlayWindow.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000042 /* ScrollDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollDetector.swift; sourceTree = "<group>"; };
 		A1000001212E4A0000000043 /* ImageStitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStitcher.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000090 /* ScrollFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollFrame.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000091 /* ScrollShiftEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollShiftEstimator.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000092 /* ScrollPageTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollPageTracker.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000093 /* ScrollTrackingStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTrackingStream.swift; sourceTree = "<group>"; };
+		A1000001212E4A0000000094 /* ScrollTrackingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTrackingManager.swift; sourceTree = "<group>"; };
 		A1000001212E490000000001 /* shotshot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = shotshot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -203,6 +219,9 @@
 				B2000001212E4A0000000040 /* UndoHistoryTests.swift */,
 				B2000001212E4A0000000009 /* ShapeToolTests.swift */,
 				B2000001212E4A000000000A /* ScrollDetectorTests.swift */,
+				B2000001212E4A0000000090 /* ScrollPageTrackerTests.swift */,
+				B2000001212E4A0000000091 /* ScrollTestPage.swift */,
+				B2000001212E4A0000000092 /* ScrollTrackingCaptureTests.swift */,
 				B2000001212E4A0000000020 /* WindowCaptureTests.swift */,
 				B2000001212E4A0000000050 /* AutomationRequestTests.swift */,
 				B2000001212E4A0000000008 /* ImageExporterTests.swift */,
@@ -279,6 +298,11 @@
 				A1000001212E4A0000000041 /* ScrollCaptureOverlayWindow.swift */,
 				A1000001212E4A0000000042 /* ScrollDetector.swift */,
 				A1000001212E4A0000000043 /* ImageStitcher.swift */,
+				A1000001212E4A0000000090 /* ScrollFrame.swift */,
+				A1000001212E4A0000000091 /* ScrollShiftEstimator.swift */,
+				A1000001212E4A0000000092 /* ScrollPageTracker.swift */,
+				A1000001212E4A0000000093 /* ScrollTrackingStream.swift */,
+				A1000001212E4A0000000094 /* ScrollTrackingManager.swift */,
 			);
 			path = ScrollCapture;
 			sourceTree = "<group>";
@@ -553,6 +577,9 @@
 				B2000001212E4B0000000040 /* UndoHistoryTests.swift in Sources */,
 				B2000001212E4B0000000009 /* ShapeToolTests.swift in Sources */,
 				B2000001212E4B000000000A /* ScrollDetectorTests.swift in Sources */,
+				B2000001212E4B0000000090 /* ScrollPageTrackerTests.swift in Sources */,
+				B2000001212E4B0000000091 /* ScrollTestPage.swift in Sources */,
+				B2000001212E4B0000000092 /* ScrollTrackingCaptureTests.swift in Sources */,
 				B2000001212E4B0000000020 /* WindowCaptureTests.swift in Sources */,
 				B2000001212E4B0000000050 /* AutomationRequestTests.swift in Sources */,
 				B2000001212E4B0000000008 /* ImageExporterTests.swift in Sources */,
@@ -608,6 +635,11 @@
 				A1000001212E4B0000000041 /* ScrollCaptureOverlayWindow.swift in Sources */,
 				A1000001212E4B0000000042 /* ScrollDetector.swift in Sources */,
 				A1000001212E4B0000000043 /* ImageStitcher.swift in Sources */,
+				A1000001212E4B0000000090 /* ScrollFrame.swift in Sources */,
+				A1000001212E4B0000000091 /* ScrollShiftEstimator.swift in Sources */,
+				A1000001212E4B0000000092 /* ScrollPageTracker.swift in Sources */,
+				A1000001212E4B0000000093 /* ScrollTrackingStream.swift in Sources */,
+				A1000001212E4B0000000094 /* ScrollTrackingManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

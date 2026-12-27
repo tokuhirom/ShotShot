@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var captureManager: CaptureManager?
     private var recordingManager: RecordingManager?
     private var scrollCaptureManager: ScrollCaptureManager?
+    private let scrollTrackingManager = ScrollTrackingManager()
     private var editorWindows: Set<NSWindow> = []
     private var settingsWindow: NSWindow?
     private var keyEventMonitor: Any?
@@ -69,7 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             automationRunner = AutomationRunner(
                 captureManager: captureManager,
                 recordingManager: recordingManager,
-                scrollCaptureManager: scrollCaptureManager
+                scrollCaptureManager: scrollCaptureManager,
+                scrollTrackingManager: scrollTrackingManager
             )
         }
         return automationRunner
@@ -145,6 +147,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             onScrollCapture: { [weak self] in
                 Task { @MainActor in
                     await self?.startScrollCapture()
+                }
+            },
+            onScrollTracking: { [weak self] in
+                Task { @MainActor in
+                    await self?.startScrollTracking()
                 }
             },
             onRecording: { [weak self] in
@@ -334,6 +341,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    /// The scroll capture that follows the page continuously (issue #131).
+    func startScrollTracking() async {
+        do {
+            let result = try await scrollTrackingManager.capture()
+            let filename = saveInitialScreenshot(result.screenshot)
+            if result.isIncomplete, pendingEditorMessage == nil {
+                pendingEditorMessage = NSLocalizedString("scroll.incomplete", comment: "")
+            }
+            showEditor(with: result.screenshot, initialFilename: filename)
+        } catch CaptureError.cancelled {
+            NSLog("[shotshot] Scroll capture (tracking) cancelled by user")
+        } catch CaptureError.permissionDenied {
+            showPermissionAlert()
+        } catch {
+            NSLog("[shotshot] Scroll capture (tracking) error: %@", error.localizedDescription)
+            showErrorAlert(error: error)
+        }
+    }
+
     /// Saves the raw screenshot to file and clipboard immediately after capture.
     /// Returns the generated filename (without extension) for later use when overwriting.
     @discardableResult
@@ -353,20 +379,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSLog("[shotshot] Initial save to: %@", url.path)
         } catch {
             NSLog("[shotshot] Initial save failed: %@", error.localizedDescription)
-            pendingSaveError = EditorViewModel.saveFailureMessage(error, directory: settings.savePath)
+            pendingEditorMessage = EditorViewModel.saveFailureMessage(error, directory: settings.savePath)
             return nil
         }
         return filename
     }
 
-    /// Message for the next editor window when saving at capture time failed.
-    private var pendingSaveError: String?
+    /// Message for the next editor window, e.g. when saving at capture time failed.
+    private var pendingEditorMessage: String?
 
     private func showEditor(with screenshot: Screenshot, initialFilename: String? = nil) {
         let viewModel = EditorViewModel(screenshot: screenshot, initialFilename: initialFilename)
-        if let pendingSaveError {
-            viewModel.statusMessage = pendingSaveError
-            self.pendingSaveError = nil
+        if let pendingEditorMessage {
+            viewModel.statusMessage = pendingEditorMessage
+            self.pendingEditorMessage = nil
         }
         let editorView = EditorWindow(viewModel: viewModel)
 

@@ -197,9 +197,10 @@ struct ImageStitcherTests {
         #expect(result.width == source.width)
         #expect(result.height == source.height)
         #expect(rgbaBytes(of: result) == rgbaBytes(of: source))
-        // Generous bound so that slow CI runners stay green; this took about 45 s before
-        // the overlap search was vectorized.
-        #expect(elapsed < .seconds(3), "Stitching 10 pairs took \(elapsed)")
+        // Generous bound so that slow CI runners stay green (about 0.8 s locally, 3.7 s seen on
+        // an Intel runner running the suite in parallel); this took about 45 s before the
+        // overlap search was vectorized.
+        #expect(elapsed < .seconds(10), "Stitching 10 pairs took \(elapsed)")
     }
 
     @Test func retinaScrollOfDistinctRowsIsStitchedQuickly() throws {

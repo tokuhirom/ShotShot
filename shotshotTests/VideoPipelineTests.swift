@@ -159,3 +159,55 @@ struct RecordingIndicatorLayoutTests {
         #expect(badge.maxX <= screen.maxX)
     }
 }
+
+@MainActor
+struct ScrollCaptureOverlayLayoutTests {
+    private let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+    private let badgeWidth: CGFloat = 330
+
+    private func layout(_ selection: CGRect) -> ScrollCaptureOverlayWindow.Layout {
+        ScrollCaptureOverlayWindow.layout(selectionRect: selection, screenFrame: screen, badgeWidth: badgeWidth)
+    }
+
+    @Test func borderSurroundsTheSelection() {
+        let selection = CGRect(x: 100, y: 200, width: 400, height: 500)
+        let outset = ScrollCaptureOverlayWindow.borderPadding + ScrollCaptureOverlayWindow.borderLineWidth
+        #expect(layout(selection).borderFrame == selection.insetBy(dx: -outset, dy: -outset))
+    }
+
+    @Test func badgeSitsBelowTheSelectionWithoutCoveringIt() {
+        let selection = CGRect(x: 100, y: 200, width: 400, height: 500)
+        let badge = layout(selection).badgeFrame
+        #expect(badge.maxY < selection.minY)
+        #expect(!badge.intersects(selection))
+        #expect(badge.width == badgeWidth)
+    }
+
+    @Test func badgeMovesAboveWhenThereIsNoRoomBelow() {
+        let selection = CGRect(x: 100, y: 10, width: 400, height: 500)
+        let badge = layout(selection).badgeFrame
+        #expect(badge.minY > selection.maxY)
+        #expect(screen.contains(badge))
+    }
+
+    @Test func badgeGoesInsideOnlyForANearlyFullScreenSelection() {
+        let selection = CGRect(x: 0, y: 10, width: 1440, height: 880)
+        let badge = layout(selection).badgeFrame
+        #expect(selection.contains(badge))
+    }
+
+    @Test func badgeStaysOnScreenNearTheRightEdge() {
+        let selection = CGRect(x: 1300, y: 200, width: 140, height: 300)
+        let badge = layout(selection).badgeFrame
+        #expect(badge.maxX <= screen.maxX)
+        #expect(badge.minX >= screen.minX)
+    }
+
+    @Test func borderWindowLetsScrollAndClicksThrough() {
+        let overlay = ScrollCaptureOverlayWindow(selectionRect: CGRect(x: 100, y: 200, width: 400, height: 500), screenFrame: screen)
+        defer { overlay.close() }
+        #expect(overlay.borderWindow.ignoresMouseEvents)
+        #expect(!overlay.badgeWindow.ignoresMouseEvents)
+        #expect(!overlay.badgeWindow.frame.intersects(CGRect(x: 100, y: 200, width: 400, height: 500)))
+    }
+}

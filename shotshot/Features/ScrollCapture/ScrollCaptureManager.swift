@@ -141,7 +141,7 @@ final class ScrollCaptureManager {
             var hasResumed = false
 
             // Show overlay window (use converted coordinates)
-            self.overlayWindow = ScrollCaptureOverlayWindow(selectionRect: selectionInScreen)
+            self.overlayWindow = ScrollCaptureOverlayWindow(selectionRect: selectionInScreen, screenFrame: screenFrame)
             self.overlayWindow?.updateCaptureCount(self.capturedImages.count)
 
             self.overlayWindow?.onDone = { [weak self] in

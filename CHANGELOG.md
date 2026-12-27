@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2026.1227.1](https://github.com/tokuhirom/ShotShot/compare/v2026.1227.0...v2026.1227.1) - 2026-12-27
+- Show the app version, and stamp releases with the tag's version by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/122
+- Move unusable save folders to ~/Pictures/ShotShot by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/124
+- Show an alert when the save folder can't be opened by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/125
+- Relax the stitching speed bound in tests to 10 s by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/127
+- Show Copy and Save As buttons in the editor by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/126
+- Don't lose the last scroll in scroll capture by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/128
+
 ## [v2026.1226.2](https://github.com/tokuhirom/ShotShot/compare/v2026.1226.1...v2026.1226.2) - 2026-12-26
 - Handle static header and footer rows in scroll capture stitching by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/120
 

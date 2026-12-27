@@ -50,6 +50,9 @@
 "menu.record_start" = "画面を録画する";
 "menu.record_stop" = "録画を停止する";
 "menu.open_save_folder" = "保存先を開く";
+"menu.open_save_folder_failed.title" = "保存先フォルダを開けません";
+"menu.open_save_folder_failed.message_format" = "%@\n\n%@\n\n設定で保存先フォルダを選び直してください。";
+"menu.open_save_folder_failed.choose" = "設定を開く";
 "menu.about" = "ShotShot について";
 "menu.settings" = "設定...";
 "menu.quit" = "ShotShot を終了";

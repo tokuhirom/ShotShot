@@ -157,15 +157,40 @@ final class MenuBarManager {
 
     @objc private func openSaveFolderAction() {
         let savePath = AppSettings.shared.savePath
-        let url = URL(fileURLWithPath: savePath)
-
-        // Create directory if it doesn't exist
-        let fileManager = FileManager.default
-        if !fileManager.fileExists(atPath: savePath) {
-            try? fileManager.createDirectory(at: url, withIntermediateDirectories: true)
+        do {
+            let url = try Self.prepareSaveFolder(at: savePath)
+            guard NSWorkspace.shared.open(url) else {
+                throw CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: savePath])
+            }
+        } catch {
+            NSLog("[MenuBarManager] Could not open the save folder %@: %@", savePath, error.localizedDescription)
+            showOpenSaveFolderError(path: savePath, error: error)
         }
+    }
 
-        NSWorkspace.shared.open(url)
+    /// Creates the save folder if needed. Throws when it can't be created (e.g. a path the
+    /// sandbox doesn't allow), which used to fail silently.
+    nonisolated static func prepareSaveFolder(at path: String) throws -> URL {
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    private func showOpenSaveFolderError(path: String, error: Error) {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("menu.open_save_folder_failed.title", comment: "")
+        alert.informativeText = String.localizedStringWithFormat(
+            NSLocalizedString("menu.open_save_folder_failed.message_format", comment: ""),
+            path,
+            error.localizedDescription
+        )
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: NSLocalizedString("menu.open_save_folder_failed.choose", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("common.cancel", comment: ""))
+        if alert.runModal() == .alertFirstButtonReturn {
+            onSettings()
+        }
     }
 
     @objc private func aboutAction() {

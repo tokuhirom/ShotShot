@@ -2,6 +2,22 @@ import Foundation
 import Testing
 @testable import ShotShot
 
+struct OpenSaveFolderTests {
+    @Test func createsAMissingFolder() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("shotshot-open-\(UUID().uuidString)/a").path
+        defer { try? FileManager.default.removeItem(atPath: (path as NSString).deletingLastPathComponent) }
+        let url = try MenuBarManager.prepareSaveFolder(at: path)
+        #expect(url.path == path)
+        #expect(FileManager.default.fileExists(atPath: path))
+    }
+
+    @Test func throwsWhenTheFolderCannotBeCreated() {
+        #expect(throws: (any Error).self) {
+            _ = try MenuBarManager.prepareSaveFolder(at: "/System/shotshot-not-allowed")
+        }
+    }
+}
+
 @MainActor
 struct AppSettingsTests {
     @Test func testsUseAnIsolatedDefaultsSuite() {

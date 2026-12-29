@@ -88,6 +88,14 @@ struct AutomationRequestTests {
         }
     }
 
+    @Test func scrollCaptureMode() throws {
+        let url = "shotshot-debug://scroll-capture?rect=400,100,400,500&duration=8&out=/tmp/s.png"
+        let rect = CGRect(x: 400, y: 100, width: 400, height: 500)
+        #expect(try parse(url)?.action == .scrollCapture(rect: rect, duration: 8, tracking: false))
+        #expect(try parse(url + "&mode=tracking")?.action == .scrollCapture(rect: rect, duration: 8, tracking: true))
+        #expect(throws: AutomationError.self) { try parse(url + "&mode=other") }
+    }
+
     @Test func scrollCapture() throws {
         let request = try parse("shotshot-debug://scroll-capture?rect=400,100,400,500&duration=8&out=/tmp/s.png")
         #expect(request?.action == .scrollCapture(rect: CGRect(x: 400, y: 100, width: 400, height: 500), duration: 8))

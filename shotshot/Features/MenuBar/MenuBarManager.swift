@@ -7,6 +7,7 @@ final class MenuBarManager {
     private let onCapture: () -> Void
     private let onTimerCapture: () -> Void
     private let onScrollCapture: () -> Void
+    private let onScrollTracking: () -> Void
     private let onRecording: () -> Void
     private let onStopRecording: () -> Void
     private let onSettings: () -> Void
@@ -20,6 +21,7 @@ final class MenuBarManager {
         onCapture: @escaping () -> Void,
         onTimerCapture: @escaping () -> Void,
         onScrollCapture: @escaping () -> Void,
+        onScrollTracking: @escaping () -> Void,
         onRecording: @escaping () -> Void,
         onStopRecording: @escaping () -> Void,
         onSettings: @escaping () -> Void,
@@ -28,6 +30,7 @@ final class MenuBarManager {
         self.onCapture = onCapture
         self.onTimerCapture = onTimerCapture
         self.onScrollCapture = onScrollCapture
+        self.onScrollTracking = onScrollTracking
         self.onRecording = onRecording
         self.onStopRecording = onStopRecording
         self.onSettings = onSettings
@@ -76,6 +79,11 @@ final class MenuBarManager {
         menu.addItem(scrollCaptureItem)
         hotkeyMenuItems[.scrollCapture] = scrollCaptureItem
 
+        // An alternative to try next to the one above (issue #131), so without a shortcut.
+        let scrollTrackingItem = NSMenuItem(title: NSLocalizedString("menu.scroll_tracking", comment: ""), action: #selector(scrollTrackingAction), keyEquivalent: "")
+        scrollTrackingItem.target = self
+        menu.addItem(scrollTrackingItem)
+
         menu.addItem(NSMenuItem.separator())
 
         let openFolderItem = NSMenuItem(title: NSLocalizedString("menu.open_save_folder", comment: ""), action: #selector(openSaveFolderAction), keyEquivalent: "")
@@ -112,6 +120,10 @@ final class MenuBarManager {
 
     @objc private func scrollCaptureAction() {
         onScrollCapture()
+    }
+
+    @objc private func scrollTrackingAction() {
+        onScrollTracking()
     }
 
     @objc private func recordAction() {

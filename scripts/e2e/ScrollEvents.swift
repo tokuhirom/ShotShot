@@ -3,6 +3,7 @@
 // Build: swiftc -O -o build/e2e/scroll-events scripts/e2e/ScrollEvents.swift
 // Run:   scroll-events <x> <y> <steps> <points-per-step> <seconds-between-steps>
 //        x, y: global screen coordinates (top-left origin) where the events are delivered.
+//        points-per-step: negative to scroll back up.
 //
 // Unlike the fixture scrolling itself, these events go through the window server, so they
 // test that nothing (such as an overlay window over the selection) swallows them. Posting

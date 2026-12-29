@@ -9,7 +9,7 @@ import Foundation
 ///   top-left origin of the display) and saves it in the format of `out`'s extension.
 /// - `capture?window=<CGWindowID>&out=...[&shadow=0|1]` captures a window.
 /// - `record?rect=...&duration=<s>&out=/abs/file.mp4[&gif=/abs/file.gif]`
-/// - `scroll-capture?rect=...&duration=<s>&out=...`
+/// - `scroll-capture?rect=...&duration=<s>&out=...[&mode=tracking]` (default: the original mode)
 ///
 /// All accept `display=<CGDirectDisplayID>` (default: the main display). The app is
 /// sandboxed, so output paths must be writable by it, e.g. under `~/Pictures`.
@@ -19,7 +19,7 @@ struct AutomationRequest: Equatable, Sendable {
         case captureRegion(rect: CGRect)
         case captureWindow(windowID: CGWindowID, includeShadow: Bool?)
         case record(rect: CGRect, duration: TimeInterval, gifOutput: URL?)
-        case scrollCapture(rect: CGRect, duration: TimeInterval)
+        case scrollCapture(rect: CGRect, duration: TimeInterval, tracking: Bool = false)
     }
 
     let action: Action
@@ -94,7 +94,8 @@ struct AutomationRequest: Equatable, Sendable {
             try requireImageExtension(output)
             action = .scrollCapture(
                 rect: try parseRect(query["rect"]),
-                duration: try parseDuration(query["duration"], default: defaultScrollDuration)
+                duration: try parseDuration(query["duration"], default: defaultScrollDuration),
+                tracking: try parseScrollMode(query["mode"])
             )
         default:
             throw AutomationError.unsupportedAction(url.host ?? "")
@@ -122,6 +123,15 @@ struct AutomationRequest: Equatable, Sendable {
             throw AutomationError.invalidParameter("duration", "expected seconds in (0, \(Int(maxDuration))], got \"\(value)\"")
         }
         return seconds
+    }
+
+    /// Whether the scroll capture mode is `tracking`.
+    private static func parseScrollMode(_ value: String?) throws -> Bool {
+        switch value {
+        case nil: return false
+        case "tracking": return true
+        case let value?: throw AutomationError.invalidParameter("mode", "expected tracking, got \"\(value)\"")
+        }
     }
 
     private static func parseUInt32(_ value: String, name: String) throws -> UInt32 {
@@ -173,6 +183,8 @@ struct AutomationResult: Codable, Equatable, Sendable {
     var scale: Double?
     /// Number of frames captured during a scroll capture (before stitching).
     var scrollFrames: Int?
+    /// Whether the tracking scroll capture could not place what was last on screen.
+    var scrollIncomplete: Bool?
     var gifOutput: String?
     /// Time from receiving the request to writing the result.
     var elapsedSeconds: Double?

@@ -16,6 +16,7 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 ### Scroll Capture (Experimental)
 - **Scrolling screenshot**: Capture an entire scrollable area via `⌃⇧7`
 - **Automatic detection**: Captures are triggered automatically as you scroll
+- **Tracking mode**: "Scroll Capture (Tracking)" in the menu follows the page continuously instead, and tells you when it loses the position. Both are there to be compared ([#131](https://github.com/tokuhirom/ShotShot/issues/131))
 - **Image stitching**: Overlapping regions are detected and merged into a single image
 - **Visual feedback**: Flash effect on each capture, progress indicator with capture count
 

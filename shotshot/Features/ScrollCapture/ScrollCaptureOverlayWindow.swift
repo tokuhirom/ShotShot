@@ -25,8 +25,9 @@ final class ScrollCaptureOverlayWindow {
     /// - Parameters:
     ///   - selectionRect: the selection in screen coordinates (bottom-left origin).
     ///   - screenFrame: the frame of the screen the selection is on.
-    init(selectionRect: CGRect, screenFrame: CGRect) {
-        badgeView = ScrollCaptureBadgeView()
+    ///   - badge: what the badge counts.
+    init(selectionRect: CGRect, screenFrame: CGRect, badge: ScrollCaptureBadgeView.Content = .captureCount) {
+        badgeView = ScrollCaptureBadgeView(content: badge)
         let layout = Self.layout(
             selectionRect: selectionRect,
             screenFrame: screenFrame,
@@ -134,6 +135,14 @@ final class ScrollCaptureOverlayWindow {
         badgeView.updateCaptureCount(count)
     }
 
+    /// Shows the height of the page captured so far, and whether the position on it is known.
+    func showProgress(pageHeight: Int, isLost: Bool) {
+        guard !isDoneTriggered else { return }
+        badgeView.updatePageHeight(pageHeight)
+        badgeView.showsLostHint = isLost
+        borderView.color = isLost ? .systemOrange : .systemBlue
+    }
+
     /// Shows a brief flash over the selection to indicate a capture.
     func showCaptureFlash() {
         borderView.showFlash()
@@ -149,11 +158,17 @@ final class ScrollCaptureOverlayWindow {
 /// Dashed border around the selection. It is in a window that ignores mouse events.
 @MainActor
 final class ScrollCaptureBorderView: NSView {
+    var color = NSColor.systemBlue {
+        didSet {
+            if color != oldValue { needsDisplay = true }
+        }
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         let inset = ScrollCaptureOverlayWindow.borderLineWidth / 2
-        context.setStrokeColor(NSColor.systemBlue.cgColor)
+        context.setStrokeColor(color.cgColor)
         context.setLineWidth(ScrollCaptureOverlayWindow.borderLineWidth)
         context.setLineDash(phase: 0, lengths: [8, 4])
         context.stroke(bounds.insetBy(dx: inset, dy: inset))
@@ -175,9 +190,18 @@ final class ScrollCaptureBorderView: NSView {
     }
 }
 
-/// Badge with the capture count, a Done button and a hint.
+/// Badge with the capture count or the page height, a Done button and a hint.
 @MainActor
 final class ScrollCaptureBadgeView: NSView {
+    enum Content {
+        /// The number of frames captured.
+        case captureCount
+        /// The height of the page captured so far, for the tracking mode. Its hint can change
+        /// when the position on the page is lost.
+        case pageHeight
+    }
+
+    private let content: Content
     private let countLabel: NSTextField
     private let doneButton: NSButton
     private let hintLabel: NSTextField
@@ -185,7 +209,24 @@ final class ScrollCaptureBadgeView: NSView {
 
     var onDone: (() -> Void)?
 
-    init() {
+    /// Tells the user how to get back on track, instead of the usual hint.
+    var showsLostHint = false {
+        didSet {
+            guard showsLostHint != oldValue else { return }
+            hintLabel.stringValue = Self.hint(lost: showsLostHint)
+            hintLabel.textColor = showsLostHint ? .systemOrange : Self.hintColor
+            needsLayout = true
+        }
+    }
+
+    private static let hintColor = NSColor.white.withAlphaComponent(0.8)
+
+    private static func hint(lost: Bool) -> String {
+        lost ? NSLocalizedString("scroll.lost_hint", comment: "") : NSLocalizedString("scroll.hint", comment: "")
+    }
+
+    init(content: Content = .captureCount) {
+        self.content = content
         countLabel = NSTextField(labelWithString: "")
         countLabel.font = NSFont.boldSystemFont(ofSize: 13)
         countLabel.textColor = .white
@@ -197,9 +238,9 @@ final class ScrollCaptureBadgeView: NSView {
         doneButton.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         doneButton.setAccessibilityIdentifier("scrollCapture.done")
 
-        hintLabel = NSTextField(labelWithString: NSLocalizedString("scroll.hint", comment: ""))
+        hintLabel = NSTextField(labelWithString: Self.hint(lost: false))
         hintLabel.font = NSFont.systemFont(ofSize: 11)
-        hintLabel.textColor = NSColor.white.withAlphaComponent(0.8)
+        hintLabel.textColor = Self.hintColor
 
         super.init(frame: .zero)
         wantsLayer = true
@@ -208,7 +249,10 @@ final class ScrollCaptureBadgeView: NSView {
         addSubview(hintLabel)
         doneButton.target = self
         doneButton.action = #selector(doneClicked)
-        updateCaptureCount(0)
+        switch content {
+        case .captureCount: updateCaptureCount(0)
+        case .pageHeight: updatePageHeight(0)
+        }
     }
 
     @available(*, unavailable)
@@ -216,15 +260,37 @@ final class ScrollCaptureBadgeView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Width that fits the count (room for three digits), the Done button and the hint.
+    /// Width that fits the largest count (three digits) or height, the Done button and the
+    /// longest hint.
     var preferredWidth: CGFloat {
-        let format = NSLocalizedString("scroll.capture_count_format", comment: "")
-        let widestCount = NSTextField(labelWithString: String.localizedStringWithFormat(format, 999))
-        widestCount.font = countLabel.font
-        widestCount.sizeToFit()
+        let widestCount: String
+        var hints = [Self.hint(lost: false)]
+        switch content {
+        case .captureCount:
+            widestCount = Self.captureCountText(999)
+        case .pageHeight:
+            widestCount = Self.pageHeightText(999_999)
+            hints.append(Self.hint(lost: true))
+        }
         doneButton.sizeToFit()
-        hintLabel.sizeToFit()
-        return 10 + widestCount.frame.width + 12 + doneButton.frame.width + 16 + 12 + hintLabel.frame.width + 14
+        let countWidth = Self.width(of: widestCount, font: countLabel.font)
+        let hintWidth = hints.map { Self.width(of: $0, font: hintLabel.font) }.max() ?? 0
+        return 10 + countWidth + 12 + doneButton.frame.width + 16 + 12 + hintWidth + 14
+    }
+
+    private static func width(of text: String, font: NSFont?) -> CGFloat {
+        let label = NSTextField(labelWithString: text)
+        label.font = font
+        label.sizeToFit()
+        return label.frame.width
+    }
+
+    private static func captureCountText(_ count: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("scroll.capture_count_format", comment: ""), count)
+    }
+
+    private static func pageHeightText(_ height: Int) -> String {
+        String.localizedStringWithFormat(NSLocalizedString("scroll.page_height_format", comment: ""), height)
     }
 
     override func layout() {
@@ -256,8 +322,12 @@ final class ScrollCaptureBadgeView: NSView {
     }
 
     func updateCaptureCount(_ count: Int) {
-        let format = NSLocalizedString("scroll.capture_count_format", comment: "")
-        countLabel.stringValue = String.localizedStringWithFormat(format, count)
+        countLabel.stringValue = Self.captureCountText(count)
+        needsLayout = true
+    }
+
+    func updatePageHeight(_ height: Int) {
+        countLabel.stringValue = Self.pageHeightText(height)
         needsLayout = true
     }
 

@@ -7,7 +7,11 @@ enum HotkeyAction: String, CaseIterable, Identifiable, Sendable {
     case capture
     case timerCapture
     case recording
+    /// Scroll capture in the tracking mode. Named after the original scroll capture it
+    /// replaced, so the shortcut users set for that one (stored under this raw value)
+    /// carries over.
     case scrollCapture
+    case scrollCaptureAuto
 
     var id: String { rawValue }
 
@@ -18,6 +22,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable, Sendable {
         case .timerCapture: return 2
         case .recording: return 3
         case .scrollCapture: return 4
+        case .scrollCaptureAuto: return 5
         }
     }
 
@@ -33,6 +38,7 @@ enum HotkeyAction: String, CaseIterable, Identifiable, Sendable {
         case .timerCapture: return Hotkey(keyCode: 23, modifiers: controlShift)  // 5
         case .recording: return Hotkey(keyCode: 22, modifiers: controlShift)  // 6
         case .scrollCapture: return Hotkey(keyCode: 26, modifiers: controlShift)  // 7
+        case .scrollCaptureAuto: return Hotkey(keyCode: 28, modifiers: controlShift)  // 8
         }
     }
 
@@ -41,7 +47,8 @@ enum HotkeyAction: String, CaseIterable, Identifiable, Sendable {
         case .capture: return NSLocalizedString("hotkey.action.capture", comment: "")
         case .timerCapture: return NSLocalizedString("hotkey.action.timer_capture", comment: "")
         case .recording: return NSLocalizedString("hotkey.action.recording", comment: "")
-        case .scrollCapture: return NSLocalizedString("hotkey.action.scroll_capture", comment: "")
+        case .scrollCapture: return NSLocalizedString("hotkey.action.scroll_tracking", comment: "")
+        case .scrollCaptureAuto: return NSLocalizedString("hotkey.action.scroll_capture_auto", comment: "")
         }
     }
 

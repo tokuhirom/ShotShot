@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 
 /// Overlay shown during scroll capture: a dashed border around the selection and a badge with
-/// the capture count and a Done button.
+/// the progress (page height or capture count) and a Done button.
 ///
 /// They are two windows. The border lets every mouse and scroll event through
 /// (`ignoresMouseEvents`), so the user can scroll the app under the selection; a single window
@@ -26,7 +26,7 @@ final class ScrollCaptureOverlayWindow {
     ///   - selectionRect: the selection in screen coordinates (bottom-left origin).
     ///   - screenFrame: the frame of the screen the selection is on.
     ///   - badge: what the badge counts.
-    init(selectionRect: CGRect, screenFrame: CGRect, badge: ScrollCaptureBadgeView.Content = .captureCount) {
+    init(selectionRect: CGRect, screenFrame: CGRect, badge: ScrollCaptureBadgeView.Content) {
         badgeView = ScrollCaptureBadgeView(content: badge)
         let layout = Self.layout(
             selectionRect: selectionRect,
@@ -194,8 +194,6 @@ final class ScrollCaptureBorderView: NSView {
 @MainActor
 final class ScrollCaptureBadgeView: NSView {
     enum Content {
-        /// The number of frames captured.
-        case captureCount
         /// The height of the page captured so far, for the tracking mode. Its hint can change
         /// when the position on the page is lost.
         case pageHeight
@@ -231,7 +229,7 @@ final class ScrollCaptureBadgeView: NSView {
         return lost ? NSLocalizedString("scroll.lost_hint", comment: "") : NSLocalizedString("scroll.hint", comment: "")
     }
 
-    init(content: Content = .captureCount) {
+    init(content: Content) {
         self.content = content
         countLabel = NSTextField(labelWithString: "")
         countLabel.font = NSFont.boldSystemFont(ofSize: 13)
@@ -256,7 +254,7 @@ final class ScrollCaptureBadgeView: NSView {
         doneButton.target = self
         doneButton.action = #selector(doneClicked)
         switch content {
-        case .captureCount, .autoScrollCount: updateCaptureCount(0)
+        case .autoScrollCount: updateCaptureCount(0)
         case .pageHeight: updatePageHeight(0)
         }
     }
@@ -272,7 +270,7 @@ final class ScrollCaptureBadgeView: NSView {
         let widestCount: String
         var hints = [Self.hint(for: content, lost: false)]
         switch content {
-        case .captureCount, .autoScrollCount:
+        case .autoScrollCount:
             widestCount = Self.captureCountText(999)
         case .pageHeight:
             widestCount = Self.pageHeightText(999_999)

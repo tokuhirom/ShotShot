@@ -9,7 +9,9 @@ import Foundation
 ///   top-left origin of the display) and saves it in the format of `out`'s extension.
 /// - `capture?window=<CGWindowID>&out=...[&shadow=0|1]` captures a window.
 /// - `record?rect=...&duration=<s>&out=/abs/file.mp4[&gif=/abs/file.gif]`
-/// - `scroll-capture?rect=...&duration=<s>&out=...[&mode=tracking]` (default: the original mode)
+/// - `scroll-capture?mode=tracking&rect=...&duration=<s>&out=...`: the tracking mode, which
+///   follows the page while something else scrolls it, and finishes after `duration`.
+///   `mode` defaults to `tracking`.
 /// - `scroll-capture?mode=auto&rect=...&out=...[&duration=<s>]`: ShotShot scrolls the app
 ///   itself until the end of the page; `duration` is only a safety limit (default: none).
 ///
@@ -21,7 +23,7 @@ struct AutomationRequest: Equatable, Sendable {
         case captureRegion(rect: CGRect)
         case captureWindow(windowID: CGWindowID, includeShadow: Bool?)
         case record(rect: CGRect, duration: TimeInterval, gifOutput: URL?)
-        case scrollCapture(rect: CGRect, duration: TimeInterval, tracking: Bool = false)
+        case scrollTracking(rect: CGRect, duration: TimeInterval)
         case autoScrollCapture(rect: CGRect, duration: TimeInterval?)
     }
 
@@ -93,19 +95,23 @@ struct AutomationRequest: Equatable, Sendable {
                 duration: try parseDuration(query["duration"], default: defaultRecordDuration),
                 gifOutput: gifOutput
             )
-        case "scroll-capture" where query["mode"] == "auto":
-            try requireImageExtension(output)
-            action = .autoScrollCapture(
-                rect: try parseRect(query["rect"]),
-                duration: try query["duration"].map { try parseDuration($0, default: maxDuration) }
-            )
         case "scroll-capture":
             try requireImageExtension(output)
-            action = .scrollCapture(
-                rect: try parseRect(query["rect"]),
-                duration: try parseDuration(query["duration"], default: defaultScrollDuration),
-                tracking: try parseScrollMode(query["mode"])
-            )
+            let rect = try parseRect(query["rect"])
+            switch query["mode"] {
+            case nil, "tracking":
+                action = .scrollTracking(
+                    rect: rect,
+                    duration: try parseDuration(query["duration"], default: defaultScrollDuration)
+                )
+            case "auto":
+                action = .autoScrollCapture(
+                    rect: rect,
+                    duration: try query["duration"].map { try parseDuration($0, default: maxDuration) }
+                )
+            case let mode?:
+                throw AutomationError.invalidParameter("mode", "expected tracking or auto, got \"\(mode)\"")
+            }
         default:
             throw AutomationError.unsupportedAction(url.host ?? "")
         }
@@ -132,15 +138,6 @@ struct AutomationRequest: Equatable, Sendable {
             throw AutomationError.invalidParameter("duration", "expected seconds in (0, \(Int(maxDuration))], got \"\(value)\"")
         }
         return seconds
-    }
-
-    /// Whether the scroll capture mode is `tracking`.
-    private static func parseScrollMode(_ value: String?) throws -> Bool {
-        switch value {
-        case nil: return false
-        case "tracking": return true
-        case let value?: throw AutomationError.invalidParameter("mode", "expected tracking or auto, got \"\(value)\"")
-        }
     }
 
     private static func parseUInt32(_ value: String, name: String) throws -> UInt32 {

@@ -46,7 +46,6 @@
 /* Menu */
 "menu.capture" = "スクリーンショットを撮る";
 "menu.timer_capture_format" = "タイマーで撮る（%d秒）";
-"menu.scroll_capture" = "スクロールキャプチャ (Experimental)";
 "menu.scroll_tracking" = "スクロールキャプチャ (追跡, Experimental)";
 "menu.record_start" = "画面を録画する";
 "menu.record_stop" = "録画を停止する";
@@ -80,7 +79,8 @@
 "hotkey.action.capture" = "スクリーンショット";
 "hotkey.action.timer_capture" = "タイマー撮影";
 "hotkey.action.recording" = "画面収録の開始/停止";
-"hotkey.action.scroll_capture" = "スクロールキャプチャ";
+"hotkey.action.scroll_tracking" = "スクロールキャプチャ（追跡）";
+"hotkey.action.scroll_capture_auto" = "スクロールキャプチャ（自動スクロール）";
 "settings.hotkey_invalid_format" = "%@ のキーが無効です";
 "settings.hotkey_no_modifier_format" = "%@ には修飾キーが1つ以上必要です";
 "settings.hotkey_duplicate_format" = "%@ と %@ が同じショートカットです";

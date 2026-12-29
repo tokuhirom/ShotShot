@@ -204,7 +204,11 @@ struct ScrollCaptureOverlayLayoutTests {
     }
 
     @Test func borderWindowLetsScrollAndClicksThrough() {
-        let overlay = ScrollCaptureOverlayWindow(selectionRect: CGRect(x: 100, y: 200, width: 400, height: 500), screenFrame: screen)
+        let overlay = ScrollCaptureOverlayWindow(
+            selectionRect: CGRect(x: 100, y: 200, width: 400, height: 500),
+            screenFrame: screen,
+            badge: .pageHeight
+        )
         defer { overlay.close() }
         #expect(overlay.borderWindow.ignoresMouseEvents)
         #expect(!overlay.badgeWindow.ignoresMouseEvents)

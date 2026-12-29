@@ -125,7 +125,7 @@ enum AutoScrollOffsetFinder {
 /// scrolled, and when the end of the page is reached.
 ///
 /// The bands are the smallest numbers of matching rows at the top and bottom over the pairs of
-/// frames seen so far (as in `ImageStitcher`), so they only shrink. An offset found with
+/// frames seen so far, so they only shrink. An offset found with
 /// larger bands is still right: they only left more rows out of the comparison.
 struct AutoScrollTracker {
     enum Outcome: Equatable {

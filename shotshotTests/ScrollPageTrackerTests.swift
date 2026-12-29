@@ -29,7 +29,7 @@ struct ScrollPageTrackerTests {
     // MARK: - Scrolling at different speeds
 
     @Test func slowScrollLosesNoRows() throws {
-        // 8% of the height per frame: the original scroll capture drops such frames.
+        // 8% of the height per frame: the original (since removed) scroll capture dropped such frames.
         let page = Page.article(height: 2000)
         let tracker = Self.track(page, Array(stride(from: 0, through: 1480, by: 40)))
         let image = try #require(tracker.finish())

@@ -19,9 +19,9 @@ struct AutoScrollAutomationRequestTests {
         #expect(request.action == .autoScrollCapture(rect: CGRect(x: 1, y: 2, width: 300, height: 400), duration: 20))
     }
 
-    @Test func defaultModeIsUnchanged() throws {
+    @Test func defaultModeIsTracking() throws {
         let request = try #require(try parse("shotshot-debug://scroll-capture?rect=1,2,300,400&out=/tmp/s.png"))
-        #expect(request.action == .scrollCapture(
+        #expect(request.action == .scrollTracking(
             rect: CGRect(x: 1, y: 2, width: 300, height: 400),
             duration: AutomationRequest.defaultScrollDuration
         ))

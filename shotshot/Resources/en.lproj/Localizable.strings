@@ -46,7 +46,6 @@
 /* Menu */
 "menu.capture" = "Take Screenshot";
 "menu.timer_capture_format" = "Capture with Timer (%d sec)";
-"menu.scroll_capture" = "Scroll Capture (Experimental)";
 "menu.scroll_tracking" = "Scroll Capture (Tracking, Experimental)";
 "menu.record_start" = "Record Screen";
 "menu.record_stop" = "Stop Recording";
@@ -80,7 +79,8 @@
 "hotkey.action.capture" = "Take Screenshot";
 "hotkey.action.timer_capture" = "Capture with Timer";
 "hotkey.action.recording" = "Start/Stop Recording";
-"hotkey.action.scroll_capture" = "Scroll Capture";
+"hotkey.action.scroll_tracking" = "Scroll Capture (Tracking)";
+"hotkey.action.scroll_capture_auto" = "Scroll Capture (Auto-scroll)";
 "settings.hotkey_invalid_format" = "Invalid key for %@.";
 "settings.hotkey_no_modifier_format" = "%@ needs at least one modifier key.";
 "settings.hotkey_duplicate_format" = "%@ and %@ use the same shortcut.";

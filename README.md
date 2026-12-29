@@ -14,12 +14,9 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 - **Retina support**: Full high-DPI display support
 
 ### Scroll Capture (Experimental)
-- **Scrolling screenshot**: Capture an entire scrollable area via `⌃⇧7`
-- **Automatic detection**: Captures are triggered automatically as you scroll
-- **Tracking mode**: "Scroll Capture (Tracking)" in the menu follows the page continuously instead, and tells you when it loses the position. Both are there to be compared ([#131](https://github.com/tokuhirom/ShotShot/issues/131))
-- **Auto-scroll mode**: "Scroll Capture (Auto-scroll)" in the menu scrolls the page for you, one step at a time, until its end. It needs the Accessibility permission to send scroll events, and moves the mouse pointer while it runs
-- **Image stitching**: Overlapping regions are detected and merged into a single image
-- **Visual feedback**: Flash effect on each capture, progress indicator with capture count
+Capture an area taller than the screen as a single image. There are two modes, each suited to different pages ([#131](https://github.com/tokuhirom/ShotShot/issues/131)):
+- **Tracking** (`⌃⇧7`): you scroll, and ShotShot follows the page continuously. The badge shows the height captured so far, and tells you when it loses the position so you can scroll back a little
+- **Auto-scroll** (`⌃⇧8`): ShotShot scrolls the page for you, one step at a time, until its end. It needs the Accessibility permission to send scroll events, and moves the mouse pointer while it runs
 
 ### Screen Recording
 - **Record selected region**: Choose any area of the screen to record via `⌃⇧6`
@@ -49,14 +46,15 @@ A screenshot & screen recording tool for macOS. Capture a selected region, annot
 
 ## Keyboard Shortcuts
 
-Global shortcuts (⌃⇧4–⌃⇧7) are defaults and can be changed in Settings → Shortcuts.
+Global shortcuts (⌃⇧4–⌃⇧8) are defaults and can be changed in Settings → Shortcuts.
 
 | Shortcut | Action |
 |----------|--------|
 | ⌃⇧4 | Take screenshot |
 | ⌃⇧5 | Take screenshot with 3s timer |
 | ⌃⇧6 | Record screen / stop recording |
-| ⌃⇧7 | Scroll capture |
+| ⌃⇧7 | Scroll capture (tracking) |
+| ⌃⇧8 | Scroll capture (auto-scroll) |
 | ⌘Z | Undo |
 | ⇧⌘Z | Redo |
 | ⌘S | Save as |
@@ -104,11 +102,13 @@ Download `ShotShot.zip` from the [latest release](https://github.com/tokuhirom/S
 
 ### Scroll Capture
 
-1. Press `⌃⇧7` or select "Scroll Capture" from the menu
+1. Press `⌃⇧7` or select "Scroll Capture (Tracking)" from the menu
 2. Drag to select the region you want to capture
-3. Scroll the content — captures are taken automatically
+3. Scroll the content — the page is followed as you scroll
 4. Press "Done" or Enter to finish
 5. The stitched image opens in the editor
+
+With `⌃⇧8` or "Scroll Capture (Auto-scroll)", ShotShot scrolls the content itself after step 2 and finishes at the end of the page. Leave the mouse alone meanwhile; press Enter to finish early or Escape to cancel.
 
 ### Screen Recording
 

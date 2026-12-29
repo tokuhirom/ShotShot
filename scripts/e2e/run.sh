@@ -1,6 +1,6 @@
 #!/bin/bash
 # Local end-to-end test of the real capture paths (region, window, recording, scroll capture
-# in both modes).
+# in the tracking and auto-scroll modes).
 #
 # Needs Screen Recording permission for the e2e build of ShotShot, so it cannot run in CI.
 # Run scripts/e2e/setup-signing.sh once first so that permission survives rebuilds.
@@ -311,29 +311,30 @@ check_scroll() {  # name out
     fi
 }
 
-# Scroll capture while the fixture scrolls itself, 80 pt every 0.4 s for about 5 s.
-scroll_case() {  # name url-suffix
+# Tracking scroll capture while the fixture scrolls itself, 80 pt every 0.4 s for about 5 s.
+scroll_case() {  # name
     local name="$1" out="$OUT/$1.png"
     kill -USR2 "$FIXTURE_PID"  # back to the top, in front
     sleep 0.5
     # Finish well after the fixture stops.
-    send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=9&$DISPLAY_ARG&out=$out$2" "$out"
+    send "${URL_BASE}scroll-capture?mode=tracking&rect=$SCROLL_RECT&duration=9&$DISPLAY_ARG&out=$out" "$out"
     sleep 1.5  # initial capture
     kill -USR1 "$FIXTURE_PID"
     check_scroll "$name" "$out"
 }
 
-# Scroll capture while the fixture is scrolled by scroll-wheel events posted through the window
-# server at the center of its scroll view, as a trackpad would. This catches anything over the
-# selection (such as ShotShot's own overlay) swallowing the events. It moves the mouse pointer.
-scroll_events_case() {  # name url-suffix duration "steps points-per-step seconds"...
-    local name="$1" suffix="$2" duration="$3" out="$OUT/$1.png" center_x center_y status=0 gesture
-    shift 3
+# Tracking scroll capture while the fixture is scrolled by scroll-wheel events posted through
+# the window server at the center of its scroll view, as a trackpad would. This catches anything
+# over the selection (such as ShotShot's own overlay) swallowing the events. It moves the mouse
+# pointer.
+scroll_events_case() {  # name duration "steps points-per-step seconds"...
+    local name="$1" duration="$2" out="$OUT/$1.png" center_x center_y status=0 gesture
+    shift 2
     kill -USR2 "$FIXTURE_PID"
     sleep 0.5
     center_x=$(echo "$(jsonval scroll.x) + $(jsonval scroll.w) / 2" | bc -l)
     center_y=$(echo "$(jsonval scroll.y) + $(jsonval scroll.h) / 2" | bc -l)
-    send "${URL_BASE}scroll-capture?rect=$SCROLL_RECT&duration=$duration&$DISPLAY_ARG&out=$out$suffix" "$out"
+    send "${URL_BASE}scroll-capture?mode=tracking&rect=$SCROLL_RECT&duration=$duration&$DISPLAY_ARG&out=$out" "$out"
     sleep 1.5  # initial capture and the overlay
     for gesture in "$@"; do
         # shellcheck disable=SC2086  # a gesture is three arguments
@@ -351,15 +352,13 @@ scroll_events_case() {  # name url-suffix duration "steps points-per-step second
     fi
 }
 
-echo "=== Scroll capture ==="
-scroll_case scroll-capture ""
-scroll_case scroll-tracking "&mode=tracking"
+echo "=== Scroll capture (tracking) ==="
+scroll_case scroll-tracking
 
-echo "=== Scroll capture with real scroll events ==="
-scroll_events_case scroll-capture-events "" 10 "14 80 0.4"
-scroll_events_case scroll-tracking-events "&mode=tracking" 10 "14 80 0.4"
+echo "=== Scroll capture (tracking) with real scroll events ==="
+scroll_events_case scroll-tracking-events 10 "14 80 0.4"
 # Steps far below a tenth of the height, with a stretch back up in between.
-scroll_events_case scroll-tracking-slow "&mode=tracking" 16 "50 12 0.02" "15 -12 0.02" "60 12 0.02"
+scroll_events_case scroll-tracking-slow 16 "50 12 0.02" "15 -12 0.02" "60 12 0.02"
 
 echo "=== Scroll capture with auto-scroll ==="
 # ShotShot scrolls the fixture itself with posted scroll-wheel events until the end of the page

@@ -6,7 +6,6 @@ final class MenuBarManager {
     private var statusItem: NSStatusItem?
     private let onCapture: () -> Void
     private let onTimerCapture: () -> Void
-    private let onScrollCapture: () -> Void
     private let onScrollTracking: () -> Void
     private let onScrollAutoScroll: () -> Void
     private let onRecording: () -> Void
@@ -21,7 +20,6 @@ final class MenuBarManager {
     init(
         onCapture: @escaping () -> Void,
         onTimerCapture: @escaping () -> Void,
-        onScrollCapture: @escaping () -> Void,
         onScrollTracking: @escaping () -> Void,
         onScrollAutoScroll: @escaping () -> Void,
         onRecording: @escaping () -> Void,
@@ -31,7 +29,6 @@ final class MenuBarManager {
     ) {
         self.onCapture = onCapture
         self.onTimerCapture = onTimerCapture
-        self.onScrollCapture = onScrollCapture
         self.onScrollTracking = onScrollTracking
         self.onScrollAutoScroll = onScrollAutoScroll
         self.onRecording = onRecording
@@ -70,22 +67,17 @@ final class MenuBarManager {
         hotkeyMenuItems[.timerCapture] = timerCaptureItem
         self.timerMenuItem = timerCaptureItem
 
-        // Same order as the default shortcuts (⌃⇧4, 5, 6, 7) and the Shortcuts settings.
+        // Same order as the default shortcuts (⌃⇧4, 5, 6, 7, 8) and the Shortcuts settings.
         let recordItem = NSMenuItem(title: NSLocalizedString("menu.record_start", comment: ""), action: #selector(recordAction), keyEquivalent: "")
         recordItem.target = self
         menu.addItem(recordItem)
         hotkeyMenuItems[.recording] = recordItem
         self.recordMenuItem = recordItem
 
-        let scrollCaptureItem = NSMenuItem(title: NSLocalizedString("menu.scroll_capture", comment: ""), action: #selector(scrollCaptureAction), keyEquivalent: "")
-        scrollCaptureItem.target = self
-        menu.addItem(scrollCaptureItem)
-        hotkeyMenuItems[.scrollCapture] = scrollCaptureItem
-
-        // An alternative to try next to the one above (issue #131), so without a shortcut.
         let scrollTrackingItem = NSMenuItem(title: NSLocalizedString("menu.scroll_tracking", comment: ""), action: #selector(scrollTrackingAction), keyEquivalent: "")
         scrollTrackingItem.target = self
         menu.addItem(scrollTrackingItem)
+        hotkeyMenuItems[.scrollCapture] = scrollTrackingItem
 
         let scrollAutoScrollItem = NSMenuItem(
             title: NSLocalizedString("menu.scroll_capture_auto", comment: ""),
@@ -94,6 +86,7 @@ final class MenuBarManager {
         )
         scrollAutoScrollItem.target = self
         menu.addItem(scrollAutoScrollItem)
+        hotkeyMenuItems[.scrollCaptureAuto] = scrollAutoScrollItem
 
         menu.addItem(NSMenuItem.separator())
 
@@ -127,10 +120,6 @@ final class MenuBarManager {
 
     @objc private func timerCaptureAction() {
         onTimerCapture()
-    }
-
-    @objc private func scrollCaptureAction() {
-        onScrollCapture()
     }
 
     @objc private func scrollTrackingAction() {

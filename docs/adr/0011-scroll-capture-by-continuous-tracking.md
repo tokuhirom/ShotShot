@@ -2,7 +2,7 @@
 
 ## Status
 
-Experimental. Added next to the scroll capture of ADR 0007 as "Scroll Capture (Tracking)", to be compared on real pages (#131).
+Experimental. Added next to the scroll capture of ADR 0007 as "Scroll Capture (Tracking)", to be compared on real pages (#131). The comparison kept this mode and the auto-scroll mode of ADR 0012, and removed the one of ADR 0007. This mode took over its hotkey action and default shortcut (⌃⇧7), so a shortcut users had customized for it carries over.
 
 ## Context
 

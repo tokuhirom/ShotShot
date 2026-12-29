@@ -11,21 +11,18 @@ import Foundation
 final class AutomationRunner {
     private let captureManager: CaptureManager
     private let recordingManager: RecordingManager
-    private let scrollCaptureManager: ScrollCaptureManager
     private let scrollTrackingManager: ScrollTrackingManager
     private let autoScrollCaptureManager: AutoScrollCaptureManager
 
     init(
         captureManager: CaptureManager,
         recordingManager: RecordingManager,
-        scrollCaptureManager: ScrollCaptureManager,
         scrollTrackingManager: ScrollTrackingManager,
         autoScrollCaptureManager: AutoScrollCaptureManager
     ) {
         self.autoScrollCaptureManager = autoScrollCaptureManager
         self.captureManager = captureManager
         self.recordingManager = recordingManager
-        self.scrollCaptureManager = scrollCaptureManager
         self.scrollTrackingManager = scrollTrackingManager
     }
 
@@ -113,21 +110,12 @@ final class AutomationRunner {
                 gifOutput: gifOutput?.path
             )
 
-        case let .scrollCapture(rect, duration, tracking):
+        case let .scrollTracking(rect, duration):
             let selection = try selection(rect: rect, request: request)
-            if tracking {
-                let capture = try await scrollTrackingManager.capture(preselected: selection, autoFinishAfter: duration)
-                var result = try save(capture.screenshot, request: request)
-                result.scrollFrames = capture.frameCount
-                result.scrollIncomplete = capture.isIncomplete
-                return result
-            }
-            let screenshot = try await scrollCaptureManager.startScrollCapture(
-                preselected: selection,
-                autoFinishAfter: duration
-            )
-            var result = try save(screenshot, request: request)
-            result.scrollFrames = scrollCaptureManager.lastFrameCount
+            let capture = try await scrollTrackingManager.capture(preselected: selection, autoFinishAfter: duration)
+            var result = try save(capture.screenshot, request: request)
+            result.scrollFrames = capture.frameCount
+            result.scrollIncomplete = capture.isIncomplete
             return result
 
         case let .autoScrollCapture(rect, duration):

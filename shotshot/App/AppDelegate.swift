@@ -8,7 +8,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var hotkeyManager: HotkeyManager?
     private var captureManager: CaptureManager?
     private var recordingManager: RecordingManager?
-    private var scrollCaptureManager: ScrollCaptureManager?
     private let scrollTrackingManager = ScrollTrackingManager()
     private let autoScrollCaptureManager = AutoScrollCaptureManager()
     private var editorWindows: Set<NSWindow> = []
@@ -30,7 +29,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         setupHotkey()
         setupCaptureManager()
         setupRecordingManager()
-        setupScrollCaptureManager()
         setupKeyEventMonitor()
         setupHotkeyChangeObserver()
         setupTimerSettingsObserver()
@@ -67,11 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var automationRunner: AutomationRunner?
 
     private func makeAutomationRunnerIfNeeded() -> AutomationRunner? {
-        if automationRunner == nil, let captureManager, let recordingManager, let scrollCaptureManager {
+        if automationRunner == nil, let captureManager, let recordingManager {
             automationRunner = AutomationRunner(
                 captureManager: captureManager,
                 recordingManager: recordingManager,
-                scrollCaptureManager: scrollCaptureManager,
                 scrollTrackingManager: scrollTrackingManager,
                 autoScrollCaptureManager: autoScrollCaptureManager
             )
@@ -93,12 +90,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         case "record":
             Task { await startRecording() }
         case "scroll-capture":
-            Task { await startScrollCapture() }
+            if Self.queryValue("mode", in: url) == "auto" {
+                Task { await startAutoScrollCapture() }
+            } else {
+                Task { await startScrollTracking() }
+            }
         case "settings":
             openSettings()
         default:
             break
         }
+    }
+
+    private static func queryValue(_ name: String, in url: URL) -> String? {
+        URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == name }?.value
     }
 
     private func setupHotkeyChangeObserver() {
@@ -146,11 +151,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     await self?.startTimerCapture()
                 }
             },
-            onScrollCapture: { [weak self] in
-                Task { @MainActor in
-                    await self?.startScrollCapture()
-                }
-            },
             onScrollTracking: { [weak self] in
                 Task { @MainActor in
                     await self?.startScrollTracking()
@@ -192,7 +192,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     // Toggles: stops the recording if one is in progress.
                     await self.startRecording()
                 case .scrollCapture:
-                    await self.startScrollCapture()
+                    await self.startScrollTracking()
+                case .scrollCaptureAuto:
+                    await self.startAutoScrollCapture()
                 }
             }
         }
@@ -205,10 +207,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func setupRecordingManager() {
         recordingManager = RecordingManager()
-    }
-
-    private func setupScrollCaptureManager() {
-        scrollCaptureManager = ScrollCaptureManager()
     }
 
     private func setupKeyEventMonitor() {
@@ -325,30 +323,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    func startScrollCapture() async {
-        guard let scrollCaptureManager = scrollCaptureManager else {
-            print("[shotshot] scrollCaptureManager is nil")
-            return
-        }
-
-        print("[shotshot] Starting scroll capture...")
-        do {
-            let screenshot = try await scrollCaptureManager.startScrollCapture()
-            print("[shotshot] Scroll capture completed, showing editor...")
-            let filename = saveInitialScreenshot(screenshot)
-            showEditor(with: screenshot, initialFilename: filename)
-        } catch CaptureError.cancelled {
-            print("[shotshot] Scroll capture cancelled by user")
-        } catch CaptureError.permissionDenied {
-            print("[shotshot] Permission denied")
-            showPermissionAlert()
-        } catch {
-            print("[shotshot] Scroll capture error: \(error)")
-            showErrorAlert(error: error)
-        }
-    }
-
-    /// The scroll capture that follows the page continuously (issue #131).
     /// The scroll capture in which ShotShot scrolls the page itself (issue #131).
     func startAutoScrollCapture() async {
         do {
@@ -367,6 +341,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    /// The scroll capture that follows the page continuously as the user scrolls (issue #131).
     func startScrollTracking() async {
         do {
             let result = try await scrollTrackingManager.capture()

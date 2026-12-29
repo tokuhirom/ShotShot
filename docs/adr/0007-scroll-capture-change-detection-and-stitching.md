@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR 0011](0011-scroll-capture-by-continuous-tracking.md) and [ADR 0012](0012-scroll-capture-by-auto-scroll.md). The comparison in #131 kept both of those modes, and this one was removed (`ScrollCaptureManager`, `ScrollDetector` and `ImageStitcher`, with their tests). Its shortcut (⌃⇧7) went to the tracking mode.
 
 ## Context
 
@@ -22,7 +22,7 @@ Use option 3.
 - Frames that are (nearly) identical, or overlap by 90% or more, are treated as duplicates and skipped.
 - All of ShotShot's windows are excluded from both the detection and the captured frames.
 
-The algorithm is described in detail in `docs/scrolling_screenshot.md`.
+The algorithm was described in detail in `docs/scrolling_screenshot.md`, removed with the implementation.
 
 ## Consequences
 

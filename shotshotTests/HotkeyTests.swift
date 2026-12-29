@@ -23,7 +23,30 @@ struct HotkeyValidationTests {
         let hotkeys = try Self.validResult(Self.defaults)
         #expect(hotkeys.count == HotkeyAction.allCases.count)
         #expect(Set(hotkeys.values).count == HotkeyAction.allCases.count)
-        #expect(HotkeyAction.allCases.map { $0.defaultHotkey.displayString } == ["⌃⇧4", "⌃⇧5", "⌃⇧6", "⌃⇧7"])
+        #expect(HotkeyAction.allCases.map { $0.defaultHotkey.displayString } == ["⌃⇧4", "⌃⇧5", "⌃⇧6", "⌃⇧7", "⌃⇧8"])
+    }
+
+    @Test func hotkeyIDsAreUniqueAndRoundTrip() {
+        #expect(Set(HotkeyAction.allCases.map(\.hotkeyID)).count == HotkeyAction.allCases.count)
+        for action in HotkeyAction.allCases {
+            #expect(action.hotkeyID != 0)
+            #expect(HotkeyAction(hotkeyID: action.hotkeyID) == action)
+        }
+    }
+
+    /// The tracking scroll capture took over the original scroll capture's action, so the
+    /// shortcut users customized for that one (stored under its raw value) carries over.
+    @Test func scrollCaptureActionsKeepTheirStoredIdentity() {
+        #expect(HotkeyAction.scrollCapture.rawValue == "scrollCapture")
+        #expect(HotkeyAction.scrollCapture.hotkeyID == 4)
+        #expect(HotkeyAction.scrollCaptureAuto.hotkeyID == 5)
+        #expect(HotkeyAction.scrollCaptureAuto.defaultHotkey.displayString == "⌃⇧8")
+    }
+
+    @Test func everyActionHasALocalizedName() {
+        for action in HotkeyAction.allCases {
+            #expect(!action.localizedName.hasPrefix("hotkey.action."))
+        }
     }
 
     @Test func draftsRoundTripThroughHotkeys() throws {
@@ -64,6 +87,12 @@ struct HotkeyValidationTests {
         var drafts = Self.defaults
         drafts[3] = Self.draft(.scrollCapture, "4")  // same as capture's ⌃⇧4
         #expect(Self.error(drafts) == .duplicate(.capture, .scrollCapture))
+    }
+
+    @Test func theTwoScrollCapturesCannotShareAShortcut() {
+        var drafts = Self.defaults
+        drafts[4] = Self.draft(.scrollCaptureAuto, "7")  // same as tracking's ⌃⇧7
+        #expect(Self.error(drafts) == .duplicate(.scrollCapture, .scrollCaptureAuto))
     }
 
     @Test func sameKeyWithDifferentModifiersIsNotADuplicate() throws {

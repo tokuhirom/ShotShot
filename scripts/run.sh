@@ -2,7 +2,6 @@
 set -e
 
 # Usage: ./run.sh
-# Debug scroll capture: SHOTSHOT_SCROLL_DEBUG=1 ./run.sh
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -33,12 +32,6 @@ fi
 echo "Running: $APP_PATH"
 echo "Log file: $LOG_FILE"
 
-# Check for scroll capture debug mode
-if [ "$SHOTSHOT_SCROLL_DEBUG" = "1" ]; then
-    echo "Scroll capture debug mode: ENABLED"
-    echo "Debug images will be saved to: \$TMPDIR/ShotShot_Debug/"
-fi
-
 echo "---"
 
 # Record the latest crash log before launch
@@ -64,7 +57,6 @@ trap 'kill $TAIL_PID 2>/dev/null' EXIT
 open -W \
     --stdout "$LOG_FILE" \
     --stderr "$LOG_FILE" \
-    --env "SHOTSHOT_SCROLL_DEBUG=$SHOTSHOT_SCROLL_DEBUG" \
     "$APP_PATH"
 
 sleep 0.5  # Let tail print the last lines

@@ -88,22 +88,22 @@ struct AutomationRequestTests {
         }
     }
 
-    @Test func scrollCaptureMode() throws {
+    @Test func scrollCaptureDefaultsToTracking() throws {
         let url = "shotshot-debug://scroll-capture?rect=400,100,400,500&duration=8&out=/tmp/s.png"
         let rect = CGRect(x: 400, y: 100, width: 400, height: 500)
-        #expect(try parse(url)?.action == .scrollCapture(rect: rect, duration: 8, tracking: false))
-        #expect(try parse(url + "&mode=tracking")?.action == .scrollCapture(rect: rect, duration: 8, tracking: true))
+        #expect(try parse(url)?.action == .scrollTracking(rect: rect, duration: 8))
+        #expect(try parse(url + "&mode=tracking")?.action == .scrollTracking(rect: rect, duration: 8))
         #expect(throws: AutomationError.self) { try parse(url + "&mode=other") }
+        #expect(throws: AutomationError.self) { try parse(url + "&mode=") }
     }
 
-    @Test func scrollCapture() throws {
-        let request = try parse("shotshot-debug://scroll-capture?rect=400,100,400,500&duration=8&out=/tmp/s.png")
-        #expect(request?.action == .scrollCapture(rect: CGRect(x: 400, y: 100, width: 400, height: 500), duration: 8))
-        let defaults = try parse("shotshot-debug://scroll-capture?rect=400,100,400,500&out=/tmp/s.png")
-        #expect(defaults?.action == .scrollCapture(
-            rect: CGRect(x: 400, y: 100, width: 400, height: 500),
-            duration: AutomationRequest.defaultScrollDuration
-        ))
+    @Test func scrollTrackingDuration() throws {
+        let rect = CGRect(x: 400, y: 100, width: 400, height: 500)
+        let defaults = try parse("shotshot-debug://scroll-capture?mode=tracking&rect=400,100,400,500&out=/tmp/s.png")
+        #expect(defaults?.action == .scrollTracking(rect: rect, duration: AutomationRequest.defaultScrollDuration))
+        #expect(throws: AutomationError.self) {
+            try parse("shotshot-debug://scroll-capture?mode=tracking&rect=400,100,400,500&duration=0&out=/tmp/s.png")
+        }
     }
 
     @Test func outMustBeAbsolute() {

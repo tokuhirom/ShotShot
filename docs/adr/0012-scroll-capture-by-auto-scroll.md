@@ -2,11 +2,11 @@
 
 ## Status
 
-Experimental. Added as "Scroll Capture (Auto-scroll)" next to the scroll capture of ADR 0007 and the tracking mode of ADR 0011, to be compared on real pages (#131).
+Experimental. Added as "Scroll Capture (Auto-scroll)" next to the scroll capture of ADR 0007 and the tracking mode of ADR 0011, to be compared on real pages (#131). The comparison kept this mode and the tracking mode, and removed the one of ADR 0007. This mode has its own global shortcut, ⌃⇧8 by default.
 
 ## Context
 
-Both other modes let the user scroll and have to work out afterwards how far the page moved. A trackpad flick moves an unknown, irregular amount, sometimes more than the selection, and on repetitive pages several offsets look equally good. ADR 0011 makes the measurement robust and admits when it cannot place a frame; this mode avoids the guessing instead, by doing the scrolling itself.
+The other modes let the user scroll and have to work out afterwards how far the page moved. A trackpad flick moves an unknown, irregular amount, sometimes more than the selection, and on repetitive pages several offsets look equally good. ADR 0011 makes the measurement robust and admits when it cannot place a frame; this mode avoids the guessing instead, by doing the scrolling itself.
 
 ## Decision
 

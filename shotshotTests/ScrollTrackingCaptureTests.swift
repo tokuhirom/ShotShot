@@ -110,13 +110,16 @@ struct ScrollTrackingCaptureTests {
         let width = badge.preferredWidth
         badge.showsLostHint = true
         #expect(badge.preferredWidth == width)
-        #expect(width > ScrollCaptureBadgeView().preferredWidth)
     }
 
     @Test(arguments: ["en", "ja"]) func textsAreLocalized(language: String) throws {
         let path = try #require(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
         let strings = try #require(NSDictionary(contentsOfFile: path) as? [String: String])
-        for key in ["menu.scroll_tracking", "scroll.page_height_format", "scroll.lost_hint", "scroll.incomplete"] {
+        let keys = [
+            "menu.scroll_tracking", "menu.scroll_capture_auto", "hotkey.action.scroll_tracking",
+            "hotkey.action.scroll_capture_auto", "scroll.page_height_format", "scroll.lost_hint", "scroll.incomplete"
+        ]
+        for key in keys {
             #expect(strings[key]?.isEmpty == false, "\(key) in \(language)")
         }
     }

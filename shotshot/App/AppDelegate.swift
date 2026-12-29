@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var recordingManager: RecordingManager?
     private var scrollCaptureManager: ScrollCaptureManager?
     private let scrollTrackingManager = ScrollTrackingManager()
+    private let autoScrollCaptureManager = AutoScrollCaptureManager()
     private var editorWindows: Set<NSWindow> = []
     private var settingsWindow: NSWindow?
     private var keyEventMonitor: Any?
@@ -71,7 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 captureManager: captureManager,
                 recordingManager: recordingManager,
                 scrollCaptureManager: scrollCaptureManager,
-                scrollTrackingManager: scrollTrackingManager
+                scrollTrackingManager: scrollTrackingManager,
+                autoScrollCaptureManager: autoScrollCaptureManager
             )
         }
         return automationRunner
@@ -152,6 +154,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             onScrollTracking: { [weak self] in
                 Task { @MainActor in
                     await self?.startScrollTracking()
+                }
+            },
+            onScrollAutoScroll: { [weak self] in
+                Task { @MainActor in
+                    await self?.startAutoScrollCapture()
                 }
             },
             onRecording: { [weak self] in
@@ -342,6 +349,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     /// The scroll capture that follows the page continuously (issue #131).
+    /// The scroll capture in which ShotShot scrolls the page itself (issue #131).
+    func startAutoScrollCapture() async {
+        do {
+            let screenshot = try await autoScrollCaptureManager.startAutoScrollCapture()
+            let filename = saveInitialScreenshot(screenshot)
+            showEditor(with: screenshot, initialFilename: filename)
+        } catch CaptureError.cancelled {
+            NSLog("[shotshot] Scroll capture (auto-scroll) cancelled by user")
+        } catch CaptureError.permissionDenied {
+            showPermissionAlert()
+        } catch AutoScrollCaptureError.postEventAccessDenied {
+            AutoScrollEvents.showPermissionAlert()
+        } catch {
+            NSLog("[shotshot] Scroll capture (auto-scroll) error: %@", error.localizedDescription)
+            showErrorAlert(error: error)
+        }
+    }
+
     func startScrollTracking() async {
         do {
             let result = try await scrollTrackingManager.capture()

@@ -46,6 +46,7 @@ scripts/e2e/run.sh --selftest  # test only the checker on generated images (no p
 - It opens a fixture window with a known pattern (`scripts/e2e/Fixture.swift`), drives the app with Debug-only automation URLs (`shotshot-debug://capture?rect=x,y,w,h&out=/abs/path.png`, see `shotshot/App/AutomationRequest.swift`) that skip the selection overlay and the editor, and checks the files with `scripts/e2e/Check.swift`.
 - The app is sandboxed, so outputs and logs go to `~/Pictures/ShotShot-e2e/<timestamp>/`.
 - Scroll capture is tested in both modes (`&mode=tracking` selects the tracking one), each with the fixture scrolling itself and with real scroll-wheel events posted at the selection (`scripts/e2e/ScrollEvents.swift`), which catches overlays that swallow scrolling. The cases with events move the mouse pointer and need Accessibility permission for the terminal; without it, they are reported as SKIP.
+- The auto-scroll mode (`&mode=auto`, case `scroll-capture-auto`) has ShotShot itself post the scroll events, so it needs Accessibility permission for the e2e build: add `build/DerivedData-e2e/Build/Products/Debug/ShotShot.app` in System Settings > Privacy & Security > Accessibility. It is signed with the stable "ShotShot Local Dev" identity (`setup-signing.sh`), so the permission survives rebuilds. Without it, the app reports `post-event-access-denied` and the case is SKIP. It also moves the mouse pointer.
 - It refuses to run while another Debug ShotShot is running, and quits only the copy it started.
 
 ## Debug vs. distributed builds

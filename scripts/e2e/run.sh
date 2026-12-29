@@ -361,6 +361,21 @@ scroll_events_case scroll-tracking-events "&mode=tracking" 10 "14 80 0.4"
 # Steps far below a tenth of the height, with a stretch back up in between.
 scroll_events_case scroll-tracking-slow "&mode=tracking" 16 "50 12 0.02" "15 -12 0.02" "60 12 0.02"
 
+echo "=== Scroll capture with auto-scroll ==="
+# ShotShot scrolls the fixture itself with posted scroll-wheel events until the end of the page
+# (the fixture does not scroll on its own here). It moves the mouse pointer, and needs the
+# Accessibility permission for the e2e build of ShotShot itself (not for the terminal).
+kill -USR2 "$FIXTURE_PID"  # back to the top, in front
+sleep 0.5
+out="$OUT/scroll-auto.png"
+send "${URL_BASE}scroll-capture?mode=auto&rect=$SCROLL_RECT&duration=40&$DISPLAY_ARG&out=$out" "$out"
+for _ in $(seq 240); do [ -f "$out.result.json" ] && break; sleep 0.25; done
+if [ -f "$out.result.json" ] && plutil -extract error raw -o - "$out.result.json" 2>/dev/null | grep -q "^post-event-access-denied"; then
+    record scroll-capture-auto SKIP "posting scroll events needs Accessibility permission for $APP"
+else
+    check_scroll scroll-capture-auto "$out"
+fi
+
 echo "=== Own windows are excluded ==="
 kill -USR2 "$FIXTURE_PID"
 sleep 0.5

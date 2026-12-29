@@ -199,6 +199,9 @@ final class ScrollCaptureBadgeView: NSView {
         /// The height of the page captured so far, for the tracking mode. Its hint can change
         /// when the position on the page is lost.
         case pageHeight
+        /// The number of frames captured while ShotShot scrolls the page itself (auto-scroll
+        /// mode), with a hint saying so.
+        case autoScrollCount
     }
 
     private let content: Content
@@ -213,7 +216,7 @@ final class ScrollCaptureBadgeView: NSView {
     var showsLostHint = false {
         didSet {
             guard showsLostHint != oldValue else { return }
-            hintLabel.stringValue = Self.hint(lost: showsLostHint)
+            hintLabel.stringValue = Self.hint(for: content, lost: showsLostHint)
             hintLabel.textColor = showsLostHint ? .systemOrange : Self.hintColor
             needsLayout = true
         }
@@ -221,8 +224,11 @@ final class ScrollCaptureBadgeView: NSView {
 
     private static let hintColor = NSColor.white.withAlphaComponent(0.8)
 
-    private static func hint(lost: Bool) -> String {
-        lost ? NSLocalizedString("scroll.lost_hint", comment: "") : NSLocalizedString("scroll.hint", comment: "")
+    private static func hint(for content: Content, lost: Bool) -> String {
+        if content == .autoScrollCount {
+            return NSLocalizedString("autoscroll.hint", comment: "")
+        }
+        return lost ? NSLocalizedString("scroll.lost_hint", comment: "") : NSLocalizedString("scroll.hint", comment: "")
     }
 
     init(content: Content = .captureCount) {
@@ -238,7 +244,7 @@ final class ScrollCaptureBadgeView: NSView {
         doneButton.font = NSFont.systemFont(ofSize: 12, weight: .medium)
         doneButton.setAccessibilityIdentifier("scrollCapture.done")
 
-        hintLabel = NSTextField(labelWithString: Self.hint(lost: false))
+        hintLabel = NSTextField(labelWithString: Self.hint(for: content, lost: false))
         hintLabel.font = NSFont.systemFont(ofSize: 11)
         hintLabel.textColor = Self.hintColor
 
@@ -250,7 +256,7 @@ final class ScrollCaptureBadgeView: NSView {
         doneButton.target = self
         doneButton.action = #selector(doneClicked)
         switch content {
-        case .captureCount: updateCaptureCount(0)
+        case .captureCount, .autoScrollCount: updateCaptureCount(0)
         case .pageHeight: updatePageHeight(0)
         }
     }
@@ -264,13 +270,13 @@ final class ScrollCaptureBadgeView: NSView {
     /// longest hint.
     var preferredWidth: CGFloat {
         let widestCount: String
-        var hints = [Self.hint(lost: false)]
+        var hints = [Self.hint(for: content, lost: false)]
         switch content {
-        case .captureCount:
+        case .captureCount, .autoScrollCount:
             widestCount = Self.captureCountText(999)
         case .pageHeight:
             widestCount = Self.pageHeightText(999_999)
-            hints.append(Self.hint(lost: true))
+            hints.append(Self.hint(for: content, lost: true))
         }
         doneButton.sizeToFit()
         let countWidth = Self.width(of: widestCount, font: countLabel.font)

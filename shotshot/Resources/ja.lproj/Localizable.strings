@@ -158,3 +158,10 @@
 "editor.copy_help" = "画像をクリップボードにコピー (⌘C)";
 "editor.save_as" = "別名で保存…";
 "editor.save_as_help" = "保存先を選んでファイルに保存 (⌘S)";
+
+/* Scroll Capture (Auto-scroll) */
+"menu.scroll_capture_auto" = "スクロールキャプチャ（自動スクロール）";
+"autoscroll.hint" = "自動スクロール中… Enter: 完了、Esc: キャンセル";
+"autoscroll.permission.title" = "アクセシビリティの許可が必要です";
+"autoscroll.permission.message" = "スクロールキャプチャ（自動スクロール）は、選択範囲の下にあるアプリにスクロールイベントを送ってスクロールします。macOS ではこれにアクセシビリティの許可が必要です。\n\nシステム設定 > プライバシーとセキュリティ > アクセシビリティ で ShotShot をオンにしてから、もう一度キャプチャを開始してください。";
+"autoscroll.error.permission" = "他のアプリをスクロールするには、ShotShot にアクセシビリティの許可が必要です。";

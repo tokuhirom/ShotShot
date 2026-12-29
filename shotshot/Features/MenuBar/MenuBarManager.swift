@@ -8,6 +8,7 @@ final class MenuBarManager {
     private let onTimerCapture: () -> Void
     private let onScrollCapture: () -> Void
     private let onScrollTracking: () -> Void
+    private let onScrollAutoScroll: () -> Void
     private let onRecording: () -> Void
     private let onStopRecording: () -> Void
     private let onSettings: () -> Void
@@ -22,6 +23,7 @@ final class MenuBarManager {
         onTimerCapture: @escaping () -> Void,
         onScrollCapture: @escaping () -> Void,
         onScrollTracking: @escaping () -> Void,
+        onScrollAutoScroll: @escaping () -> Void,
         onRecording: @escaping () -> Void,
         onStopRecording: @escaping () -> Void,
         onSettings: @escaping () -> Void,
@@ -31,6 +33,7 @@ final class MenuBarManager {
         self.onTimerCapture = onTimerCapture
         self.onScrollCapture = onScrollCapture
         self.onScrollTracking = onScrollTracking
+        self.onScrollAutoScroll = onScrollAutoScroll
         self.onRecording = onRecording
         self.onStopRecording = onStopRecording
         self.onSettings = onSettings
@@ -84,6 +87,14 @@ final class MenuBarManager {
         scrollTrackingItem.target = self
         menu.addItem(scrollTrackingItem)
 
+        let scrollAutoScrollItem = NSMenuItem(
+            title: NSLocalizedString("menu.scroll_capture_auto", comment: ""),
+            action: #selector(scrollAutoScrollAction),
+            keyEquivalent: ""
+        )
+        scrollAutoScrollItem.target = self
+        menu.addItem(scrollAutoScrollItem)
+
         menu.addItem(NSMenuItem.separator())
 
         let openFolderItem = NSMenuItem(title: NSLocalizedString("menu.open_save_folder", comment: ""), action: #selector(openSaveFolderAction), keyEquivalent: "")
@@ -124,6 +135,10 @@ final class MenuBarManager {
 
     @objc private func scrollTrackingAction() {
         onScrollTracking()
+    }
+
+    @objc private func scrollAutoScrollAction() {
+        onScrollAutoScroll()
     }
 
     @objc private func recordAction() {

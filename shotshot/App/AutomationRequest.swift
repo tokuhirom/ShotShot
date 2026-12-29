@@ -10,6 +10,8 @@ import Foundation
 /// - `capture?window=<CGWindowID>&out=...[&shadow=0|1]` captures a window.
 /// - `record?rect=...&duration=<s>&out=/abs/file.mp4[&gif=/abs/file.gif]`
 /// - `scroll-capture?rect=...&duration=<s>&out=...[&mode=tracking]` (default: the original mode)
+/// - `scroll-capture?mode=auto&rect=...&out=...[&duration=<s>]`: ShotShot scrolls the app
+///   itself until the end of the page; `duration` is only a safety limit (default: none).
 ///
 /// All accept `display=<CGDirectDisplayID>` (default: the main display). The app is
 /// sandboxed, so output paths must be writable by it, e.g. under `~/Pictures`.
@@ -20,6 +22,7 @@ struct AutomationRequest: Equatable, Sendable {
         case captureWindow(windowID: CGWindowID, includeShadow: Bool?)
         case record(rect: CGRect, duration: TimeInterval, gifOutput: URL?)
         case scrollCapture(rect: CGRect, duration: TimeInterval, tracking: Bool = false)
+        case autoScrollCapture(rect: CGRect, duration: TimeInterval?)
     }
 
     let action: Action
@@ -90,6 +93,12 @@ struct AutomationRequest: Equatable, Sendable {
                 duration: try parseDuration(query["duration"], default: defaultRecordDuration),
                 gifOutput: gifOutput
             )
+        case "scroll-capture" where query["mode"] == "auto":
+            try requireImageExtension(output)
+            action = .autoScrollCapture(
+                rect: try parseRect(query["rect"]),
+                duration: try query["duration"].map { try parseDuration($0, default: maxDuration) }
+            )
         case "scroll-capture":
             try requireImageExtension(output)
             action = .scrollCapture(
@@ -130,7 +139,7 @@ struct AutomationRequest: Equatable, Sendable {
         switch value {
         case nil: return false
         case "tracking": return true
-        case let value?: throw AutomationError.invalidParameter("mode", "expected tracking, got \"\(value)\"")
+        case let value?: throw AutomationError.invalidParameter("mode", "expected tracking or auto, got \"\(value)\"")
         }
     }
 
@@ -159,6 +168,9 @@ struct AutomationRequest: Equatable, Sendable {
 enum AutomationError: LocalizedError, Equatable {
     case invalidParameter(String, String)
     case unsupportedAction(String)
+    /// The e2e harness reports the case as skipped when the message starts with
+    /// `post-event-access-denied`.
+    case postEventAccessDenied
 
     // Debug-only diagnostics for the e2e harness, not shown in the UI: not localized.
     var errorDescription: String? {
@@ -167,6 +179,8 @@ enum AutomationError: LocalizedError, Equatable {
             return "Invalid parameter '\(name)': \(reason)"
         case .unsupportedAction(let host):
             return "Unsupported automation action '\(host)'"
+        case .postEventAccessDenied:
+            return "post-event-access-denied: grant Accessibility to this build to let it post scroll events"
         }
     }
 }

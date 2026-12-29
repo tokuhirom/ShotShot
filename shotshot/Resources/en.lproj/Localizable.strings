@@ -158,3 +158,10 @@
 "editor.copy_help" = "Copy the image to the clipboard (⌘C)";
 "editor.save_as" = "Save As…";
 "editor.save_as_help" = "Save the image to a file you choose (⌘S)";
+
+/* Scroll Capture (Auto-scroll) */
+"menu.scroll_capture_auto" = "Scroll Capture (Auto-scroll)";
+"autoscroll.hint" = "Scrolling automatically… Enter: finish, Esc: cancel";
+"autoscroll.permission.title" = "Accessibility Permission Required";
+"autoscroll.permission.message" = "Scroll Capture (Auto-scroll) scrolls the app under the selection by sending it scroll events, which macOS allows only with the Accessibility permission.\n\nTurn on ShotShot in System Settings > Privacy & Security > Accessibility, then start the capture again.";
+"autoscroll.error.permission" = "ShotShot needs the Accessibility permission to scroll other apps.";

@@ -13,13 +13,16 @@ final class AutomationRunner {
     private let recordingManager: RecordingManager
     private let scrollCaptureManager: ScrollCaptureManager
     private let scrollTrackingManager: ScrollTrackingManager
+    private let autoScrollCaptureManager: AutoScrollCaptureManager
 
     init(
         captureManager: CaptureManager,
         recordingManager: RecordingManager,
         scrollCaptureManager: ScrollCaptureManager,
-        scrollTrackingManager: ScrollTrackingManager
+        scrollTrackingManager: ScrollTrackingManager,
+        autoScrollCaptureManager: AutoScrollCaptureManager
     ) {
+        self.autoScrollCaptureManager = autoScrollCaptureManager
         self.captureManager = captureManager
         self.recordingManager = recordingManager
         self.scrollCaptureManager = scrollCaptureManager
@@ -125,6 +128,22 @@ final class AutomationRunner {
             )
             var result = try save(screenshot, request: request)
             result.scrollFrames = scrollCaptureManager.lastFrameCount
+            return result
+
+        case let .autoScrollCapture(rect, duration):
+            let selection = try selection(rect: rect, request: request)
+            let screenshot: Screenshot
+            do {
+                screenshot = try await autoScrollCaptureManager.startAutoScrollCapture(
+                    preselected: selection,
+                    autoFinishAfter: duration,
+                    requestPermission: false
+                )
+            } catch AutoScrollCaptureError.postEventAccessDenied {
+                throw AutomationError.postEventAccessDenied
+            }
+            var result = try save(screenshot, request: request)
+            result.scrollFrames = autoScrollCaptureManager.lastFrameCount
             return result
         }
     }

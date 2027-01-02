@@ -1,5 +1,17 @@
 # Changelog
 
+## [v2027.102.0](https://github.com/tokuhirom/ShotShot/compare/v2026.1227.1...v2027.102.0) - 2027-01-02
+- Let scrolling reach the app under a scroll capture by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/129
+- Add an experimental scroll capture that tracks the page by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/132
+- Add auto-scroll scroll capture (experimental) by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/133
+- Remove the original scroll capture; ⌃⇧7 tracking, ⌃⇧8 auto-scroll by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/134
+- Fix seams in auto-scroll capture of a whole window by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/135
+- Don't end auto-scroll when only the sides of the frame changed by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/136
+- Make a recording of a still screen last until it was stopped by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/137
+- Honor "Also copy to clipboard when saving"; show Copy only when Done doesn't copy by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/138
+- Fix the text tool's editing field: outline, caret, position, Esc by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/139
+- Crop to exactly the chosen area when the canvas grew around annotations by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/140
+
 ## [v2026.1227.1](https://github.com/tokuhirom/ShotShot/compare/v2026.1227.0...v2026.1227.1) - 2026-12-27
 - Show the app version, and stamp releases with the tag's version by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/122
 - Move unusable save folders to ~/Pictures/ShotShot by @tokuhirom in https://github.com/tokuhirom/ShotShot/pull/124

@@ -246,6 +246,8 @@ final class RecordingManager: NSObject {
     private func finalizeRecording() async {
         guard isRecording else { return }
         isRecording = false
+        // The stream's timestamps are host clock times.
+        let end = CMClockGetTime(CMClockGetHostTimeClock())
 
         // Close indicator
         indicatorWindow?.close()
@@ -260,11 +262,13 @@ final class RecordingManager: NSObject {
                 NSLog("[RecordingManager] Error stopping stream: %@", error.localizedDescription)
             }
         }
+        let output = streamOutput
         stream = nil
         streamOutput = nil
 
         // AVAssetWriter finalize
         if let writer = assetWriter, writer.status == .writing {
+            output?.appendFinalFrame(at: end)
             videoInput?.markAsFinished()
             await writer.finishWriting()
             NSLog("[RecordingManager] AVAssetWriter finalized, status: %d", writer.status.rawValue)

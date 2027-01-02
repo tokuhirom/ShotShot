@@ -156,6 +156,8 @@
 "settings.version_format" = "ShotShot %@";
 "editor.copy" = "コピー";
 "editor.copy_help" = "画像をクリップボードにコピー (⌘C)";
+"editor.done_help_copy" = "保存先フォルダに保存し、クリップボードにコピー";
+"editor.done_help" = "保存先フォルダに保存";
 "editor.save_as" = "別名で保存…";
 "editor.save_as_help" = "保存先を選んでファイルに保存 (⌘S)";
 

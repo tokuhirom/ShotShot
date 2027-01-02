@@ -4,11 +4,12 @@ import XCTest
 /// Locally, macOS asks to enable Automation Mode the first time.
 @MainActor
 final class EditorAndSettingsUITests: XCTestCase {
-    private func launch(_ arguments: [String]) -> XCUIApplication {
+    private func launch(_ arguments: [String], settings: [String] = []) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        // Separate, freshly cleared settings and a fixed language for stable labels.
-        app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+        // Separate, freshly cleared settings and a fixed language for stable labels. `settings`
+        // overrides some (`-key value`, the argument domain).
+        app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + settings + arguments
         app.launch()
         return app
     }
@@ -22,8 +23,19 @@ final class EditorAndSettingsUITests: XCTestCase {
         for tool in ["select", "crop", "arrow", "rectangle", "ellipse", "line", "highlight", "text", "mosaic", "stepMarker"] {
             XCTAssertTrue(window.buttons["tool.\(tool)"].exists, "tool button \(tool) should exist")
         }
-        XCTAssertTrue(window.buttons["editor.copy"].exists, "Copy button should be visible")
         XCTAssertTrue(window.buttons["editor.saveAs"].exists, "Save As button should be visible")
+        XCTAssertTrue(window.buttons["editor.done"].exists, "Done button should be visible")
+        // Done copies the image by default, so there is no separate Copy button.
+        XCTAssertFalse(window.buttons["editor.copy"].exists, "Copy button should be hidden while Done copies")
+    }
+
+    func testCopyButtonShowsWhenDoneDoesNotCopy() {
+        let app = launch(["--ui-test-open-editor"], settings: ["-copyToClipboard", "<false/>"])
+        defer { app.terminate() }
+
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10), "editor window should open")
+        XCTAssertTrue(window.buttons["editor.copy"].exists, "Copy button should be visible")
     }
 
     func testSelectingAToolMarksItSelected() {

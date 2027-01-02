@@ -80,8 +80,13 @@ enum AutoScrollOffsetFinder {
     /// posted is usually what the app scrolled. Only when none of them matches are all
     /// offsets tried, for apps that scroll by a different amount (smooth scrolling, a
     /// different scale) and for the end of the page, where the content moves less.
+    ///
+    /// With `exhaustive`, all offsets (0 included) are tried at once and the best one wins.
+    /// For frames that differ only at their sides: most of each row is then the same blank
+    /// background, so even a wrong offset differs little on average and may pass the
+    /// threshold in the narrow window.
     static func find(
-        previous: AutoScrollFrame, next: AutoScrollFrame, bands: AutoScrollBands, expected: Int
+        previous: AutoScrollFrame, next: AutoScrollFrame, bands: AutoScrollBands, expected: Int, exhaustive: Bool = false
     ) -> Match? {
         guard previous.height == next.height, previous.rowLength == next.rowLength else { return nil }
         let middle = next.height - bands.header - bands.footer
@@ -92,7 +97,8 @@ enum AutoScrollOffsetFinder {
         let target = min(max(expected, 1), maxOffset)
         let window = max(8, target / 8)
         let narrow = Array(max(1, target - window)...min(maxOffset, target + window))
-        if let match = best(of: narrow, previous: previous, next: next, bands: bands, middle: middle, expected: target),
+        if !exhaustive,
+           let match = best(of: narrow, previous: previous, next: next, bands: bands, middle: middle, expected: target),
            match.difference <= matchThreshold {
             return match
         }
@@ -180,8 +186,10 @@ struct AutoScrollTracker {
         // The band comparison leaves the sides of the rows out, so it sees no change when only
         // the sides changed (e.g. a wide sheet with data in its first column only). That is not
         // the end of the page: only a frame that is the same as a whole is. Such a pair says
-        // nothing about the bands.
-        if let leading = AutoScrollCompare.leadingMatchingRows(previous, frame) {
+        // nothing about the bands, and its offset is searched exhaustively (see
+        // `AutoScrollOffsetFinder.find`).
+        let leading = AutoScrollCompare.leadingMatchingRows(previous, frame)
+        if let leading {
             let cap = Int(Double(frame.height) * Self.maxBandFraction)
             header = min(header, leading, cap)
             footer = min(footer, AutoScrollCompare.trailingMatchingRows(previous, frame), cap)
@@ -191,7 +199,9 @@ struct AutoScrollTracker {
 
         let bands = self.bands
         let outcome: Outcome
-        if let match = AutoScrollOffsetFinder.find(previous: previous, next: frame, bands: bands, expected: expectedStep) {
+        if let match = AutoScrollOffsetFinder.find(
+            previous: previous, next: frame, bands: bands, expected: expectedStep, exhaustive: leading == nil
+        ) {
             guard match.offset > 0 else { return .notScrolled }
             outcome = .scrolled(offset: match.offset)
         } else {

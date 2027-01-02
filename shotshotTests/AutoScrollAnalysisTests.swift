@@ -208,25 +208,43 @@ struct AutoScrollTrackerTests {
         #expect(tracker.offsets == [100, 100])
     }
 
-    @Test func keepsGoingWhenOnlyTheSidesScroll() throws {
-        // A wide sheet with data in its first column only: the rest of every row is blank.
-        func frame(top: Int) throws -> AutoScrollFrame {
-            let page = Page.image(top: top)
-            let blank = Page.image(top: top, blank: true)
-            let context = try #require(CGContext(
-                data: nil, width: Page.width, height: page.height, bitsPerComponent: 8, bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-            ))
-            context.draw(blank, in: CGRect(x: 0, y: 0, width: Page.width, height: page.height))
-            let column = try #require(page.cropping(to: CGRect(x: 0, y: 0, width: 2, height: page.height)))
-            context.draw(column, in: CGRect(x: 0, y: 0, width: 2, height: page.height))
-            let image = try #require(context.makeImage())
-            return try #require(AutoScrollFrame(image: image))
+    /// A wide sheet with data in its leftmost columns only (inside the sides the band
+    /// comparison leaves out), the rest of every row blank, and optionally a scrollbar thumb
+    /// at the bottom right.
+    private static func sideSheet(top: Int, thumb: Bool = false) -> AutoScrollFrame {
+        let width = 1000, height = 200, dataColumns = 20
+        let bytesPerRow = width * 4
+        var bytes = [UInt8](repeating: 240, count: bytesPerRow * height)
+        for row in 0..<height {
+            let gray = Page.documentPixel(x: 0, y: top + row, blank: false).red
+            for x in 0..<width {
+                var value: UInt8 = 240
+                if x < dataColumns { value = gray }
+                if thumb, x >= width - 12, row >= height - 40 { value = 120 }
+                let offset = row * bytesPerRow + x * 4
+                bytes[offset] = value
+                bytes[offset + 1] = value
+                bytes[offset + 2] = value
+            }
         }
-        var tracker = AutoScrollTracker(expectedStep: 100)
-        tracker.add(try frame(top: 0))
-        #expect(tracker.add(try frame(top: 100)) != .unchanged)
-        #expect(tracker.add(try frame(top: 100)) == .unchanged)
+        let context = CGContext(
+            data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: bytesPerRow,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        )!
+        return AutoScrollFrame(image: context.makeImage()!)!
+    }
+
+    @Test func measuresScrollsThatChangeOnlyTheSides() {
+        var tracker = AutoScrollTracker(expectedStep: 140)
+        tracker.add(Self.sideSheet(top: 0))
+        #expect(tracker.add(Self.sideSheet(top: 140)) == .scrolled(offset: 140))
+        // A short final scroll: much less than the expected step.
+        #expect(tracker.add(Self.sideSheet(top: 177)) == .scrolled(offset: 37))
+        // The content stays; only a scrollbar thumb appears.
+        #expect(tracker.add(Self.sideSheet(top: 177, thumb: true)) == .notScrolled)
+        #expect(tracker.add(Self.sideSheet(top: 177)) == .unchanged)
+        #expect(tracker.offsets == [140, 37])
+        #expect(tracker.composedHeight == 377)
     }
 
     @Test func findsTheStaticBandsWhenAScrollbarThumbMovesOverThem() {

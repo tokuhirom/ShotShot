@@ -81,52 +81,30 @@ struct AnnotationCanvas: View {
                     y: (editingImagePosition.y + viewModel.imageOffset.y) / scale.height
                 )
 
-                VStack {
-                    HStack {
-                        ZStack(alignment: .leading) {
-                            // Outline text (white) - uses displayText
-                            let strokeWidth: CGFloat = scaledFontSize * 0.08
-                            let offsets: [(CGFloat, CGFloat)] = [
-                                (-strokeWidth, -strokeWidth), (0, -strokeWidth), (strokeWidth, -strokeWidth),
-                                (-strokeWidth, 0), (strokeWidth, 0),
-                                (-strokeWidth, strokeWidth), (0, strokeWidth), (strokeWidth, strokeWidth)
-                            ]
-                            ForEach(0..<offsets.count, id: \.self) { i in
-                                Text(displayText.isEmpty ? " " : displayText)
-                                    .font(.system(size: scaledFontSize, weight: .bold))
-                                    .foregroundColor(.white)
-                                    .offset(x: offsets[i].0, y: offsets[i].1)
-                            }
-
-                            // IME-aware input field
-                            IMEAwareTextField(
-                                text: $editingText,
-                                displayText: $displayText,
-                                font: NSFont.boldSystemFont(ofSize: scaledFontSize),
-                                textColor: viewModel.selectedColor,
-                                onCommit: {
-                                    finishTextEditing()
-                                }
-                            )
-                            .frame(minWidth: 100, minHeight: scaledFontSize * 1.5)
-                        }
-                        .fixedSize()
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 2)
-                        .background(
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color.black.opacity(0.3))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 4)
-                                .stroke(Color.accentColor, lineWidth: 2)
-                        )
-                        Spacer()
+                // The text's top-left corner is at the annotation's position, as when it is
+                // drawn after editing (the field's own inset is taken off).
+                let font = NSFont.boldSystemFont(ofSize: scaledFontSize)
+                let inset = IMEAwareTextField.inset(for: font)
+                IMEAwareTextField(
+                    text: $editingText,
+                    displayText: $displayText,
+                    font: font,
+                    textColor: viewModel.selectedColor,
+                    onCommit: {
+                        finishTextEditing()
                     }
-                    .padding(.leading, dynamicEditingPos.x)
-                    .padding(.top, dynamicEditingPos.y)
-                    Spacer()
-                }
+                )
+                .background(
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color.black.opacity(0.3))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4)
+                        .stroke(Color.accentColor, lineWidth: 2)
+                )
+                .fixedSize()
+                .offset(x: dynamicEditingPos.x - inset, y: dynamicEditingPos.y - inset)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .onChange(of: viewModel.selectedTool) { _, _ in

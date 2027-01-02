@@ -20,6 +20,8 @@ private enum Page {
     static let width = 64
     static let scrollbarWidth = 4
     static let scrollbarThumbHeight = 40
+    static let edgeGap = 24..<40
+    static let edgeColor = RGB(255, 255, 255)
 
     /// Color of document pixel (x, y). Distinct for every row, so every offset is unambiguous.
     static func documentPixel(x: Int, y: Int, blank: Bool) -> RGB {
@@ -35,20 +37,26 @@ private enum Page {
     /// the middle shows document row `top + r`.
     /// With `scrollbarThumb`, the rightmost columns show a scrollbar whose thumb starts at that
     /// viewport row (over the bands too, as in a selection that includes the window's edge).
+    /// With `edge`, the bottom rows show a white line over the document, which shows through
+    /// in a few columns (as a window's bottom edge over a page with vertical lines).
     static func image(
-        top: Int, height: Int = 200, header: Int = 0, footer: Int = 0, blank: Bool = false, scrollbarThumb: Int? = nil
+        top: Int, height: Int = 200, header: Int = 0, footer: Int = 0, blank: Bool = false,
+        scrollbarThumb: Int? = nil, edge: Int = 0
     ) -> CGImage {
         let bytesPerRow = width * 4
         var bytes = [UInt8](repeating: 255, count: bytesPerRow * height)
         for row in 0..<height {
             for x in 0..<width {
-                let rgb: RGB
+                var rgb: RGB
                 if row < header {
                     rgb = RGB(200, 30, UInt8(x * 3))
                 } else if row >= height - footer {
                     rgb = RGB(30, 200, UInt8(x * 3))
                 } else {
                     rgb = documentPixel(x: x, y: top + row, blank: blank)
+                }
+                if row >= height - edge, !edgeGap.contains(x) {
+                    rgb = edgeColor
                 }
                 if let thumb = scrollbarThumb, x >= width - scrollbarWidth {
                     rgb = (thumb..<thumb + scrollbarThumbHeight).contains(row) ? RGB(150, 150, 150) : RGB(20, 20, 20)
@@ -213,11 +221,13 @@ struct AutoScrollTrackerTests {
 
 struct AutoScrollComposerTests {
     /// Runs the tracker over viewports scrolled to `tops` and composes them.
-    private static func compose(tops: [Int], expectedStep: Int, header: Int = 0, footer: Int = 0) -> (CGImage?, AutoScrollTracker) {
+    private static func compose(
+        tops: [Int], expectedStep: Int, header: Int = 0, footer: Int = 0, edge: Int = 0
+    ) -> (CGImage?, AutoScrollTracker) {
         var tracker = AutoScrollTracker(expectedStep: expectedStep)
         var images: [CGImage] = []
         for top in tops {
-            let image = Page.image(top: top, header: header, footer: footer)
+            let image = Page.image(top: top, header: header, footer: footer, edge: edge)
             switch tracker.add(AutoScrollFrame(image: image)!) {
             case .scrolled, .unverified: images.append(image)
             case .unchanged, .notScrolled: break
@@ -264,5 +274,15 @@ struct AutoScrollComposerTests {
         #expect(Page.pixel(composed, x: 0, y: 0) == RGB(200, 30, 0))
         #expect(Page.pixel(composed, x: 0, y: composed.height - 1) == RGB(30, 200, 0))
         Self.expectDocumentRows(composed, from: 24, to: composed.height - 16)
+    }
+
+    @Test func keepsTheWindowsBottomEdgeOnlyAtTheBottom() throws {
+        // The edge is drawn over the scrolling document, so it is no static band.
+        let (image, tracker) = Self.compose(tops: [0, 120, 240], expectedStep: 120, edge: 3)
+        #expect(tracker.bands.footer == 0)
+        let composed = try #require(image)
+        #expect(composed.height == 240 + 200)
+        Self.expectDocumentRows(composed, from: 0, to: composed.height - 3)
+        #expect(Page.pixel(composed, x: 0, y: composed.height - 1) == Page.edgeColor)
     }
 }

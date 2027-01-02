@@ -8,6 +8,12 @@ final class RecordingStreamOutput: NSObject, SCStreamOutput, @unchecked Sendable
     private let pixelBufferAdaptor: AVAssetWriterInputPixelBufferAdaptor
     private let onError: @Sendable (Error) -> Void
     private var sessionStarted = false
+    /// The last frame appended and its time, to repeat it when the recording stops. The stream
+    /// sends a frame only when the screen changes, so without it a recording of a still screen
+    /// would end at its first frame.
+    private var lastPixelBuffer: CVPixelBuffer?
+    private var lastTimestamp = CMTime.invalid
+    private let lock = NSLock()
 
     init(
         writer: AVAssetWriter,
@@ -24,6 +30,11 @@ final class RecordingStreamOutput: NSObject, SCStreamOutput, @unchecked Sendable
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen else { return }
+        append(sampleBuffer)
+    }
+
+    /// Writes one screen sample: starts the session at the first one, appends its frame.
+    func append(_ sampleBuffer: CMSampleBuffer) {
         guard sampleBuffer.isValid else {
             NSLog("[RecordingStreamOutput] Invalid sample buffer")
             return
@@ -37,6 +48,9 @@ final class RecordingStreamOutput: NSObject, SCStreamOutput, @unchecked Sendable
             }
             return
         }
+
+        lock.lock()
+        defer { lock.unlock() }
 
         if !sessionStarted {
             let timestamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
@@ -52,7 +66,10 @@ final class RecordingStreamOutput: NSObject, SCStreamOutput, @unchecked Sendable
 
         if videoInput.isReadyForMoreMediaData {
             let timestamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-            if !pixelBufferAdaptor.append(pixelBuffer, withPresentationTime: timestamp) {
+            if pixelBufferAdaptor.append(pixelBuffer, withPresentationTime: timestamp) {
+                lastPixelBuffer = pixelBuffer
+                lastTimestamp = timestamp
+            } else {
                 if let error = writer.error {
                     logWriterError(prefix: "[RecordingStreamOutput] Failed to append pixel buffer", error: error)
                     onError(error)
@@ -69,6 +86,26 @@ final class RecordingStreamOutput: NSObject, SCStreamOutput, @unchecked Sendable
         } else {
             NSLog("[RecordingStreamOutput] Video input not ready for more data")
         }
+    }
+
+    /// Appends the last frame again at `end` (a host clock time, like the stream's
+    /// timestamps) and ends the session there, so the video lasts until the recording stopped
+    /// even when the screen did not change before then. Call it after the stream has stopped.
+    func appendFinalFrame(at end: CMTime) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard sessionStarted, writer.status == .writing, let pixelBuffer = lastPixelBuffer,
+              lastTimestamp.isValid, end > lastTimestamp, videoInput.isReadyForMoreMediaData else {
+            return
+        }
+        if pixelBufferAdaptor.append(pixelBuffer, withPresentationTime: end) {
+            // Without it, the repeated frame would last as long as the gap before it.
+            writer.endSession(atSourceTime: end)
+            NSLog("[RecordingStreamOutput] Repeated the last frame at the end (%.2f s after it)", (end - lastTimestamp).seconds)
+        } else {
+            NSLog("[RecordingStreamOutput] Failed to repeat the last frame: %@", writer.error?.localizedDescription ?? "unknown")
+        }
+        lastPixelBuffer = nil
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {

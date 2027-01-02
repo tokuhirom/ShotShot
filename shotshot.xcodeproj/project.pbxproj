@@ -12,6 +12,7 @@
 		A1000001212E4B00000000E2 /* AutoScrollEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000E2 /* AutoScrollEvents.swift */; };
 		A1000001212E4B00000000E3 /* AutoScrollCaptureManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000E3 /* AutoScrollCaptureManager.swift */; };
 		A1000001212E4B00000000E4 /* AutoScrollAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000E4 /* AutoScrollAnalysisTests.swift */; };
+		A1000001212E4B00000000F0 /* RecordingStreamOutputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000F0 /* RecordingStreamOutputTests.swift */; };
 		A1000001212E4B00000000E5 /* AutoScrollAutomationRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000E5 /* AutoScrollAutomationRequestTests.swift */; };
 		A1000001212E4B00000000C0 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001212E4A00000000C0 /* AppVersion.swift */; };
 		B2000001212E4B0000000042 /* HotkeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000001212E4A0000000042 /* HotkeyTests.swift */; };
@@ -102,6 +103,7 @@
 		A1000001212E4A00000000E2 /* AutoScrollEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollEvents.swift; sourceTree = "<group>"; };
 		A1000001212E4A00000000E3 /* AutoScrollCaptureManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollCaptureManager.swift; sourceTree = "<group>"; };
 		A1000001212E4A00000000E4 /* AutoScrollAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollAnalysisTests.swift; sourceTree = "<group>"; };
+		A1000001212E4A00000000F0 /* RecordingStreamOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingStreamOutputTests.swift; sourceTree = "<group>"; };
 		A1000001212E4A00000000E5 /* AutoScrollAutomationRequestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScrollAutomationRequestTests.swift; sourceTree = "<group>"; };
 		A1000001212E4A00000000C0 /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
 		B2000001212E4A0000000042 /* HotkeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyTests.swift; sourceTree = "<group>"; };
@@ -230,6 +232,7 @@
 				B2000001212E4A0000000004 /* AnnotationRenderingTests.swift */,
 				B2000001212E4A0000000005 /* StepMarkerTests.swift */,
 				A1000001212E4A00000000E4 /* AutoScrollAnalysisTests.swift */,
+				A1000001212E4A00000000F0 /* RecordingStreamOutputTests.swift */,
 				A1000001212E4A00000000E5 /* AutoScrollAutomationRequestTests.swift */,
 			);
 			path = shotshotTests;
@@ -597,6 +600,7 @@
 				B2000001212E4B0000000004 /* AnnotationRenderingTests.swift in Sources */,
 				B2000001212E4B0000000005 /* StepMarkerTests.swift in Sources */,
 				A1000001212E4B00000000E4 /* AutoScrollAnalysisTests.swift in Sources */,
+				A1000001212E4B00000000F0 /* RecordingStreamOutputTests.swift in Sources */,
 				A1000001212E4B00000000E5 /* AutoScrollAutomationRequestTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -69,7 +69,7 @@ final class EditorViewModel {
     var expandedBounds: CGRect {
         let imageRect = CGRect(origin: .zero, size: screenshot.image.size)
         var bounds = imageRect
-        for annotation in annotations {
+        for annotation in annotations where !annotation.clipsToImage {
             bounds = bounds.union(annotation.bounds())
         }
         if let current = currentAnnotation {
@@ -297,25 +297,49 @@ final class EditorViewModel {
             return
         }
 
+        // The crop may reach into the white margin the canvas grew for annotations outside the
+        // image; that margin becomes part of the new image.
         let imageBounds = CGRect(origin: .zero, size: screenshot.image.size)
-        let clampedRect = rect.intersection(imageBounds)
+        let canvasBounds = expandedBounds
+        let clampedRect = rect.intersection(canvasBounds)
         guard clampedRect.width > 10 && clampedRect.height > 10 else {
             cropRect = nil
             return
         }
 
+        // The image to cut from: the screenshot, or the screenshot on its white margin.
+        let source: CGImage
+        let sourceOrigin: CGPoint
+        if imageBounds.contains(clampedRect) {
+            source = cgImage
+            sourceOrigin = .zero
+        } else {
+            guard let canvas = AnnotationRenderer.render(
+                cgImage,
+                annotations: [],
+                canvasSize: canvasBounds.size,
+                offset: imageOffset,
+                scaleFactor: CGFloat(cgImage.width) / screenshot.image.size.width
+            ) else {
+                cropRect = nil
+                return
+            }
+            source = canvas
+            sourceOrigin = canvasBounds.origin
+        }
+
         let pixelScaleX = CGFloat(cgImage.width) / screenshot.image.size.width
         let pixelScaleY = CGFloat(cgImage.height) / screenshot.image.size.height
 
-        // Convert to CGImage pixel coordinates (top-left origin)
-        let cropX = clampedRect.origin.x * pixelScaleX
-        let cropY = clampedRect.origin.y * pixelScaleY
-        let cropWidth = clampedRect.width * pixelScaleX
-        let cropHeight = clampedRect.height * pixelScaleY
+        // Convert to pixel coordinates of the source (top-left origin)
+        let cropCGRect = CGRect(
+            x: (clampedRect.origin.x - sourceOrigin.x) * pixelScaleX,
+            y: (clampedRect.origin.y - sourceOrigin.y) * pixelScaleY,
+            width: clampedRect.width * pixelScaleX,
+            height: clampedRect.height * pixelScaleY
+        ).integral
 
-        let cropCGRect = CGRect(x: cropX, y: cropY, width: cropWidth, height: cropHeight)
-
-        guard let croppedCGImage = cgImage.cropping(to: cropCGRect) else {
+        guard let croppedCGImage = source.cropping(to: cropCGRect) else {
             cropRect = nil
             return
         }
@@ -346,12 +370,15 @@ final class EditorViewModel {
                 x: annotation.endPoint.x - offsetX,
                 y: annotation.endPoint.y - offsetY
             )
-            // Exclude annotations outside the crop area
+            // Exclude annotations outside the crop area; cut the ones that cross its edges.
             let bounds = CGRect(origin: .zero, size: newSize)
-            if bounds.contains(newAnnotation.startPoint) || bounds.contains(newAnnotation.endPoint) {
-                return newAnnotation
+            guard bounds.contains(newAnnotation.startPoint) || bounds.contains(newAnnotation.endPoint) else {
+                return nil
             }
-            return nil
+            if !bounds.contains(newAnnotation.bounds()) {
+                newAnnotation.clipsToImage = true
+            }
+            return newAnnotation
         }
 
         cropRect = nil

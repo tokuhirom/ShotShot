@@ -47,6 +47,9 @@ struct Annotation: Identifiable, Sendable {
     var mosaicType: MosaicType?
     /// Number shown by a step marker.
     var stepNumber: Int?
+    /// Set on annotations that a crop cut through: drawn only inside the image, and they do
+    /// not grow the canvas (the crop chose the image's edges).
+    var clipsToImage = false
 
     init(
         id: UUID = UUID(),

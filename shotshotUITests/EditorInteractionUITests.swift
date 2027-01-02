@@ -199,6 +199,27 @@ final class EditorInteractionUITests: XCTestCase {
         expectState(editor, ["annotations": "1", "texts": "Hello"])
     }
 
+    func testEscapeCommitsTheText() {
+        let editor = openEditor()
+        defer { editor.app.terminate() }
+
+        selectTool(editor, "text")
+        click(editor, at: (60, 60))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        editor.app.typeText("a")
+        editor.app.typeKey(.delete, modifierFlags: [])
+        editor.app.typeText("Esc")
+        editor.app.typeKey(.escape, modifierFlags: [])
+        expectState(editor, ["annotations": "1", "types": "text", "texts": "Esc"])
+
+        // The next click starts a new text instead of committing the first one.
+        click(editor, at: (60, 160))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        editor.app.typeText("Two")
+        editor.app.typeKey(.escape, modifierFlags: [])
+        expectState(editor, ["annotations": "2", "texts": "Esc,Two"])
+    }
+
     // MARK: - Select, move, resize, delete, undo/redo
 
     func testMoveResizeDeleteAndUndoRedoOfARectangle() {

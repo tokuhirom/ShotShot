@@ -18,6 +18,8 @@ private struct RGB: Equatable {
 
 private enum Page {
     static let width = 64
+    static let scrollbarWidth = 4
+    static let scrollbarThumbHeight = 40
 
     /// Color of document pixel (x, y). Distinct for every row, so every offset is unambiguous.
     static func documentPixel(x: Int, y: Int, blank: Bool) -> RGB {
@@ -31,7 +33,11 @@ private enum Page {
     /// A viewport of `height` rows showing the document from row `top + header` on, under a
     /// `header`-row band and above a `footer`-row band that never scroll. Viewport row `r` in
     /// the middle shows document row `top + r`.
-    static func image(top: Int, height: Int = 200, header: Int = 0, footer: Int = 0, blank: Bool = false) -> CGImage {
+    /// With `scrollbarThumb`, the rightmost columns show a scrollbar whose thumb starts at that
+    /// viewport row (over the bands too, as in a selection that includes the window's edge).
+    static func image(
+        top: Int, height: Int = 200, header: Int = 0, footer: Int = 0, blank: Bool = false, scrollbarThumb: Int? = nil
+    ) -> CGImage {
         let bytesPerRow = width * 4
         var bytes = [UInt8](repeating: 255, count: bytesPerRow * height)
         for row in 0..<height {
@@ -43,6 +49,9 @@ private enum Page {
                     rgb = RGB(30, 200, UInt8(x * 3))
                 } else {
                     rgb = documentPixel(x: x, y: top + row, blank: blank)
+                }
+                if let thumb = scrollbarThumb, x >= width - scrollbarWidth {
+                    rgb = (thumb..<thumb + scrollbarThumbHeight).contains(row) ? RGB(150, 150, 150) : RGB(20, 20, 20)
                 }
                 let offset = row * bytesPerRow + x * 4
                 bytes[offset] = rgb.red
@@ -187,6 +196,16 @@ struct AutoScrollTrackerTests {
         tracker.add(Page.frame(top: 0, header: 24, footer: 16))
         tracker.add(Page.frame(top: 100, header: 24, footer: 16))
         tracker.add(Page.frame(top: 200, header: 24, footer: 16))
+        #expect(tracker.bands == AutoScrollBands(header: 24, footer: 16))
+        #expect(tracker.offsets == [100, 100])
+    }
+
+    @Test func findsTheStaticBandsWhenAScrollbarThumbMovesOverThem() {
+        // The thumb moves down with every step and finally reaches the footer.
+        var tracker = AutoScrollTracker(expectedStep: 100)
+        for (top, thumb) in [(0, 0), (100, 80), (200, 160)] {
+            tracker.add(AutoScrollFrame(image: Page.image(top: top, header: 24, footer: 16, scrollbarThumb: thumb))!)
+        }
         #expect(tracker.bands == AutoScrollBands(header: 24, footer: 16))
         #expect(tracker.offsets == [100, 100])
     }

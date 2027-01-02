@@ -177,12 +177,17 @@ struct AutoScrollTracker {
         guard previous.height == frame.height, previous.rowLength == frame.rowLength else {
             return .notScrolled
         }
-        guard let leading = AutoScrollCompare.leadingMatchingRows(previous, frame) else {
+        // The band comparison leaves the sides of the rows out, so it sees no change when only
+        // the sides changed (e.g. a wide sheet with data in its first column only). That is not
+        // the end of the page: only a frame that is the same as a whole is. Such a pair says
+        // nothing about the bands.
+        if let leading = AutoScrollCompare.leadingMatchingRows(previous, frame) {
+            let cap = Int(Double(frame.height) * Self.maxBandFraction)
+            header = min(header, leading, cap)
+            footer = min(footer, AutoScrollCompare.trailingMatchingRows(previous, frame), cap)
+        } else if AutoScrollCompare.isSame(previous, frame) {
             return .unchanged
         }
-        let cap = Int(Double(frame.height) * Self.maxBandFraction)
-        header = min(header, leading, cap)
-        footer = min(footer, AutoScrollCompare.trailingMatchingRows(previous, frame), cap)
 
         let bands = self.bands
         let outcome: Outcome

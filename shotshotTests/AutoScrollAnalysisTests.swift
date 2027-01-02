@@ -208,6 +208,27 @@ struct AutoScrollTrackerTests {
         #expect(tracker.offsets == [100, 100])
     }
 
+    @Test func keepsGoingWhenOnlyTheSidesScroll() throws {
+        // A wide sheet with data in its first column only: the rest of every row is blank.
+        func frame(top: Int) throws -> AutoScrollFrame {
+            let page = Page.image(top: top)
+            let blank = Page.image(top: top, blank: true)
+            let context = try #require(CGContext(
+                data: nil, width: Page.width, height: page.height, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            ))
+            context.draw(blank, in: CGRect(x: 0, y: 0, width: Page.width, height: page.height))
+            let column = try #require(page.cropping(to: CGRect(x: 0, y: 0, width: 2, height: page.height)))
+            context.draw(column, in: CGRect(x: 0, y: 0, width: 2, height: page.height))
+            let image = try #require(context.makeImage())
+            return try #require(AutoScrollFrame(image: image))
+        }
+        var tracker = AutoScrollTracker(expectedStep: 100)
+        tracker.add(try frame(top: 0))
+        #expect(tracker.add(try frame(top: 100)) != .unchanged)
+        #expect(tracker.add(try frame(top: 100)) == .unchanged)
+    }
+
     @Test func findsTheStaticBandsWhenAScrollbarThumbMovesOverThem() {
         // The thumb moves down with every step and finally reaches the footer.
         var tracker = AutoScrollTracker(expectedStep: 100)

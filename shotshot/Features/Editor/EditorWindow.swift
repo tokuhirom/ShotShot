@@ -348,12 +348,16 @@ struct EditorWindow: View {
 
             Spacer()
 
-            Button(action: { viewModel.copyToClipboard() }) {
-                Label("editor.copy", systemImage: "doc.on.doc")
+            // Done copies the image too unless that is turned off in Settings; only then is a
+            // separate Copy button needed (⌘C works either way).
+            if !AppSettings.shared.copyToClipboard {
+                Button(action: { viewModel.copyToClipboard() }) {
+                    Label("editor.copy", systemImage: "doc.on.doc")
+                }
+                .buttonStyle(.bordered)
+                .help(NSLocalizedString("editor.copy_help", comment: ""))
+                .accessibilityIdentifier("editor.copy")
             }
-            .buttonStyle(.bordered)
-            .help(NSLocalizedString("editor.copy_help", comment: ""))
-            .accessibilityIdentifier("editor.copy")
 
             Button(action: { viewModel.saveAs() }) {
                 Label("editor.save_as", systemImage: "square.and.arrow.down")
@@ -371,6 +375,10 @@ struct EditorWindow: View {
                 viewModel.done()
             }
             .buttonStyle(.borderedProminent)
+            .help(NSLocalizedString(
+                AppSettings.shared.copyToClipboard ? "editor.done_help_copy" : "editor.done_help", comment: ""
+            ))
+            .accessibilityIdentifier("editor.done")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

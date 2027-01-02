@@ -41,7 +41,7 @@ Capture an area taller than the screen as a single image. There are two modes, e
 
 ### Output
 - **Image export**: PNG format, default location `~/Pictures/ShotShot/`
-- **Clipboard copy**: Automatically copies to clipboard on save
+- **Clipboard copy**: Done also copies the image to the clipboard (Settings > "Also copy to clipboard when saving", on by default). When it is off, the editor shows a Copy button instead
 - **Video export**: MP4 (H.264) or GIF format
 
 ## Keyboard Shortcuts
@@ -98,7 +98,7 @@ Download `ShotShot.zip` from the [latest release](https://github.com/tokuhirom/S
 2. Press `⌃⇧4` or select "Take Screenshot" from the menu
 3. Drag to select the region you want to capture
 4. The editor window opens — add annotations as needed
-5. Click "Done" to save and copy to clipboard
+5. Click "Done" to save (and copy to the clipboard, unless that is turned off in Settings)
 
 ### Scroll Capture
 

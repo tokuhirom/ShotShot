@@ -156,6 +156,8 @@
 "settings.version_format" = "ShotShot %@";
 "editor.copy" = "Copy";
 "editor.copy_help" = "Copy the image to the clipboard (⌘C)";
+"editor.done_help_copy" = "Save to the save folder and copy to the clipboard";
+"editor.done_help" = "Save to the save folder";
 "editor.save_as" = "Save As…";
 "editor.save_as_help" = "Save the image to a file you choose (⌘S)";
 

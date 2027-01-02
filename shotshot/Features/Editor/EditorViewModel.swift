@@ -480,15 +480,19 @@ final class EditorViewModel {
             NSLog("[EditorViewModel] Saved to: %@", url.path)
         } catch {
             // Keep the editor open so the image is not lost: the user can use Save As
-            // or pick another folder in Settings. The clipboard still gets the image.
+            // or pick another folder in Settings. The clipboard still gets the image when
+            // Done copies it.
             NSLog("[EditorViewModel] Save failed: %@", error.localizedDescription)
-            ClipboardService.copy(finalImage)
+            if settings.copyToClipboard {
+                ClipboardService.copy(finalImage)
+            }
             statusMessage = Self.saveFailureMessage(error, directory: settings.savePath)
             return
         }
 
-        // Copy to clipboard
-        ClipboardService.copy(finalImage)
+        if settings.copyToClipboard {
+            ClipboardService.copy(finalImage)
+        }
 
         // Close window
         NSApp.keyWindow?.close()

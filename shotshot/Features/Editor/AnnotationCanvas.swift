@@ -36,10 +36,24 @@ struct AnnotationCanvas: View {
                     height: expandedSize.height / canvasSize.height
                 )
 
+                // The image's area on the canvas, for annotations a crop cut through.
+                let imageArea = CGRect(
+                    x: viewModel.imageOffset.x / scale.width,
+                    y: viewModel.imageOffset.y / scale.height,
+                    width: viewModel.screenshot.image.size.width / scale.width,
+                    height: viewModel.screenshot.image.size.height / scale.height
+                )
                 for annotation in viewModel.annotations {
                     // Mosaic is already applied in compositeImage, so skip
                     if annotation.type != .mosaic {
-                        drawAnnotation(annotation, context: &context, scale: scale)
+                        if annotation.clipsToImage {
+                            context.drawLayer { layer in
+                                layer.clip(to: Path(imageArea))
+                                drawAnnotation(annotation, context: &layer, scale: scale)
+                            }
+                        } else {
+                            drawAnnotation(annotation, context: &context, scale: scale)
+                        }
                     }
 
                     // Draw frame for selected annotation

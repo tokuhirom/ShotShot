@@ -66,13 +66,19 @@ enum AnnotationRenderer {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = nsContext
         let imageSize = CGSize(width: width, height: height)
+        let imageRect = CGRect(x: imageX, y: imageY, width: CGFloat(image.width), height: CGFloat(image.height))
         for annotation in annotations {
             var shifted = annotation
             shifted.startPoint.x += offset.x
             shifted.startPoint.y += offset.y
             shifted.endPoint.x += offset.x
             shifted.endPoint.y += offset.y
+            context.saveGState()
+            if annotation.clipsToImage {
+                context.clip(to: imageRect)
+            }
             draw(shifted, in: context, imageSize: imageSize, scaleFactor: scaleFactor)
+            context.restoreGState()
         }
         NSGraphicsContext.restoreGraphicsState()
 

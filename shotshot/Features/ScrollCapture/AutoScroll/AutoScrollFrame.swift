@@ -81,6 +81,12 @@ enum AutoScrollCompare {
     static let rowMismatchFraction: Float = 0.01
     /// Two frames are the same when at most this fraction of all samples differ.
     static let frameMismatchFraction: Float = 0.001
+    /// The static band detection leaves this fraction of the samples out at each side of a
+    /// row. A selection that includes the window's edge has a scrollbar there whose thumb moves
+    /// as the page scrolls, and the window's rounded corners; with them, the rows at the bottom
+    /// stop matching once the thumb reaches them, the footer shrinks to nothing, and the
+    /// window's bottom edge is repeated at every seam.
+    static let bandEdgeFraction: Float = 0.05
 
     /// Whether two frames of the same size show the same picture.
     static func isSame(_ first: AutoScrollFrame, _ second: AutoScrollFrame) -> Bool {
@@ -98,18 +104,31 @@ enum AutoScrollCompare {
         return Float(differing) <= Float(length) * rowMismatchFraction
     }
 
-    /// Number of rows at the top of two same-sized frames that match row for row, or nil if
-    /// all of them do (the frames are the same).
+    /// Whether row `row` of two same-sized frames matches, leaving out `bandEdgeFraction` of
+    /// the samples at each side.
+    static func bandRowsMatch(_ first: AutoScrollFrame, _ second: AutoScrollFrame, row: Int) -> Bool {
+        let samples = first.rowLength / 3
+        let margin = samples > 2 ? max(1, Int((Float(samples) * bandEdgeFraction).rounded(.up))) : 0
+        let count = (samples - 2 * margin) * 3
+        guard count > 0 else { return rowsMatch(first, row, second, row) }
+        let start = row * first.rowLength + margin * 3
+        let differing = mismatches(first, from: start, second, from: start, count: count)
+        return Float(differing) <= Float(count) * rowMismatchFraction
+    }
+
+    /// Number of rows at the top of two same-sized frames that match row for row (without
+    /// their sides, see `bandRowsMatch`), or nil if all of them do (the frames are the same).
     static func leadingMatchingRows(_ first: AutoScrollFrame, _ second: AutoScrollFrame) -> Int? {
-        for row in 0..<first.height where !rowsMatch(first, row, second, row) {
+        for row in 0..<first.height where !bandRowsMatch(first, second, row: row) {
             return row
         }
         return nil
     }
 
-    /// Number of rows at the bottom of two same-sized frames that match row for row.
+    /// Number of rows at the bottom of two same-sized frames that match row for row (without
+    /// their sides, see `bandRowsMatch`).
     static func trailingMatchingRows(_ first: AutoScrollFrame, _ second: AutoScrollFrame) -> Int {
-        for offset in 0..<first.height where !rowsMatch(first, first.height - 1 - offset, second, second.height - 1 - offset) {
+        for offset in 0..<first.height where !bandRowsMatch(first, second, row: first.height - 1 - offset) {
             return offset
         }
         return first.height

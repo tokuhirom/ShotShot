@@ -213,9 +213,16 @@ enum AutoScrollComposer {
         let height: Int
     }
 
-    /// The header and every scrolling row once: the first frame without its footer, the rows
-    /// each later frame newly reveals above the footer (`offsets[i - 1]` rows for frame `i`),
-    /// and the footer from the last frame.
+    /// Rows at the bottom of the scrolling middle that only the last frame contributes, when
+    /// the offsets leave room for them, as a fraction of the frame height. A selection that
+    /// includes the window's bottom edge has the edge there, drawn over the scrolling content
+    /// (so it is no static band), with the rounded corners and the end of the scrollbar; the
+    /// other frames are joined above it, with rows they also show.
+    static let bottomTrimFraction = 0.05
+
+    /// The header and every scrolling row once: the first frame down to `trim` rows above the
+    /// footer, the rows each later frame newly reveals (`offsets[i - 1]` rows for frame `i`),
+    /// taken `trim` rows higher up, and the last frame from there to its bottom, footer included.
     static func compose(images: [CGImage], offsets: [Int], bands: AutoScrollBands) -> CGImage? {
         guard let first = images.first, offsets.count == images.count - 1 else { return nil }
         let width = first.width
@@ -223,15 +230,15 @@ enum AutoScrollComposer {
         guard images.allSatisfy({ $0.width == width && $0.height == height }) else { return nil }
         let footer = min(max(0, bands.footer), height)
         let middle = height - bands.header - footer
+        let steps = offsets.map { min(max(0, $0), middle) }
+        let trim = max(0, min(Int(Double(height) * bottomTrimFraction), middle - (steps.max() ?? 0)))
+        let end = height - footer - trim
 
-        var pieces = [Piece(image: first, top: 0, height: height - footer)]
-        for (image, offset) in zip(images.dropFirst(), offsets) {
-            let rows = min(max(0, offset), middle)
-            guard rows > 0 else { continue }
-            pieces.append(Piece(image: image, top: height - footer - rows, height: rows))
-        }
-        if footer > 0, let last = images.last {
-            pieces.append(Piece(image: last, top: height - footer, height: footer))
+        var pieces = [Piece(image: first, top: 0, height: images.count == 1 ? height : end)]
+        for (index, (image, rows)) in zip(images.dropFirst(), steps).enumerated() {
+            let isLast = index == steps.count - 1
+            guard rows > 0 || isLast else { continue }
+            pieces.append(Piece(image: image, top: end - rows, height: isLast ? rows + trim + footer : rows))
         }
 
         let totalHeight = pieces.reduce(0) { $0 + $1.height }
